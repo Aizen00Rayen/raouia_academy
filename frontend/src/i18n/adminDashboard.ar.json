@@ -146,7 +146,11 @@
         "manager": "مسيّرة الطلبات",
         "admin": "مسؤولة",
         "teacher": "مدرّبة"
-      }
+      },
+      "logoutAll": "خرّجيها من كل الأجهزة",
+      "logoutAllConfirm": "تخرّجي {{name}} من كل الأجهزة؟ لازم تعاود تدخل.",
+      "logoutAllDone": "تخرجت من {{count}} جهاز",
+      "logoutAllError": "ما تمّش، عاودي."
     },
     "payments": {
       "confirmedRevenue": "الإيرادات المؤكدة",

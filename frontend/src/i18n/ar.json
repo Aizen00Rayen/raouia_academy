@@ -181,11 +181,11 @@
   },
   "auth": {
     "login": {
-      "title": "مرحبًا بك",
-      "subtitle": "سجّلي الدخول إلى حسابك في Raouia Academy",
-      "googleBtn": "المتابعة عبر Google",
-      "noAccount": "ليس لديك حساب بعد؟",
-      "createAccount": "إنشاء حساب",
+      "title": "مرحبا بيك",
+      "subtitle": "ادخلي لحسابك باش تكمّلي دوراتك.",
+      "googleBtn": "المتابعة بـ Google",
+      "noAccount": "ما عندكش حساب؟",
+      "createAccount": "أنشئي حساب",
       "notFoundTitle": "الحساب غير موجود",
       "notFoundDesc": "لا يوجد حساب مرتبط بحساب Google هذا. أنشئي واحدًا أولاً.",
       "connectionError": "خطأ في تسجيل الدخول",
@@ -193,11 +193,15 @@
       "successTitle": "تم تسجيل الدخول بنجاح",
       "successDesc": "مرحبًا بك في Raouia Academy.",
       "errorTitle": "خطأ",
-      "googleError": "فشل تسجيل الدخول عبر Google."
+      "googleError": "فشل تسجيل الدخول عبر Google.",
+      "identifier": "البريد الإلكتروني ولا اسم المستخدم",
+      "forgot": "نسيتي كلمة السر؟",
+      "submit": "دخول",
+      "wrongCredentials": "البريد ولا كلمة السر غالطين."
     },
     "register": {
-      "title": "انضمي إلينا",
-      "subtitle": "أنشئي حسابك في Raouia Academy عبر Google",
+      "title": "أنشئي حسابك",
+      "subtitle": "حساب واحد باش تسجّلي في الدورات وتتبعي دروسك.",
       "fullName": "الاسم الكامل",
       "fullNamePlaceholder": "الاسم واللقب",
       "fullNameRequired": "الاسم الكامل مطلوب",
@@ -206,16 +210,21 @@
       "usernameLength": "3 إلى 30 حرفًا",
       "usernameFormat": "أحرف وأرقام و'_' و'.' فقط",
       "creating": "جارٍ الإنشاء...",
-      "submit": "التسجيل عبر Google",
-      "haveAccount": "لديك حساب بالفعل؟",
-      "signIn": "تسجيل الدخول",
+      "submit": "إنشاء الحساب",
+      "haveAccount": "عندك حساب؟",
+      "signIn": "ادخلي",
       "signupError": "خطأ في التسجيل",
       "successTitle": "تم التسجيل بنجاح!",
       "successDesc": "حساب المكوّن الخاص بك في انتظار موافقة المشرف.",
       "welcomeTitle": "مرحبًا بك في Raouia Academy!",
-      "welcomeDesc": "تم إنشاء حسابك.",
+      "welcomeDesc": "تنشأ حسابك. اختاري دورتك وابدئي.",
       "errorTitle": "خطأ",
-      "googleError": "فشل تسجيل الدخول عبر Google."
+      "googleError": "فشل تسجيل الدخول عبر Google.",
+      "email": "البريد الإلكتروني",
+      "phone": "رقم الهاتف (اختياري)",
+      "emailInvalid": "اكتبي بريد إلكتروني صحيح.",
+      "passwordHint": "8 حروف على الأقل.",
+      "termsPrefix": "كي تنشئي حساب، توافقي على"
     },
     "adminLogin": {
       "otpLabel": "رمز التحقق",
@@ -234,6 +243,32 @@
       "successTitle": "تم تسجيل الدخول بنجاح",
       "successDesc": "مرحبًا بك في لوحة تحكم المشرف.",
       "errorTitle": "خطأ"
+    },
+    "or": "ولا",
+    "password": "كلمة السر",
+    "showPassword": "وريني كلمة السر",
+    "hidePassword": "خبّي كلمة السر",
+    "networkError": "مشكل في الاتصال. تأكدي من الإنترنت وعاودي.",
+    "tooManyAttempts": "محاولات بزاف. استناي شوية وعاودي.",
+    "forgot": {
+      "title": "نسيتي كلمة السر؟",
+      "subtitle": "اكتبي البريد تاع حسابك ونبعثولك رابط باش تختاري كلمة سر جديدة.",
+      "submit": "ابعثي الرابط",
+      "sent": "إذا كاين حساب بهذا البريد، بعثنالك رابط.",
+      "sentHint": "شوفي البريد (وحتى الـ Spam). الرابط صالح لمدة ساعتين.",
+      "backToLogin": "ارجعي للدخول"
+    },
+    "reset": {
+      "title": "كلمة سر جديدة",
+      "subtitle": "اختاري كلمة سر جديدة لحسابك.",
+      "newPassword": "كلمة السر الجديدة",
+      "confirm": "عاودي كتبيها",
+      "mismatch": "الكلمتين ماشي كيف كيف.",
+      "invalidLink": "الرابط غالط ولا فات وقتو.",
+      "newLink": "اطلبي رابط جديد",
+      "submit": "سجّلي كلمة السر",
+      "done": "تبدّلت كلمة السر. تخرجتي من كل الأجهزة، ادخلي من جديد.",
+      "toLogin": "دخول"
     }
   },
   "notFound": {
@@ -251,7 +286,8 @@
     "adminDashboard": "لوحة الإدارة",
     "contact": "تواصلي معانا",
     "faq": "الأسئلة الشائعة",
-    "orders": "الطلبات"
+    "orders": "الطلبات",
+    "password": "كلمة السر"
   },
   "security": {
     "enabledTitle": "المصادقة الثنائية مفعّلة",

@@ -1,139 +1,104 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { User, AtSign } from "lucide-react";
-import { useGoogleLogin } from "@react-oauth/google";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { Loader2 } from "lucide-react";
+import AuthShell from "@/components/auth/AuthShell";
+import GoogleButton from "@/components/auth/GoogleButton";
+import PasswordInput from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { homeForRole, storeSession, type SignedIn } from "@/lib/session";
 
-const createFormSchema = (t: (key: string) => string) => z.object({
-    full_name: z.string().min(2, t("auth.register.fullNameRequired")),
-    username: z.string().min(3, t("auth.register.usernameLength")).max(30, t("auth.register.usernameLength")).regex(/^[a-zA-Z0-9_.]+$/, t("auth.register.usernameFormat")),
-});
+type Errors = Partial<Record<"full_name" | "email" | "phone" | "password" | "form", string>>;
 
 const Register = () => {
-    const { toast } = useToast();
-    const navigate = useNavigate();
-    const { t } = useTranslation();
-    const [isSubmitting, setIsSubmitting] = useState(false);
+  const { t } = useTranslation();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [form, setForm] = useState({ full_name: "", email: "", phone: "", password: "" });
+  const [errors, setErrors] = useState<Errors>({});
+  const [busy, setBusy] = useState(false);
 
-    const form = useForm<z.infer<ReturnType<typeof createFormSchema>>>({
-        resolver: zodResolver(createFormSchema(t)),
-        defaultValues: { full_name: "", username: "" },
-    });
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
-    const completeGoogleSignup = async (code: string, values: z.infer<ReturnType<typeof createFormSchema>>) => {
-        setIsSubmitting(true);
-        try {
-            const response = await fetch("/api/auth/google/", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ code, ...values }),
-            });
+  const done = (data: SignedIn) => {
+    storeSession(data);
+    toast({ title: t("auth.register.welcomeTitle"), description: t("auth.register.welcomeDesc") });
+    navigate(homeForRole(data.user.role, params.get("next") || "/courses"));
+  };
 
-            const data = await response.json();
+  const validate = (): Errors => {
+    const e: Errors = {};
+    if (form.full_name.trim().length < 2) e.full_name = t("auth.register.fullNameRequired");
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) e.email = t("auth.register.emailInvalid");
+    if (form.password.length < 8) e.password = t("auth.register.passwordHint");
+    return e;
+  };
 
-            if (!response.ok) {
-                throw new Error(data.detail || t("auth.register.signupError"));
-            }
+  const submit = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const local = validate();
+    setErrors(local);
+    if (Object.keys(local).length) return;
+    setBusy(true);
+    try {
+      const r = await fetch("/api/auth/register/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, email: form.email.trim(), full_name: form.full_name.trim() }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data.access) return done(data);
+      const pick = (v: unknown) => (Array.isArray(v) ? v.join(" ") : typeof v === "string" ? v : undefined);
+      setErrors({
+        full_name: pick(data.full_name), email: pick(data.email), phone: pick(data.phone), password: pick(data.password),
+        form: r.status === 429 ? t("auth.tooManyAttempts") : (pick(data.detail) || (Object.keys(data).length ? undefined : t("auth.register.signupError"))),
+      });
+    } catch {
+      setErrors({ form: t("auth.networkError") });
+    } finally {
+      setBusy(false);
+    }
+  };
 
-            if (data.pending_approval) {
-                toast({
-                    title: t("auth.register.successTitle"),
-                    description: t("auth.register.successDesc"),
-                });
-                navigate("/login");
-                return;
-            }
+  const field = (k: "full_name" | "email" | "phone", label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
+    <label className="grid gap-1.5 text-sm font-medium">
+      {label}
+      <Input value={form[k]} onChange={set(k)} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `${k}-err` : undefined} {...props} />
+      {errors[k] && <span id={`${k}-err`} className="text-xs font-normal text-destructive">{errors[k]}</span>}
+    </label>
+  );
 
-            localStorage.setItem("access_token", data.access);
-            localStorage.setItem("user_role", data.user.role);
-
-            toast({ title: t("auth.register.welcomeTitle"), description: t("auth.register.welcomeDesc") });
-
-            navigate("/courses");
-
-        } catch (error: any) {
-            toast({ variant: "destructive", title: t("auth.register.errorTitle"), description: error.message });
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    const googleSignup = useGoogleLogin({
-        flow: "auth-code",
-        onSuccess: (codeResponse) => completeGoogleSignup(codeResponse.code, form.getValues()),
-        onError: () => toast({ variant: "destructive", title: t("auth.register.errorTitle"), description: t("auth.register.googleError") }),
-    });
-
-    const onSubmit = (values: z.infer<ReturnType<typeof createFormSchema>>) => {
-        googleSignup();
-    };
-
-    return (
-        <div className="min-h-screen bg-background flex flex-col">
-            <Navbar />
-            <main id="main-content" tabIndex={-1} className="flex-1 flex items-center justify-center pt-24 pb-16 px-4">
-                <div className="w-full max-w-md bg-card border border-border rounded-2xl p-8 shadow-sm relative overflow-hidden animate-fade-in">
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none" />
-
-                    <div className="text-center mb-8 relative z-10">
-                        <h1 className="text-3xl font-bold tracking-tight text-foreground mb-2">{t("auth.register.title")}</h1>
-                        <p className="text-sm text-muted-foreground">{t("auth.register.subtitle")}</p>
-                    </div>
-
-                    <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 relative z-10">
-                            <FormField control={form.control} name="full_name" render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>{t("auth.register.fullName")}</FormLabel>
-                                    <FormControl>
-                                        <div className="relative">
-                                            <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                                            <Input placeholder={t("auth.register.fullNamePlaceholder")} className="pl-10 bg-background/50" {...field} />
-                                        </div>
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )} />
-
-                            <FormField control={form.control} name="username" render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>{t("auth.register.username")}</FormLabel>
-                                    <FormControl>
-                                        <div className="relative">
-                                            <AtSign className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                                            <Input placeholder={t("auth.register.usernamePlaceholder")} className="pl-10 bg-background/50" {...field} />
-                                        </div>
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )} />
-
-                            <Button type="submit" className="w-full h-11 gradient-primary text-white border-0 mt-2 gap-2" disabled={isSubmitting}>
-                                <svg className="h-4 w-4" viewBox="0 0 24 24"><path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-                                {isSubmitting ? t("auth.register.creating") : t("auth.register.submit")}
-                            </Button>
-                        </form>
-                    </Form>
-
-                    <p className="text-center text-sm text-muted-foreground mt-6 relative z-10">
-                        {t("auth.register.haveAccount")}{" "}
-                        <Link to="/login" className="text-primary hover:underline font-medium">{t("auth.register.signIn")}</Link>
-                    </p>
-                </div>
-            </main>
-            <Footer />
-        </div>
-    );
+  return (
+    <AuthShell title={t("auth.register.title")} subtitle={t("auth.register.subtitle")}>
+      <GoogleButton onSignedIn={done} onError={(m) => setErrors({ form: m })} disabled={busy} />
+      <form onSubmit={submit} className="space-y-4" noValidate>
+        {field("full_name", t("auth.register.fullName"), { autoComplete: "name", placeholder: t("auth.register.fullNamePlaceholder") })}
+        {field("email", t("auth.register.email"), { type: "email", autoComplete: "email", inputMode: "email", dir: "ltr" })}
+        {field("phone", t("auth.register.phone"), { type: "tel", autoComplete: "tel", inputMode: "tel", dir: "ltr", placeholder: "05 / 06 / 07 …" })}
+        <label className="grid gap-1.5 text-sm font-medium">
+          {t("auth.password")}
+          <PasswordInput value={form.password} onChange={set("password")} autoComplete="new-password" aria-invalid={!!errors.password} aria-describedby="password-hint" />
+          <span id="password-hint" className={`text-xs font-normal ${errors.password ? "text-destructive" : "text-muted-foreground"}`}>
+            {errors.password || t("auth.register.passwordHint")}
+          </span>
+        </label>
+        {errors.form && <p role="alert" className="text-sm text-destructive">{errors.form}</p>}
+        <Button type="submit" className="w-full h-11 rounded-full" disabled={busy}>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : t("auth.register.submit")}
+        </Button>
+        <p className="text-xs text-muted-foreground">
+          {t("auth.register.termsPrefix")} <Link to="/cgv" className="underline">{t("footer.terms")}</Link> · <Link to="/confidentialite" className="underline">{t("footer.privacy")}</Link>
+        </p>
+      </form>
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        {t("auth.register.haveAccount")}{" "}
+        <Link to="/login" className="font-semibold text-primary underline underline-offset-2">{t("auth.register.signIn")}</Link>
+      </p>
+    </AuthShell>
+  );
 };
 
 export default Register;

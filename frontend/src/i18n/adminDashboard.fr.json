@@ -146,7 +146,11 @@
         "manager": "Gestionnaire des commandes",
         "admin": "Admin",
         "teacher": "Formatrice"
-      }
+      },
+      "logoutAll": "Déconnecter de tous les appareils",
+      "logoutAllConfirm": "Déconnecter {{name}} de tous ses appareils ? Elle devra se reconnecter.",
+      "logoutAllDone": "Déconnectée de {{count}} appareil(s)",
+      "logoutAllError": "L'action a échoué, réessayez."
     },
     "payments": {
       "confirmedRevenue": "Revenus confirmés",

@@ -1,5 +1,5 @@
 // Admin dashboard section "users" (extracted from AdminDashboard.tsx).
-import { Users, Trash2 } from "lucide-react";
+import { Users, Trash2, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TabsContent } from "@/components/ui/tabs";
 
@@ -9,6 +9,18 @@ import { useToast } from "@/hooks/use-toast";
 export default function UsersTab() {
     const { users, setUsers, t, deleteUser, openUserDetail, approvedUsers } = useAdminCtx();
     const { toast } = useToast();
+
+    // Ends every session of the account (e.g. one paid account shared by several people).
+    const logoutEverywhere = async (userId: number, name: string) => {
+        if (!window.confirm(t("adminDashboard.users.logoutAllConfirm", { name }))) return;
+        const r = await fetch(`/api/users/${userId}/logout-all/`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${localStorage.getItem("access_token")}` },
+        });
+        const data = await r.json().catch(() => ({}));
+        if (r.ok) toast({ title: t("adminDashboard.users.logoutAllDone", { count: data.sessions_ended ?? 0 }) });
+        else toast({ variant: "destructive", title: t("adminDashboard.common.error"), description: t("adminDashboard.users.logoutAllError") });
+    };
 
     // Students can be made managers (they then review payment orders), and back.
     const changeRole = async (userId: number, role: "student" | "manager") => {
@@ -55,6 +67,16 @@ export default function UsersTab() {
                             )}
                         </div>
                         <div className="w-1/6 text-end">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={(e) => { e.stopPropagation(); logoutEverywhere(user.id, user.full_name || user.username); }}
+                                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                                title={t("adminDashboard.users.logoutAll")}
+                                aria-label={t("adminDashboard.users.logoutAll")}
+                            >
+                                <LogOut className="h-4 w-4" />
+                            </Button>
                             <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); deleteUser(user.id); }} className="h-8 w-8 text-muted-foreground hover:text-red-500">
                                 <Trash2 className="h-4 w-4" />
                             </Button>

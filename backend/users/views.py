@@ -21,7 +21,8 @@ from courses.permissions import IsAdmin
 import logging
 
 logger = logging.getLogger(__name__)
-from .serializers import CustomTokenObtainPairSerializer, UserSerializer, TeacherProfileSerializer
+from .serializers import CustomTokenObtainPairSerializer, RegisterSerializer, UserSerializer, TeacherProfileSerializer, username_from_email
+from .sessions import end_all_sessions, enforce_session_limit
 
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 USERNAME_RE = re.compile(r'^[a-zA-Z0-9_.]{3,30}$')
@@ -228,20 +229,18 @@ class GoogleAuthView(APIView):
                 user.save(update_fields=['google_sub'])
 
         if user is None:
-            if not is_registration_attempt:
-                # Plain login attempt (no registration details supplied) for an unknown account.
-                return Response(
-                    {'detail': "Aucun compte n'est associé à ce compte Google. Veuillez vous inscrire."},
-                    status=status.HTTP_404_NOT_FOUND,
-                )
-
-            # First time we see this Google account: register a new user.
+            # First time we see this Google account: create the student account right
+            # away (one tap). Name and username come from the form when given, else
+            # from Google.
             if not full_name:
-                return Response({'detail': 'Le nom complet est requis.'}, status=status.HTTP_400_BAD_REQUEST)
-            if not USERNAME_RE.match(username):
-                return Response({'detail': "Nom d'utilisateur invalide (3 à 30 caractères alphanumériques)."}, status=status.HTTP_400_BAD_REQUEST)
-            if CustomUser.objects.filter(username__iexact=username).exists():
-                return Response({'detail': "Ce nom d'utilisateur est déjà pris."}, status=status.HTTP_400_BAD_REQUEST)
+                full_name = str(claims.get('name') or '').strip()[:255] or email.split('@')[0]
+            if username:
+                if not USERNAME_RE.match(username):
+                    return Response({'detail': "Nom d'utilisateur invalide (3 à 30 caractères alphanumériques)."}, status=status.HTTP_400_BAD_REQUEST)
+                if CustomUser.objects.filter(username__iexact=username).exists():
+                    return Response({'detail': "Ce nom d'utilisateur est déjà pris."}, status=status.HTTP_400_BAD_REQUEST)
+            else:
+                username = username_from_email(email)
 
             role = requested_role or 'student'
             user = CustomUser(
@@ -273,6 +272,7 @@ class GoogleAuthView(APIView):
             }, status=status.HTTP_200_OK)
 
         data = _tokens_for(user)
+        enforce_session_limit(user, data['refresh'])
         data['user'] = _user_payload(user)
         return move_refresh_to_cookie(Response(data, status=status.HTTP_200_OK))
 
@@ -289,7 +289,116 @@ class CustomTokenObtainPairView(TokenObtainPairView):
     throttle_scope = 'login'
 
     def post(self, request, *args, **kwargs):
-        return move_refresh_to_cookie(super().post(request, *args, **kwargs))
+        response = super().post(request, *args, **kwargs)
+        refresh = response.data.get('refresh') if isinstance(response.data, dict) else None
+        if response.status_code == 200 and refresh:
+            user = CustomUser.objects.filter(id=RefreshToken(refresh)['user_id']).first()
+            if user is not None:
+                enforce_session_limit(user, refresh)
+        return move_refresh_to_cookie(response)
+
+
+class RegisterView(APIView):
+    """Sign-up with e-mail + password. Creates a student and signs her in."""
+    permission_classes = (AllowAny,)
+    throttle_scope = 'register'
+
+    def post(self, request):
+        serializer = RegisterSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        d = serializer.validated_data
+        user = CustomUser(
+            username=username_from_email(d['email']), email=d['email'], full_name=d['full_name'],
+            phone=d.get('phone', ''), role='student', is_approved=True,
+        )
+        user.set_password(d['password'])
+        user.save()
+        from courses.audit import audit
+        audit(request, 'user.register', user, method='password')
+        data = _tokens_for(user)
+        enforce_session_limit(user, data['refresh'])
+        data['user'] = _user_payload(user)
+        return move_refresh_to_cookie(Response(data, status=status.HTTP_201_CREATED))
+
+
+class ForgotPasswordView(APIView):
+    """Sends a reset link by e-mail. Always answers the same way, so it can't be
+    used to find out which e-mails have an account."""
+    permission_classes = (AllowAny,)
+    throttle_scope = 'password_reset'
+
+    def post(self, request):
+        from django.contrib.auth.tokens import default_token_generator
+        from django.core.mail import send_mail
+        from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
+        email = str(request.data.get('email') or '').strip()[:254]
+        user = CustomUser.objects.filter(email__iexact=email, is_active=True).first() if '@' in email else None
+        if user is not None:
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+            link = f"{settings.FRONTEND_URL.rstrip('/')}/reset-password?uid={uid}&token={token}"
+            name = user.full_name or user.username
+            body = (
+                f"مرحبا {name}،\n\n"
+                f"لتغيير كلمة السر تاعك في {settings.BRAND_NAME}، افتحي هذا الرابط (صالح لمدة ساعتين):\n{link}\n\n"
+                "إذا ما طلبتيش هذا، تجاهلي الرسالة.\n\n"
+                "— — —\n\n"
+                f"Bonjour {name},\n\n"
+                f"Pour choisir un nouveau mot de passe sur {settings.BRAND_NAME}, ouvrez ce lien (valable 2 heures) :\n{link}\n\n"
+                "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.\n"
+            )
+            try:
+                send_mail(f"{settings.BRAND_NAME} — كلمة السر / mot de passe", body, None, [user.email])
+            except Exception:
+                logger.exception("Password reset e-mail failed for user_id=%s", user.pk)
+        return Response({'detail': "Si un compte existe avec cet e-mail, un lien vient d'être envoyé."})
+
+
+class ResetPasswordView(APIView):
+    """Sets a new password from the e-mailed link, then signs the user out everywhere."""
+    permission_classes = (AllowAny,)
+    throttle_scope = 'password_reset'
+
+    def post(self, request):
+        from django.contrib.auth.password_validation import validate_password
+        from django.contrib.auth.tokens import default_token_generator
+        from django.core.exceptions import ValidationError as DjangoValidationError
+        from django.utils.http import urlsafe_base64_decode
+        invalid = Response({'detail': "Lien invalide ou expiré. Demandez un nouveau lien."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            pk = int(urlsafe_base64_decode(str(request.data.get('uid') or '')).decode())
+        except (ValueError, TypeError, UnicodeDecodeError):
+            return invalid
+        user = CustomUser.objects.filter(pk=pk, is_active=True).first()
+        token = str(request.data.get('token') or '')
+        if user is None or not default_token_generator.check_token(user, token):
+            return invalid
+        password = str(request.data.get('password') or '')
+        try:
+            validate_password(password, user=user)
+        except DjangoValidationError as exc:
+            return Response({'password': exc.messages}, status=status.HTTP_400_BAD_REQUEST)
+        user.set_password(password)
+        user.save(update_fields=['password'])
+        ended = end_all_sessions(user)
+        from courses.audit import audit
+        audit(request, 'user.password_reset', user, sessions_ended=ended)
+        return Response({'detail': "Mot de passe modifié. Vous pouvez vous connecter."})
+
+
+class UserLogoutAllView(APIView):
+    """Admin: sign a user out on every device (e.g. a shared account)."""
+    permission_classes = (IsAdmin,)
+
+    def post(self, request, pk):
+        user = CustomUser.objects.filter(pk=pk).first()
+        if user is None:
+            return Response({"detail": "Utilisateur introuvable."}, status=status.HTTP_404_NOT_FOUND)
+        ended = end_all_sessions(user)
+        from courses.audit import audit
+        audit(request, 'user.logout_all', user, sessions_ended=ended)
+        return Response({"sessions_ended": ended})
 
 class PendingUsersView(generics.ListAPIView):
     permission_classes = (IsAdmin,)

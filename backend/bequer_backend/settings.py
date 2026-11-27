@@ -96,6 +96,8 @@ REST_FRAMEWORK = {
         'user': '600/min',
         # Scoped (see `throttle_scope` on the views)
         'login': '5/min',
+        'register': '10/hour',
+        'password_reset': '5/hour',
         'google_auth': '30/min',
         'token_refresh': '120/min',
         'coupon': '10/min',
@@ -196,7 +198,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-        'OPTIONS': {'min_length': 12},
+        'OPTIONS': {'min_length': 8},
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
@@ -283,6 +285,22 @@ PROTECTED_MEDIA_URL_MAX_AGE = int(os.environ.get('PROTECTED_MEDIA_URL_MAX_AGE', 
 
 # Frontend base URL (used for redirect URLs in payment)
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173")
+
+# How many devices may be signed in to one account at once (admins: unlimited).
+MAX_ACTIVE_SESSIONS = int(os.environ.get('MAX_ACTIVE_SESSIONS', '2'))
+
+# E-mail (password reset). Without EMAIL_HOST, messages are printed to the
+# server log instead of being sent, which is fine for development only.
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
+EMAIL_BACKEND = ('django.core.mail.backends.smtp.EmailBackend' if EMAIL_HOST
+                 else 'django.core.mail.backends.console.EmailBackend')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', f"{BRAND_NAME} <no-reply@{SITE_DOMAIN}>")
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 2  # reset links work for 2 hours
 
 # Google OAuth (Sign in with Google, authorization-code flow)
 GOOGLE_OAUTH_CLIENT_ID = os.environ.get("GOOGLE_OAUTH_CLIENT_ID", "")

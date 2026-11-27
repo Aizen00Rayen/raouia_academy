@@ -49,7 +49,7 @@ const PopularCourses = () => {
     e.stopPropagation();
     if (!localStorage.getItem("access_token")) {
       toast({ title: t("home.courses.loginRequiredTitle"), description: t("home.courses.loginRequiredDesc") });
-      navigate("/login");
+      navigate(`/login?next=${encodeURIComponent(`/courses/${courseId}`)}`);
       return;
     }
     navigate(`/courses/${courseId}`);

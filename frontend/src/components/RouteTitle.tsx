@@ -16,6 +16,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/orders/, "titles.orders"],
   [/^\/login/, "titles.login"],
   [/^\/register/, "titles.register"],
+  [/^\/(forgot|reset)-password/, "titles.password"],
   [/^\/admin-login/, "titles.adminLogin"],
   [/^\/student-dashboard/, "titles.studentDashboard"],
   [/^\/admin-dashboard/, "titles.adminDashboard"],

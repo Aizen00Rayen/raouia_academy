@@ -181,8 +181,8 @@
   },
   "auth": {
     "login": {
-      "title": "Bienvenue",
-      "subtitle": "Connectez-vous à votre compte Raouia Academy",
+      "title": "Bon retour",
+      "subtitle": "Connectez-vous pour reprendre vos formations.",
       "googleBtn": "Continuer avec Google",
       "noAccount": "Pas encore de compte ?",
       "createAccount": "Créer un compte",
@@ -193,11 +193,15 @@
       "successTitle": "Connexion réussie",
       "successDesc": "Bienvenue sur Raouia Academy.",
       "errorTitle": "Erreur",
-      "googleError": "La connexion Google a échoué."
+      "googleError": "La connexion Google a échoué.",
+      "identifier": "E-mail ou nom d'utilisateur",
+      "forgot": "Mot de passe oublié ?",
+      "submit": "Se connecter",
+      "wrongCredentials": "E-mail ou mot de passe incorrect."
     },
     "register": {
-      "title": "Rejoignez-nous",
-      "subtitle": "Créez votre compte Raouia Academy avec Google",
+      "title": "Créer votre compte",
+      "subtitle": "Un seul compte pour vous inscrire aux formations et suivre vos leçons.",
       "fullName": "Nom complet",
       "fullNamePlaceholder": "Prénom et nom",
       "fullNameRequired": "Nom complet requis",
@@ -206,16 +210,21 @@
       "usernameLength": "3 à 30 caractères",
       "usernameFormat": "Lettres, chiffres, '_' et '.' uniquement",
       "creating": "Création...",
-      "submit": "S'inscrire avec Google",
+      "submit": "Créer le compte",
       "haveAccount": "Déjà un compte ?",
       "signIn": "Se connecter",
       "signupError": "Erreur d'inscription",
       "successTitle": "Inscription réussie !",
       "successDesc": "Votre compte formateur est en attente de validation par un administrateur.",
       "welcomeTitle": "Bienvenue sur Raouia Academy !",
-      "welcomeDesc": "Votre compte a été créé.",
+      "welcomeDesc": "Votre compte est créé. Choisissez votre formation.",
       "errorTitle": "Erreur",
-      "googleError": "La connexion Google a échoué."
+      "googleError": "La connexion Google a échoué.",
+      "email": "E-mail",
+      "phone": "Téléphone (facultatif)",
+      "emailInvalid": "Saisissez une adresse e-mail valide.",
+      "passwordHint": "8 caractères minimum.",
+      "termsPrefix": "En créant un compte, vous acceptez les"
     },
     "adminLogin": {
       "otpLabel": "Code de vérification",
@@ -234,6 +243,32 @@
       "successTitle": "Connexion réussie",
       "successDesc": "Bienvenue sur le tableau de bord administrateur.",
       "errorTitle": "Erreur"
+    },
+    "or": "ou",
+    "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "networkError": "Problème de connexion. Vérifiez Internet et réessayez.",
+    "tooManyAttempts": "Trop de tentatives. Patientez un peu et réessayez.",
+    "forgot": {
+      "title": "Mot de passe oublié ?",
+      "subtitle": "Indiquez l'e-mail de votre compte : nous vous envoyons un lien pour choisir un nouveau mot de passe.",
+      "submit": "Envoyer le lien",
+      "sent": "Si un compte existe avec cet e-mail, un lien vient d'être envoyé.",
+      "sentHint": "Vérifiez votre boîte (et les spams). Le lien est valable 2 heures.",
+      "backToLogin": "Retour à la connexion"
+    },
+    "reset": {
+      "title": "Nouveau mot de passe",
+      "subtitle": "Choisissez un nouveau mot de passe pour votre compte.",
+      "newPassword": "Nouveau mot de passe",
+      "confirm": "Confirmez-le",
+      "mismatch": "Les deux mots de passe ne correspondent pas.",
+      "invalidLink": "Lien invalide ou expiré.",
+      "newLink": "Demander un nouveau lien",
+      "submit": "Enregistrer le mot de passe",
+      "done": "Mot de passe modifié. Vous avez été déconnectée de tous vos appareils : reconnectez-vous.",
+      "toLogin": "Se connecter"
     }
   },
   "notFound": {
@@ -251,7 +286,8 @@
     "adminDashboard": "Tableau de bord admin",
     "contact": "Nous contacter",
     "faq": "Questions fréquentes",
-    "orders": "Commandes"
+    "orders": "Commandes",
+    "password": "Mot de passe"
   },
   "security": {
     "enabledTitle": "Double authentification activée",

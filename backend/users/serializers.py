@@ -9,6 +9,53 @@ USERNAME_RE = re.compile(r'^[a-zA-Z0-9_.]{3,30}$')
 URL_SCHEMES = ('http://', 'https://')
 
 
+class RegisterSerializer(serializers.Serializer):
+    """Sign-up with e-mail and password (students only)."""
+    full_name = serializers.CharField(max_length=255)
+    email = serializers.EmailField(max_length=254)
+    phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
+    password = serializers.CharField(max_length=128, write_only=True)
+
+    def validate_full_name(self, value):
+        value = value.strip()
+        if len(value) < 2:
+            raise serializers.ValidationError("Le nom complet est requis.")
+        return value
+
+    def validate_email(self, value):
+        value = value.strip().lower()
+        if CustomUser.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError("Un compte existe déjà avec cet e-mail. Connectez-vous ou réinitialisez le mot de passe.")
+        return value
+
+    def validate_phone(self, value):
+        value = (value or '').strip()
+        if value and not re.fullmatch(r'[0-9+()\s.-]{6,30}', value):
+            raise serializers.ValidationError("Numéro de téléphone invalide.")
+        return value
+
+    def validate(self, attrs):
+        from django.contrib.auth.password_validation import validate_password
+        candidate = CustomUser(email=attrs['email'], full_name=attrs['full_name'])
+        try:
+            validate_password(attrs['password'], user=candidate)
+        except Exception as exc:  # django ValidationError -> DRF error on the field
+            raise serializers.ValidationError({'password': list(getattr(exc, 'messages', [str(exc)]))})
+        return attrs
+
+
+def username_from_email(email):
+    """A free username derived from the e-mail's local part (e.g. sara.m, sara.m2)."""
+    base = re.sub(r'[^a-z0-9_.]', '', email.split('@')[0].lower())[:24] or 'user'
+    if len(base) < 3:
+        base = (base + 'user')[:24]
+    candidate, n = base, 1
+    while CustomUser.objects.filter(username__iexact=candidate).exists():
+        n += 1
+        candidate = f"{base}{n}"
+    return candidate
+
+
 class UserSerializer(serializers.ModelSerializer):
     """Profile serializer. Privilege fields are read-only: a user can never
     change their own role, approval state or (Google-linked) email."""
@@ -42,8 +89,9 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """Password-based login, reserved for admin accounts. Students and
-    teachers authenticate via Google OAuth (see GoogleAuthView)."""
+    """Password login for every account (students can also use Google, see
+    GoogleAuthView). The identifier may be the username or the e-mail address.
+    Admins with 2FA enabled must also send a TOTP code."""
 
     @classmethod
     def get_token(cls, user):
@@ -53,10 +101,16 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         return token
 
     def validate(self, attrs):
-        data = super().validate(attrs)
-
-        if self.user.role != 'admin':
-            raise serializers.ValidationError('Veuillez vous connecter avec Google.')
+        identifier = (attrs.get(self.username_field) or '').strip()
+        lookup = {'email__iexact': identifier} if '@' in identifier else {'username__iexact': identifier}
+        match = CustomUser.objects.filter(**lookup).only('username').first() if identifier else None
+        if match is not None:
+            attrs[self.username_field] = match.username
+        from rest_framework.exceptions import AuthenticationFailed
+        try:
+            data = super().validate(attrs)
+        except AuthenticationFailed:
+            raise AuthenticationFailed('Identifiant ou mot de passe incorrect.', 'no_active_account')
 
         # Second factor: a TOTP code is required once the admin has enabled 2FA.
         if self.user.totp_enabled:

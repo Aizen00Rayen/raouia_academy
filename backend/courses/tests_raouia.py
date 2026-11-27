@@ -162,3 +162,129 @@ class CertificateTests(SecurityBase):
     def test_hours_label(self):
         from courses.certificate import format_hours
         self.assertEqual([format_hours(s) for s in (2700, 25200, 24600)], ["45 min", "7 h", "6 h 50"])
+
+
+# ─── Phase 5: e-mail accounts, password reset, session limit ─────────────────
+
+import re as _re  # noqa: E402
+
+from django.core import mail  # noqa: E402
+from django.core.cache import cache  # noqa: E402
+from django.test import TestCase as _TestCase  # noqa: E402
+from rest_framework_simplejwt.tokens import RefreshToken  # noqa: E402
+
+from users.sessions import active_sessions  # noqa: E402
+
+STRONG = "Maquillage-2026"
+
+
+@override_settings(MAX_ACTIVE_SESSIONS=2, AXES_ENABLED=False)
+class AccountTests(_TestCase):
+    def setUp(self):
+        cache.clear()  # throttles
+
+    def register(self, **extra):
+        data = {"full_name": "Sara Mezian", "email": "Sara@Example.test", "phone": "0555 00 00 00", "password": STRONG, **extra}
+        return APIClient().post("/api/auth/register/", data, format="json")
+
+    def login(self, identifier, password=STRONG):
+        return APIClient().post("/api/auth/login/", {"username": identifier, "password": password}, format="json")
+
+    def test_register_creates_student_and_signs_in(self):
+        r = self.register()
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertIn("access", r.data)
+        self.assertNotIn("refresh", r.data)  # refresh token only in the HttpOnly cookie
+        self.assertIn("bq_refresh", r.cookies)
+        user = CustomUser.objects.get(email="sara@example.test")
+        self.assertEqual((user.role, user.is_approved, user.username), ("student", True, "sara"))
+
+    def test_register_rejects_duplicate_email_and_weak_password(self):
+        self.register()
+        self.assertEqual(self.register(email="sara@example.test").status_code, 400)
+        r = self.register(email="other@example.test", password="12345678")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("password", r.data)
+
+    def test_student_logs_in_with_email_or_username(self):
+        self.register()
+        self.assertEqual(self.login("sara@example.test").status_code, 200)
+        self.assertEqual(self.login("SARA").status_code, 200)
+        r = self.login("sara@example.test", "wrong-password")
+        self.assertEqual(r.status_code, 401)
+        self.assertEqual(str(r.data["detail"]), "Identifiant ou mot de passe incorrect.")
+
+    def test_google_only_account_cannot_log_in_with_password(self):
+        u = CustomUser.objects.create(username="googler", email="g@example.test", role="student", is_approved=True)
+        u.set_unusable_password()
+        u.save()
+        self.assertEqual(self.login("g@example.test", "anything-1234").status_code, 401)
+
+    def test_only_two_devices_stay_signed_in(self):
+        self.register()
+        user = CustomUser.objects.get(email="sara@example.test")
+        first = self.login("sara").cookies["bq_refresh"].value
+        self.login("sara")
+        self.login("sara")
+        self.assertEqual(active_sessions(user).count(), 2)
+        # The oldest device can no longer refresh.
+        c = APIClient()
+        c.cookies["bq_refresh"] = first
+        self.assertEqual(c.post("/api/auth/refresh/").status_code, 401)
+
+    def test_admin_is_not_limited(self):
+        admin = CustomUser.objects.create_user(username="boss", email="boss@example.test", password=STRONG, role="admin", is_approved=True)
+        for _ in range(3):
+            self.assertEqual(self.login("boss").status_code, 200)
+        self.assertEqual(active_sessions(admin).count(), 3)
+
+    def test_password_reset_by_email_ends_all_sessions(self):
+        self.register()
+        user = CustomUser.objects.get(email="sara@example.test")
+        r = APIClient().post("/api/auth/password/forgot/", {"email": "sara@example.test"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+        link = _re.search(r"reset-password\?uid=([\w-]+)&token=([\w-]+)", mail.outbox[0].body)
+        uid, token = link.groups()
+        new = "Nouveau-Mot-2026"
+        r = APIClient().post("/api/auth/password/reset/", {"uid": uid, "token": token, "password": new}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(active_sessions(user).count(), 0)
+        self.assertEqual(self.login("sara", new).status_code, 200)
+        # The link works only once.
+        again = APIClient().post("/api/auth/password/reset/", {"uid": uid, "token": token, "password": "Autre-Mot-2026"}, format="json")
+        self.assertEqual(again.status_code, 400)
+
+    def test_forgot_password_does_not_reveal_accounts(self):
+        r = APIClient().post("/api/auth/password/forgot/", {"email": "nobody@example.test"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_reset_rejects_bad_token(self):
+        self.register()
+        r = APIClient().post("/api/auth/password/reset/", {"uid": "MQ", "token": "nope", "password": "Nouveau-Mot-2026"}, format="json")
+        self.assertEqual(r.status_code, 400)
+
+    def test_admin_signs_user_out_everywhere(self):
+        self.register()
+        user = CustomUser.objects.get(email="sara@example.test")
+        admin = CustomUser.objects.create_user(username="boss", email="boss@example.test", password=STRONG, role="admin", is_approved=True)
+        c = APIClient()
+        c.force_authenticate(admin)
+        self.assertEqual(c.post(f"/api/users/{user.id}/logout-all/").data["sessions_ended"], 1)
+        self.assertEqual(active_sessions(user).count(), 0)
+        c.force_authenticate(user)
+        self.assertEqual(c.post(f"/api/users/{admin.id}/logout-all/").status_code, 403)
+
+
+class GoogleOneTapSignupTests(SecurityBase):
+    def test_unknown_google_account_is_created_on_first_sign_in(self):
+        token_res = mock.Mock(ok=True)
+        token_res.json.return_value = {"id_token": "tok"}
+        claims = {"sub": "g-777", "email": "lina@example.test", "email_verified": True, "name": "Lina B"}
+        with mock.patch.object(user_views.requests, "post", return_value=token_res), \
+             mock.patch.object(user_views.google_id_token, "verify_oauth2_token", return_value=claims):
+            r = APIClient().post("/api/auth/google/", {"code": "c"}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        user = CustomUser.objects.get(email="lina@example.test")
+        self.assertEqual((user.full_name, user.username, user.role), ("Lina B", "lina", "student"))

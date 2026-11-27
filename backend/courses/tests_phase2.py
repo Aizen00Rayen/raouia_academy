@@ -55,12 +55,14 @@ class AuthHardeningTests(TestCase):
         self.assertEqual(APIClient().post("/api/auth/logout/", {"refresh": new_refresh}, format="json").status_code, 205)
         self.assertEqual(APIClient().post("/api/auth/refresh/", {"refresh": new_refresh}, format="json").status_code, 401)
 
-    def test_non_admin_cannot_password_login(self):
+    def test_student_password_login_gets_student_role_only(self):
+        # Raouia Academy: students may sign in with a password (e-mail accounts).
         student = make_user("stud")
         student.set_password("Some-Long-Password-1")
         student.save()
         r = APIClient().post("/api/auth/login/", {"username": "stud", "password": "Some-Long-Password-1"}, format="json")
-        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data["user"]["role"], "student")
 
     def test_health_and_json_only(self):
         r = APIClient().get("/api/health/")

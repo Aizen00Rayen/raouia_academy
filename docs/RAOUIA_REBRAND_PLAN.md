@@ -156,7 +156,7 @@ Each phase is one PR into `raouia-academy`, with the backend tests and a browser
 | 2 | **Public content** ✅ | Home (all sections in §4), course sales page, About, Contact, FAQ, legal, 404, payment pages; AR copy from the old site + IG, FR translation; JSON-LD, sitemap | done |
 | 3 | **Learning space** ✅ | Modules, attachments (PDF guide), purchase history, certificate template, student dashboard restyle, player polish | done |
 | 4 | **Payments** ✅ | Paypart removed; CCP/BaridiMob orders with receipt upload, admin/manager review, manager role. Chargily (card) later | done |
-| 5 | **Accounts & protection** | Email/password signup, forgot password, session limit, admin restyle | 1 d |
+| 5 | **Accounts & protection** ✅ | Email/password signup, forgot password, session limit, sign-out everywhere | done |
 | 6 | **Launch** | Algerian VPS via Dokploy, `.env` with new secrets, Raouia instructor + admin accounts, upload the 8 lessons, redirects from old Shopify URLs, Meta Pixel, OWASP checklist, handover to Raouia | 1 d |
 | 7 | **Cleanup (optional)** | Rename `bequer_backend` package and containers, README rewrite | 0.5 d |
 
@@ -198,6 +198,15 @@ Decision (27/11/2026): **Paypart is removed.** For now buyers pay by CCP / Barid
 - **Frontend:** checkout dialog on the course page (amount, account details with copy buttons, receipt upload, note, order reference), "under review" state on the course page, purchases tab shows status, rejection reason and the receipt. Paypart success/failure pages, routes and copy removed; FAQ, footer, legal texts and README describe CCP payments.
 - Tests: 85 backend tests; the old Paypart integrity tests were rewritten for orders (server price, unpublished course, coupon counted once, only reviewers approve, rejection, receipt rules, receipt access, CCP details admin-only, role switch). The full flow was run in a browser: closed → admin opens → order with receipt → manager approves → course in the student's space.
 - When Chargily is added: new `method`, a webhook that marks the order paid and calls the same `_grant_access`.
+
+### Phase 5 notes (done)
+- **E-mail accounts:** `POST /api/auth/register/` (name, e-mail, optional phone, password; username generated from the e-mail). Password login now works for every role, with the e-mail **or** the username (case-insensitive); admins with 2FA are sent to the admin login for their code. Wrong credentials give one neutral message.
+- **Google:** "Continue with Google" now signs up and signs in in one tap (name from Google, generated username). The button only appears when `VITE_GOOGLE_CLIENT_ID` is set, which also removes the local crash on Login/Register.
+- **Forgot password:** `POST /api/auth/password/forgot/` (same answer whether or not the e-mail exists) sends a bilingual link valid 2 hours; `POST /api/auth/password/reset/` sets the password (Django validators, minimum length now 8) and signs the user out everywhere. Throttled. **Needs SMTP in production** (`EMAIL_HOST` etc. in `.env`); without it the e-mail is only written to the log.
+- **Session limit:** at each sign-in (password, Google, sign-up) only `MAX_ACTIVE_SESSIONS` (default 2) devices stay signed in: the newest plus the most recently used; older refresh tokens are blacklisted, so that device is signed out within 15 minutes (access-token lifetime). Admins are not limited. Admin can sign a user out of every device from the Users tab (`POST /api/users/<id>/logout-all/`).
+- **Frontend:** new Login, Register, Forgot and Reset pages on a shared frame, password field with show/hide, return to the course after signing in (`?next=`).
+- Tests: 96 backend tests. Browser run: sign-up → wrong password → login by e-mail → forgot → e-mailed link → reset → login with the new password → three devices: the oldest is refused, the two newest work.
+- Not done: the larger admin restyle (the admin already uses the brand tokens; left for the launch polish).
 
 ## 8. Definition of done
 

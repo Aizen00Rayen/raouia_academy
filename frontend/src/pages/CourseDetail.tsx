@@ -130,7 +130,7 @@ const CourseDetail = () => {
     const handleBuy = () => {
         if (!token) {
             toast({ title: t("courseDetail.loginRequiredTitle"), description: t("courseDetail.loginRequiredDesc") });
-            navigate("/login");
+            navigate(`/login?next=${encodeURIComponent(`/courses/${id}`)}`);
             return;
         }
         setCheckoutOpen(true);
