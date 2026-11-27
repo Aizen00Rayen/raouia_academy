@@ -288,3 +288,34 @@ class GoogleOneTapSignupTests(SecurityBase):
         self.assertEqual(r.status_code, 200, r.data)
         user = CustomUser.objects.get(email="lina@example.test")
         self.assertEqual((user.full_name, user.username, user.role), ("Lina B", "lina", "student"))
+
+
+class BootstrapCommandTests(_TestCase):
+    def test_bootstrap_is_idempotent_and_creates_a_draft(self):
+        import os
+        from io import StringIO
+        from django.core.management import call_command
+        from courses.models import Module, PaymentSettings, Training
+        with mock.patch.dict(os.environ, {"DJANGO_ADMIN_PASSWORD": "Setup-Pass-2026"}):
+            for _ in range(2):
+                call_command("bootstrap_academy", "--admin-email", "a@example.test", "--no-input", "--price", "20000", stdout=StringIO())
+        admin = CustomUser.objects.get(username="admin")
+        self.assertEqual((admin.role, admin.is_superuser), ("admin", True))
+        self.assertTrue(admin.check_password("Setup-Pass-2026"))
+        self.assertEqual(CustomUser.objects.get(username="raouia").role, "teacher")
+        course = Training.objects.get()
+        self.assertEqual((course.status, course.price_dzd), (Training.STATUS_DRAFT, 20000))
+        self.assertEqual(Module.objects.filter(course=course).count(), 3)
+        self.assertEqual(PaymentSettings.objects.count(), 1)
+        # Draft courses are not public.
+        listed = APIClient().get("/api/courses/").data
+        self.assertEqual(listed if isinstance(listed, list) else listed.get("results"), [])
+
+    def test_weak_admin_password_is_refused(self):
+        import os
+        from io import StringIO
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        with mock.patch.dict(os.environ, {"DJANGO_ADMIN_PASSWORD": "123"}):
+            with self.assertRaises(CommandError):
+                call_command("bootstrap_academy", "--admin-email", "a@example.test", "--no-input", stdout=StringIO())

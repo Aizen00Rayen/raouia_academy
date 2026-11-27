@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BRAND } from "@/config/brand";
+import { track } from "@/lib/pixel";
 
 const SITE = BRAND.name;
 
@@ -30,6 +31,8 @@ const RouteTitle = () => {
     if (match) document.title = pathname === "/" ? `${SITE} — ${t(match[1])}` : `${t(match[1])} — ${SITE}`;
     document.documentElement.lang = i18n.language === "ar" ? "ar" : "fr";
   }, [pathname, t, i18n.language]);
+  // One PageView per page (this SPA never reloads between pages).
+  useEffect(() => { track("PageView"); }, [pathname]);
   return null;
 };
 

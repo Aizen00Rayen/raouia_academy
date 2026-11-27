@@ -8,6 +8,7 @@ import { Check, Copy, FileCheck2, Loader2, Upload } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { track } from "@/lib/pixel";
 
 interface CcpDetails {
   configured: boolean;
@@ -103,6 +104,7 @@ const CheckoutDialog = ({ open, onOpenChange, courseId, courseTitle, amount, cou
       const data = await r.json().catch(() => ({}));
       if (r.ok) {
         setReference(data.reference);
+        track("AddPaymentInfo", { content_ids: [String(courseId)], value: amount, currency: "DZD" });
         onOrdered();
       } else {
         const receiptError = Array.isArray(data.receipt) ? data.receipt.join(" ") : data.receipt;

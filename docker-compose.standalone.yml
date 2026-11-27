@@ -1,0 +1,32 @@
+# Only for a server WITHOUT Dokploy: runs Traefik on ports 80/443 with automatic
+# Let's Encrypt certificates, using the same labels the frontend already carries.
+#   docker compose -f docker-compose.yml -f docker-compose.standalone.yml up -d
+# Requires ACME_EMAIL in .env (Let's Encrypt account e-mail).
+services:
+  traefik:
+    image: traefik:v3.1
+    restart: always
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=dokploy-network
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:?ACME_EMAIL must be set for Let's Encrypt}
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - dokploy-network
+
+volumes:
+  letsencrypt:

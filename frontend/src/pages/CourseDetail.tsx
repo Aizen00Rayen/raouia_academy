@@ -15,6 +15,7 @@ import { Course } from "@/pages/Courses";
 import { priceInfo } from "@/lib/price";
 import CourseFaq from "@/components/courses/CourseFaq";
 import CheckoutDialog from "@/components/courses/CheckoutDialog";
+import { track } from "@/lib/pixel";
 import { BRAND } from "@/config/brand";
 import { useTranslation } from "react-i18next";
 
@@ -63,6 +64,9 @@ const CourseDetail = () => {
     const [couponLoading, setCouponLoading] = useState(false);
 
     useEffect(() => { if (course) document.title = `${course.title} — ${BRAND.name}`; }, [course]);
+    useEffect(() => {
+        if (course) track("ViewContent", { content_ids: [String(course.id)], content_type: "product", content_name: course.title, value: Number(course.discounted_price ?? course.price_dzd), currency: "DZD" });
+    }, [course?.id]);  // eslint-disable-line react-hooks/exhaustive-deps
 
     // Show a compact buy bar once the purchase card has scrolled out of view.
     const [buyCardEl, setBuyCardEl] = useState<HTMLDivElement | null>(null);
@@ -134,6 +138,7 @@ const CourseDetail = () => {
             return;
         }
         setCheckoutOpen(true);
+        if (course) track("InitiateCheckout", { content_ids: [String(course.id)], value: Number(couponData?.discounted_price ?? course.discounted_price ?? course.price_dzd), currency: "DZD" });
     };
 
     const checkPendingOrder = async () => {

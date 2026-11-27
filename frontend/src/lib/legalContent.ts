@@ -100,6 +100,7 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> = {
         title: "3. Destinataires",
         paragraphs: [
           "Google (authentification), l'hébergeur du site, et la formatrice (nom et questions envoyées).",
+          "Mesure d'audience publicitaire : si le Pixel Meta est activé, Meta (Facebook / Instagram) reçoit les pages consultées et les étapes clés (formation consultée, commande commencée, reçu envoyé, compte créé), sans vos données de paiement ni vos reçus, pour mesurer l'efficacité de nos publicités.",
         ],
       },
       {

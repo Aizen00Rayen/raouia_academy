@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { homeForRole, storeSession, type SignedIn } from "@/lib/session";
+import { track } from "@/lib/pixel";
 
 type Errors = Partial<Record<"full_name" | "email" | "phone" | "password" | "form", string>>;
 
@@ -25,6 +26,7 @@ const Register = () => {
 
   const done = (data: SignedIn) => {
     storeSession(data);
+    track("CompleteRegistration");
     toast({ title: t("auth.register.welcomeTitle"), description: t("auth.register.welcomeDesc") });
     navigate(homeForRole(data.user.role, params.get("next") || "/courses"));
   };

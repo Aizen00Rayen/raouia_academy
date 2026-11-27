@@ -1,0 +1,38 @@
+# Raouia Academy — Launch checklist
+
+## 1. Server (Algerian VPS)
+- **With Dokploy:** create a Compose app from `github.com/Aizen00Rayen/raouia_academy` (branch `main`), add the variables from `.env.example` in its Environment tab, and add the domain.
+- **Without Dokploy:** `sudo bash deploy.sh`. It creates `.env` with random secrets, and starts Traefik + Let's Encrypt from `docker-compose.standalone.yml` (set `ACME_EMAIL` first).
+
+## 2. `.env` values to fill in
+- **Required:** `SITE_DOMAIN`, `DB_PASSWORD` and `SECRET_KEY` (deploy.sh generates these two), and a random `DJANGO_ADMIN_URL`.
+- **SMTP (needed for password reset):** `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`.
+- **Optional:** `GOOGLE_OAUTH_CLIENT_ID` / `_SECRET` and `VITE_GOOGLE_CLIENT_ID` (add the domain to the Google client's JavaScript origins), and `VITE_META_PIXEL_ID`.
+- **Rotate theBequer's secrets.** The old theBequer history contains a real DB password and SECRET_KEY: change them anywhere they are still used.
+
+## 3. First run
+```bash
+docker compose exec backend python manage.py bootstrap_academy --admin-email <your e-mail> --price <DZD>
+```
+Then, in `/admin-login` → admin dashboard:
+1. Enable 2FA (overview tab).
+2. In the Orders tab, enter Raouia's CCP / BaridiMob details.
+3. In the Courses tab, open the draft course, upload the 8 lessons (assign their modules), upload the PDF guide, check the price, then publish.
+4. Optionally make one or more managers in the Users tab.
+5. Copy Raouia's stamp to `backend/courses/certificate_assets/stamp.png` and redeploy.
+
+## 4. Domain cut-over from Shopify
+- Point DNS for `academy.raouia.makeup` (and `www`) to the server and wait for HTTPS.
+- Old links (`/products/...`, `/collections/...`) already redirect to `/courses`. Update `nginx.conf` to point them at `/courses/<id>` once the course id is known.
+
+## 5. Smoke test after deploy
+- Pages: home, course, about, FAQ, contact (AR + FR, phone).
+- Accounts: sign up, log in, forgot password (an e-mail arrives).
+- One real order: CCP transfer → receipt upload → approve → lessons play with the watermark → PDF opens → certificate.
+- `curl -I https://<domain>/` shows the security headers. `/media/payment_receipts/x` returns 404.
+
+## 6. Security status (27/11/2026)
+- `pip-audit` and `npm audit --omit=dev`: no known vulnerabilities.
+- `manage.py check --deploy`: only HSTS and the HTTPS redirect are flagged. Both are handled by nginx (HSTS header) and Traefik (redirect).
+- 98 backend tests cover access control, payments, receipts, accounts, sessions and the setup command.
+- Still to do: run a full Docker Compose production smoke test on the server, set up backups (Postgres volume + `media_volume`), and plan the admin dashboard redesign.
