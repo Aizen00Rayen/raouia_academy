@@ -27,6 +27,8 @@ const Navbar = () => {
     { label: t("nav.home"), href: "/" },
     { label: t("nav.courses"), href: "/courses" },
     { label: t("nav.about"), href: "/about" },
+    { label: t("nav.faq"), href: "/faq" },
+    { label: t("nav.contact"), href: "/contact" },
   ];
 
   const LanguageToggle = ({ className = "" }: { className?: string }) => (

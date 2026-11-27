@@ -17,5 +17,5 @@ export const LEGAL = {
   email: BRAND.contact.email,
   website: BRAND.url,
   hosting: "",              // Hébergeur (nom et adresse)
-  lastUpdated: "20/11/2026",
+  lastUpdated: "27/11/2026",
 };

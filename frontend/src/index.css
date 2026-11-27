@@ -52,7 +52,11 @@
 
     /* Custom tokens */
     --gradient-primary: linear-gradient(135deg, hsl(344 55% 18%), hsl(350 38% 40%));
-    --gradient-hero: linear-gradient(90deg, hsl(330 11% 7% / 0.92), hsl(344 55% 18% / 0.75) 55%, hsl(344 55% 18% / 0.15));
+    /* Dark where the text sits (bottom, and the start side), clear over the face. */
+    --hero-side: to right;
+    --gradient-hero:
+      linear-gradient(to top, hsl(330 11% 7% / 0.85), hsl(330 11% 7% / 0) 60%),
+      linear-gradient(var(--hero-side), hsl(344 55% 14% / 0.8), hsl(344 55% 14% / 0.1) 70%);
     --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(20 33% 96%));
     --gradient-gold: linear-gradient(135deg, hsl(37 47% 66%), hsl(30 40% 48%));
     --shadow-elegant: 0 4px 24px -4px hsl(344 55% 23% / 0.12);
@@ -111,6 +115,10 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  [dir="rtl"] {
+    --hero-side: to left;
   }
 
   /* Arabic pages use Tajawal for text; Latin keeps Montserrat. */

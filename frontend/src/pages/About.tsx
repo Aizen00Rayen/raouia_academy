@@ -1,85 +1,70 @@
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Sparkles, Target, Users, MapPin, Calendar, Heart } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import { BRAND } from "@/config/brand";
+import lessonStill from "@/assets/brand/lesson-06.jpg";
 
 const About = () => {
-    const { t } = useTranslation();
-    return (
-        <div className="min-h-screen bg-background flex flex-col">
-            <Navbar />
+  const { t } = useTranslation();
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <Navbar />
 
-            <main id="main-content" tabIndex={-1} className="flex-1 pt-24 pb-16">
-                <div className="container max-w-5xl mx-auto px-4">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-28 md:pt-36">
+        <section className="container grid gap-12 lg:grid-cols-2 lg:gap-20 items-center">
+          <div>
+            <h1 className="text-5xl md:text-7xl font-semibold text-foreground">{t("about.title")}</h1>
+            <p className="mt-4 text-lg font-semibold text-primary">{t("about.role")}</p>
+            <p className="mt-6 text-lg text-muted-foreground leading-relaxed max-w-[52ch]">{t("about.intro")}</p>
+            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <Button asChild size="lg" className="h-12 px-8 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold">
+                <Link to="/courses">{t("home.hero.ctaLearn")}</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="h-12 px-6 rounded-full">
+                <a href={BRAND.social.instagram} target="_blank" rel="noopener noreferrer">{t("about.followInstagram")}</a>
+              </Button>
+            </div>
+          </div>
+          <img
+            src={lessonStill}
+            alt={t("about.imageAlt")}
+            className="w-full aspect-[4/3] object-cover rounded-2xl shadow-hover"
+          />
+        </section>
 
-                    <div className="flex flex-col items-center text-center space-y-6 mt-8 mb-16 animate-fade-in relative z-10">
-                        <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
-                            <Sparkles className="mr-2 h-4 w-4" />
-                            {t("about.badge")}
-                        </div>
+        <section className="container py-20 md:py-28 grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+          <h2 className="text-3xl md:text-5xl font-semibold text-foreground">{t("about.storyTitle")}</h2>
+          <div className="space-y-6 text-lg text-muted-foreground leading-relaxed max-w-[60ch]">
+            <p>{t("about.storyP1")}</p>
+            <p>{t("about.storyP2")}</p>
+          </div>
+        </section>
 
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground max-w-3xl">
-                            {t("about.titlePrefix")} <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">{t("about.titleHighlight")}</span>.
-                        </h1>
+        <section className="bg-foreground text-primary-foreground">
+          <div className="container py-20 grid gap-12 md:grid-cols-2 md:gap-20">
+            <div className="border-t border-gold/50 pt-6">
+              <h2 className="text-2xl md:text-3xl font-semibold">{t("about.teachingTitle")}</h2>
+              <p className="mt-4 text-primary-foreground/75 leading-relaxed">{t("about.teachingDesc")}</p>
+            </div>
+            <div className="border-t border-gold/50 pt-6">
+              <h2 className="text-2xl md:text-3xl font-semibold">{t("about.salonTitle")}</h2>
+              <p className="mt-4 text-primary-foreground/75 leading-relaxed">{t("about.salonDesc")}</p>
+              <a
+                href={`tel:${BRAND.contact.salonPhone}`}
+                className="mt-6 inline-block font-semibold text-gold underline underline-offset-4 hover:no-underline"
+              >
+                {t("about.bookSalon")} <span dir="ltr">{BRAND.contact.salonPhone}</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
 
-                        <p className="text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed">
-                            {t("about.intro")}
-                        </p>
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-12 items-center mb-24 relative">
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-
-                        <div className="space-y-6 relative z-10 animate-fade-in" style={{ animationDelay: '0.1s' }}>
-                            <h2 className="text-3xl font-bold text-foreground">{t("about.missionTitle")}</h2>
-                            <p className="text-lg text-muted-foreground leading-relaxed">
-                                {t("about.missionP1", { year: 2026 })}
-                            </p>
-                            <p className="text-lg text-muted-foreground leading-relaxed">
-                                {t("about.missionP2")}
-                            </p>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 relative z-10">
-                            <div className="bg-card border border-border rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
-                                <MapPin className="h-10 w-10 text-primary mb-4" />
-                                <h3 className="font-semibold text-xl mb-2">{t("about.rootsTitle")}</h3>
-                                <p className="text-muted-foreground">{t("about.rootsDesc")}</p>
-                            </div>
-
-                            <div className="bg-card border border-border rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
-                                <Calendar className="h-10 w-10 text-primary mb-4" />
-                                <h3 className="font-semibold text-xl mb-2">{t("about.sinceTitle", { year: 2026 })}</h3>
-                                <p className="text-muted-foreground">{t("about.sinceDesc")}</p>
-                            </div>
-
-                            <div className="bg-card border border-border rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow sm:col-span-2">
-                                <Target className="h-10 w-10 text-primary mb-4" />
-                                <h3 className="font-semibold text-xl mb-2">{t("about.scratchTitle")}</h3>
-                                <p className="text-muted-foreground">{t("about.scratchDesc")}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Value Section */}
-                    <div className="bg-card border border-border rounded-3xl p-8 md:p-12 shadow-sm text-center relative overflow-hidden">
-                        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
-
-                        <div className="relative z-10 max-w-2xl mx-auto space-y-6">
-                            <Heart className="h-12 w-12 text-primary mx-auto" />
-                            <h2 className="text-3xl font-bold text-foreground">{t("about.valueTitle")}</h2>
-                            <p className="text-lg text-muted-foreground leading-relaxed">
-                                {t("about.valueDesc")}
-                            </p>
-                        </div>
-                    </div>
-
-                </div>
-            </main>
-
-            <Footer />
-        </div>
-    );
+      <Footer />
+    </div>
+  );
 };
 
 export default About;

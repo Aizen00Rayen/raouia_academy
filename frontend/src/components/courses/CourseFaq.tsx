@@ -2,7 +2,10 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
-const KEYS = ["access", "payment", "duration", "certificate", "teacher", "refund"] as const;
+/** Every question, in the order the FAQ page shows them. */
+export const FAQ_ALL = ["content", "beginners", "access", "payment", "duration", "certificate", "teacher", "products", "refund"] as const;
+// The course page keeps the ones buyers ask right before paying.
+const KEYS = ["beginners", "access", "payment", "certificate", "teacher", "refund"] as const;
 
 /** Answers to the questions buyers ask before paying. */
 const CourseFaq = () => {

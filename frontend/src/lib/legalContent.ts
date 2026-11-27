@@ -24,7 +24,7 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> = {
       {
         title: "1. Produits proposés",
         paragraphs: [
-          "The Bequer propose des formations en ligne (vidéos, supports et certificat de réussite) et des livres au format numérique (PDF), décrits sur leur page respective.",
+          "Raouia Academy propose des formations de maquillage en ligne (leçons vidéo, guide théorique au format PDF et certificat de participation), décrites sur leur page respective.",
           "Les contenus sont réservés à un usage strictement personnel. Toute copie, diffusion, revente ou mise à disposition de tiers est interdite.",
         ],
       },
@@ -32,20 +32,20 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> = {
         title: "2. Prix",
         paragraphs: [
           "Les prix sont indiqués en dinars algériens (DZD), toutes taxes comprises. Le prix affiché sur la page de l'article, réductions et code promo inclus, est le prix payé.",
-          "The Bequer peut modifier ses prix à tout moment ; le prix applicable est celui affiché au moment de la commande.",
+          "Raouia Academy peut modifier ses prix à tout moment ; le prix applicable est celui affiché au moment de la commande.",
         ],
       },
       {
         title: "3. Commande et paiement",
         paragraphs: [
-          "La commande nécessite un compte. Le paiement est effectué via la plateforme sécurisée Paypart ; The Bequer n'a jamais accès à vos données bancaires.",
+          "La commande nécessite un compte. Le paiement est effectué via la plateforme sécurisée Paypart ; Raouia Academy n'a jamais accès à vos données bancaires.",
           "La commande est confirmée lorsque Paypart confirme le paiement. En cas de vérification manuelle, une référence de paiement vous est communiquée et l'accès est activé après contrôle.",
         ],
       },
       {
         title: "4. Accès aux contenus",
         paragraphs: [
-          "L'accès à une formation ou à un livre est activé dans votre espace étudiant dès la confirmation du paiement, pour la durée d'existence du service.",
+          "L'accès à une formation est activé dans votre espace élève dès la confirmation du paiement, pour la durée d'existence du service.",
           "L'accès est personnel et lié à votre compte. Les liens de lecture sont temporaires et ne doivent pas être partagés.",
         ],
       },
@@ -65,7 +65,7 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> = {
       {
         title: "7. Responsabilité",
         paragraphs: [
-          "Les formations ont une vocation pédagogique. La fabrication et la commercialisation de produits cosmétiques relèvent de la réglementation en vigueur et de la responsabilité de chacun.",
+          "Les formations ont une vocation pédagogique. Les produits cités le sont à titre d'exemple ; vérifiez leur composition et faites un test de tolérance avant de les utiliser sur une cliente.",
         ],
       },
       {
@@ -85,21 +85,21 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> = {
         paragraphs: [
           "Compte : nom, nom d'utilisateur, adresse e-mail (via Google), téléphone et nom sur le certificat si vous les renseignez.",
           "Achats : articles achetés, montants, statut des paiements, et adresse de livraison saisie lors du paiement. Les données bancaires sont traitées uniquement par Paypart.",
-          "Utilisation : progression dans les formations, commentaires, messages échangés avec les formateurs, réclamations.",
+          "Utilisation : progression dans les formations, commentaires, échanges avec la formatrice, réclamations.",
           "Sécurité : adresse IP et journaux techniques (connexion, tentatives échouées, actions d'administration).",
         ],
       },
       {
         title: "2. Finalités",
         paragraphs: [
-          "Fournir le service (accès aux contenus, certificats, messagerie), traiter les paiements, assurer la sécurité de la plateforme (prévention de la fraude et des abus) et répondre à vos demandes.",
+          "Fournir le service (accès aux contenus, certificats, assistance), traiter les paiements, assurer la sécurité de la plateforme (prévention de la fraude et des abus) et répondre à vos demandes.",
           "Nous ne vendons pas vos données et n'utilisons pas de traceurs publicitaires.",
         ],
       },
       {
         title: "3. Destinataires",
         paragraphs: [
-          "Google (authentification), Paypart (paiement), l'hébergeur du site, et le formateur de la formation achetée (nom et messages).",
+          "Google (authentification), Paypart (paiement), l'hébergeur du site, et la formatrice (nom et questions envoyées).",
         ],
       },
       {
@@ -145,7 +145,7 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> = {
       {
         title: "Propriété intellectuelle",
         paragraphs: [
-          "L'ensemble des contenus du site (vidéos, textes, livres, visuels, marque) est protégé. Toute reproduction ou diffusion sans autorisation écrite est interdite.",
+          "L'ensemble des contenus du site (vidéos, guide PDF, textes, visuels, marque) est protégé. Toute reproduction ou diffusion sans autorisation écrite est interdite.",
         ],
       },
       {

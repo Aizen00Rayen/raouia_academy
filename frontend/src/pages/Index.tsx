@@ -3,6 +3,7 @@ import HeroSection from "@/components/HeroSection";
 import WhySection from "@/components/WhySection";
 import SocialProof from "@/components/SocialProof";
 import PopularCourses from "@/components/PopularCourses";
+import LessonsStrip from "@/components/LessonsStrip";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
 
@@ -13,8 +14,9 @@ const Index = () => {
       <main id="main-content" tabIndex={-1}>
         <HeroSection />
         <WhySection />
-        <PopularCourses />
+        <LessonsStrip />
         <SocialProof />
+        <PopularCourses />
         <CTASection />
       </main>
       <Footer />

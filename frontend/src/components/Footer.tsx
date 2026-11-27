@@ -25,7 +25,7 @@ const Footer = () => {
             <h4 className="font-semibold mb-4 text-sm uppercase tracking-wider">{t("footer.trainingsHeading")}</h4>
             <ul className="space-y-2 text-sm text-primary-foreground/70">
               <li><Link to="/courses" className="hover:text-primary-foreground transition-colors">{t("footer.trainingFace")}</Link></li>
-              <li><Link to="/courses" className="hover:text-primary-foreground transition-colors">{t("footer.trainingHair")}</Link></li>
+              <li><Link to="/faq" className="hover:text-primary-foreground transition-colors">{t("footer.trainingHair")}</Link></li>
             </ul>
           </div>
 
@@ -34,6 +34,7 @@ const Footer = () => {
             <ul className="space-y-2 text-sm text-primary-foreground/70">
               <li><Link to="/about" className="hover:text-primary-foreground transition-colors">{t("footer.academyAbout")}</Link></li>
               <li><Link to="/courses" className="hover:text-primary-foreground transition-colors">{t("footer.academyCourses")}</Link></li>
+              <li><Link to="/contact" className="hover:text-primary-foreground transition-colors">{t("footer.academyContact")}</Link></li>
               <li><Link to="/login" className="hover:text-primary-foreground transition-colors">{t("footer.academyStudentSpace")}</Link></li>
             </ul>
           </div>

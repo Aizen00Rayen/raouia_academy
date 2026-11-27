@@ -11,6 +11,8 @@ const TITLES: [RegExp, string][] = [
   [/^\/$/, "titles.home"],
   [/^\/courses\/?$/, "titles.courses"],
   [/^\/about/, "titles.about"],
+  [/^\/contact/, "titles.contact"],
+  [/^\/faq/, "titles.faq"],
   [/^\/login/, "titles.login"],
   [/^\/register/, "titles.register"],
   [/^\/admin-login/, "titles.adminLogin"],

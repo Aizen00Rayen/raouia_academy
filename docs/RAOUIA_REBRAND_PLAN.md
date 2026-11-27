@@ -153,7 +153,7 @@ Each phase is one PR into `raouia-academy`, with the backend tests and a browser
 |---|---|---|---|
 | 0 | **Foundations** ✅ | This branch: identity, tokens, assets, brand config, Arabic default, env-driven domain | done |
 | 1 | **Scope cut** ✅ | Hide `/books`, `/brand`, `/teachers/:id`, teacher dashboard and registration; nav/footer links; admin tabs (approvals, brand, books, validations); remove dead i18n keys; keep backend models | done |
-| 2 | **Public content** | Home (all sections in §4), course sales page, About, Contact, FAQ, legal, 404, payment pages; AR copy from the old site + IG, FR translation; JSON-LD, sitemap | 2 d |
+| 2 | **Public content** ✅ | Home (all sections in §4), course sales page, About, Contact, FAQ, legal, 404, payment pages; AR copy from the old site + IG, FR translation; JSON-LD, sitemap | done |
 | 3 | **Learning space** | Modules, attachments (PDF guide), purchase history, certificate template, student dashboard restyle, player polish | 1.5 d |
 | 4 | **Payments** | Single price, CCP/BaridiMob receipts + admin queue, Paypart live check, (optional) activation codes | 1.5 d |
 | 5 | **Accounts & protection** | Email/password signup, forgot password, session limit, admin restyle | 1 d |
@@ -169,6 +169,14 @@ Each phase is one PR into `raouia-academy`, with the backend tests and a browser
 - Admin overview cards: students, courses, confirmed sales, open complaints.
 - Raouia must be the course's instructor: create her a `teacher` account in the admin and pick her in the course form (certificate and course page show this name).
 - Known local-dev issue (not new): without `VITE_GOOGLE_CLIENT_ID` the Login/Register pages crash on Google's hook. Phase 5 replaces Google-only auth anyway.
+
+### Phase 2 notes (done)
+- Home, in order: hero (salon still, promise, +1000 students / 992K followers) · what's included (guide cover + 5 items) · the 8 lessons with real titles and durations (`src/content/course.ts`, dark band, sideways scroll on phones) · student messages (6 screenshots Raouia already published) · course list from the API · bordeaux CTA with the gold monogram.
+- New pages `/contact` and `/faq` (9 questions, FAQPage JSON-LD); About rewritten around Raouia, the salon and why the course is online; courses hero, 404 and legal texts rewritten; course and payment wording uses lessons / participation certificate.
+- Copy: Arabic in Raouia's Darija voice, French translation; every key exists in both languages.
+- SEO: Organization + Course JSON-LD in `index.html`, `sitemap.xml`, `robots.txt` (dashboards and payment pages excluded).
+- nginx: `/products/*` and `/collections/*` (old Shopify links) → 301 to `/courses`. Point them at the course page once it exists in production.
+- Still to confirm with Raouia: the six testimonial screenshots (§2.5), the FAQ payment answer (only card payment until Phase 4 adds CCP/BaridiMob), and the course price (§6.1). No price appears in the copy on purpose.
 
 ## 8. Definition of done
 

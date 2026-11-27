@@ -3,13 +3,15 @@
     "skipToContent": "Aller au contenu",
     "home": "Accueil",
     "courses": "Formations",
-    "about": "À propos",
+    "about": "Raouia",
     "login": "Connexion",
-    "start": "Commencer",
+    "start": "S'inscrire",
     "adminDashboard": "Dashboard Admin",
     "studentDashboard": "Tableau de Bord Étudiant",
     "logout": "Se déconnecter",
-    "menu": "Menu"
+    "menu": "Menu",
+    "faq": "Questions",
+    "contact": "Contact"
   },
   "footer": {
     "legalHeading": "Légal",
@@ -18,104 +20,98 @@
     "notice": "Mentions légales",
     "securePayment": "Paiement sécurisé via Paypart",
     "legalFrenchOnly": "Ce document juridique est disponible en français.",
-    "tagline": "L'académie de formulation cosmétique qui transforme ta passion en marque de beauté.",
-    "trainingsHeading": "Formations",
-    "trainingFace": "Soins Visage",
-    "trainingHair": "Cosmétique Capillaire",
+    "tagline": "Raouia Academy : apprenez le maquillage professionnel chez vous, avec la maquilleuse de mariées Raouia Djendi.",
+    "trainingsHeading": "La formation",
+    "trainingFace": "Le programme",
+    "trainingHair": "Questions fréquentes",
     "contactHeading": "Contact",
     "instagram": "Instagram: @raouia_makeup",
     "rights": "Tous droits réservés.",
     "academyHeading": "L'académie",
     "academyAbout": "Qui est Raouia",
     "academyCourses": "Les formations",
-    "academyStudentSpace": "Espace élève"
+    "academyStudentSpace": "Espace élève",
+    "academyContact": "Nous contacter"
   },
   "home": {
     "hero": {
-      "badge": "🧪 Académie de Formulation Cosmétique",
-      "title1": "Formule. Crée.",
-      "title2": "Lance ta marque.",
-      "desc": "Apprends la formulation cosmétique, crée tes produits et lance ta marque de beauté avec l'accompagnement d'experts scientifiques.",
-      "ctaLearn": "Commencer à Apprendre",
-      "statStudents": "Étudiantes",
-      "statRating": "Note moyenne",
-      "statBrands": "Marques lancées",
-      "statCourses": "Formations",
-      "ctaAbout": "Découvrir Raouia"
-    },
-    "why": {
-      "eyebrow": "Pourquoi The Bequer",
-      "titlePrefix": "La science au service de ta",
-      "titleHighlight": "beauté",
-      "features": {
-        "formulation": {
-          "title": "Formulation Scientifique",
-          "desc": "Apprends les bases chimiques et crée des formules stables, efficaces et conformes aux normes."
-        },
-        "method": {
-          "title": "Méthodologie Éprouvée",
-          "desc": "Un parcours structuré étape par étape, de la théorie à la commercialisation."
-        },
-        "launch": {
-          "title": "Lancement de Marque",
-          "desc": "Accompagnement complet pour passer de la formule au produit vendu en ligne."
-        },
-        "compliance": {
-          "title": "Conformité Réglementaire",
-          "desc": "Maîtrise les réglementations cosmétiques pour vendre en toute légalité."
-        }
-      }
+      "title1": "De zéro à pro",
+      "title2": "en maquillage",
+      "desc": "La formation en ligne de Raouia : 8 leçons complètes tournées dans son salon, pour apprendre les techniques des mariées et les peaux les plus courantes en Algérie, chez vous et à votre rythme.",
+      "ctaLearn": "S'inscrire à la formation",
+      "ctaAbout": "Découvrir Raouia",
+      "proofStudents": "élèves formées par Raouia",
+      "proofFollowers": "abonnés sur Instagram",
+      "imageAlt": "Raouia maquille une cliente dans son salon"
     },
     "courses": {
-      "eyebrow": "Formations",
-      "titlePrefix": "Nos formations les plus",
-      "titleHighlight": "populaires",
-      "desc": "Des programmes conçus par des scientifiques pour te donner les compétences nécessaires à la création de produits cosmétiques professionnels.",
-      "empty": "Aucune formation disponible pour le moment",
+      "desc": "Inscrivez-vous et accédez aux leçons dès la confirmation du paiement.",
+      "empty": "Les formations seront bientôt disponibles.",
       "viewProgram": "Voir le programme",
-      "modules": "modules",
+      "modules": "leçons",
       "priceLabel": "Prix",
-      "buy": "Acheter",
-      "viewAll": "Voir toutes les formations",
+      "buy": "S'inscrire",
+      "viewAll": "Toutes les formations",
       "loginRequiredTitle": "Connexion requise",
       "loginRequiredDesc": "Veuillez vous connecter pour acheter cette formation.",
       "errorTitle": "Erreur",
       "errorDesc": "Impossible de créer le paiement.",
       "networkErrorTitle": "Erreur réseau",
-      "networkErrorDesc": "Vérifiez votre connexion."
+      "networkErrorDesc": "Vérifiez votre connexion.",
+      "title": "Les formations"
     },
-    "socialProof": {
-      "eyebrow": "Témoignages",
-      "titlePrefix": "Elles ont transformé leur passion en",
-      "titleHighlight": "business",
-      "testimonials": {
-        "t1": {
-          "role": "Fondatrice, Glow Naturals",
-          "text": "Grâce à The Bequer, j'ai pu formuler mes propres soins et lancer ma marque en 6 mois. L'accompagnement est exceptionnel."
+    "cta": {
+      "title1": "Commencez aujourd'hui,",
+      "title2": "et apprenez à votre rythme",
+      "desc": "Inscrivez-vous, Raouia vous accompagne jusqu'à la dernière leçon.",
+      "ctaStart": "S'inscrire à la formation",
+      "ctaInstagram": "Suivre Raouia sur Instagram"
+    },
+    "included": {
+      "title": "Ce que comprend la formation",
+      "desc": "Tout ce qu'il faut pour travailler avec assurance, pas seulement des vidéos.",
+      "guideAlt": "Couverture du guide théorique de maquillage de Raouia",
+      "items": {
+        "lessons": {
+          "title": "8 leçons, environ 7 heures",
+          "desc": "De la préparation de la peau au smoky et au cut crease, filmées au salon sur de vraies clientes."
         },
-        "t2": {
-          "role": "Créatrice, Belle Essence",
-          "text": "La formation est complète et scientifiquement rigoureuse. J'ai enfin confiance en mes formulations cosmétiques."
+        "guide": {
+          "title": "Le guide théorique de Raouia (PDF)",
+          "desc": "Tous les produits, outils et techniques qu'elle utilise, à relire avant de pratiquer."
         },
-        "t3": {
-          "role": "Entrepreneuse Beauté",
-          "text": "Le programme Brand Builder m'a donné toutes les clés pour passer de l'idée à un business rentable. Merci The Bequer !"
+        "certificate": {
+          "title": "Un certificat de participation",
+          "desc": "Signé et tamponné par le salon Raouia, avec le nombre d'heures de formation, délivré une fois toutes les leçons terminées."
+        },
+        "support": {
+          "title": "Raouia vous répond",
+          "desc": "Pratiquez, prenez une photo, et si vous bloquez sur un point, posez votre question."
+        },
+        "access": {
+          "title": "Accès à vie",
+          "desc": "Revoyez n'importe quelle leçon quand vous voulez, sur téléphone ou ordinateur."
         }
       }
     },
-    "cta": {
-      "title1": "Prête à créer ta marque",
-      "title2": "cosmétique ?",
-      "desc": "Rejoins une communauté de femmes qui transforment leur passion pour la beauté en un business florissant.",
-      "ctaStart": "Démarrer Maintenant",
-      "ctaInstagram": "Suivre Raouia sur Instagram"
+    "lessons": {
+      "title": "Le programme, leçon par leçon",
+      "desc": "{{count}} leçons, environ {{hours}} heures de pratique. 4 looks différents sur peaux claires, mates et foncées.",
+      "lessonLabel": "Leçon {{n}}",
+      "durationLabel": "Durée de la leçon",
+      "cta": "Voir la formation complète"
+    },
+    "voices": {
+      "title": "Ce qu'en disent les élèves",
+      "desc": "Des messages envoyés par les élèves de Raouia après la formation.",
+      "imageAlt": "Message d'une élève, numéro {{n}}",
+      "more": "Plus d'avis sur Instagram"
     }
   },
   "coursesPage": {
     "hero": {
-      "eyebrow": "Catalogue de formations",
-      "title": "Nos Formations",
-      "desc": "Développez vos compétences en formulation cosmétique et lancez votre propre marque."
+      "title": "Les formations de Raouia",
+      "desc": "Apprenez avec la maquilleuse de mariées Raouia Djendi, à travers les leçons filmées dans son salon."
     },
     "filters": {
       "heading": "Catégories",
@@ -136,7 +132,7 @@
   "courseDetail": {
     "securePayment": "Paiement sécurisé via Paypart",
     "back": "Toutes les formations",
-    "modules": "modules",
+    "modules": "leçons",
     "loginRequiredTitle": "Connexion requise",
     "loginRequiredDesc": "Veuillez vous connecter pour acheter cette formation.",
     "errorTitle": "Erreur",
@@ -152,36 +148,34 @@
     "couponPlaceholder": "Code promo",
     "apply": "Appliquer",
     "accessCourse": "Accéder à la formation",
-    "buyNow": "Acheter maintenant",
+    "buyNow": "S'inscrire à la formation",
     "redirecting": "Redirection...",
-    "videoModules": "modules vidéo",
+    "videoModules": "leçons vidéo",
     "ofContent": "de contenu",
-    "certificate": "Certificat de completion",
-    "freePreview": "Aperçu gratuit",
+    "certificate": "Certificat de participation",
+    "freePreview": "Leçon gratuite",
     "contentTitle": "Contenu de la formation",
     "total": "au total",
-    "unlockPrompt": "Achetez pour débloquer",
+    "unlockPrompt": "Inscrivez-vous pour débloquer",
     "free": "Gratuit",
-    "unlockAllTitle": "Débloquez tous les modules",
+    "unlockAllTitle": "Débloquez toutes les leçons",
     "unlockAllDesc": "Achetez la formation pour accéder à l'ensemble du contenu.",
-    "buyWithPrice": "Acheter – {{price}} DZD"
+    "buyWithPrice": "S'inscrire – {{price}} DZD"
   },
   "about": {
-    "badge": "Notre Histoire",
-    "titlePrefix": "Donner vie à l'excellence cosmétique en",
-    "titleHighlight": "Algérie",
-    "intro": "Chez The Bequer, nous croyons au pouvoir de la création locale. Notre académie accompagne les visionnaires de la formulation jusqu'au lancement réussi de leur marque.",
-    "missionTitle": "Notre Mission",
-    "missionP1": "Née en {{year}}, The Bequer a été fondée avec un objectif clair : combler le fossé entre la passion pour les cosmétiques et l'industrie en Algérie.",
-    "missionP2": "Nous sommes partis du constat que de nombreux talents locaux possèdent des idées brillantes, mais manquent de l'expertise technique et stratégique pour créer une marque de zéro (from scratch). C'est là que nous intervenons : nous fournissons la formation, les laboratoires, et l'accompagnement d'experts pour transformer vos idées en produits réels et commercialisables.",
-    "rootsTitle": "Fiers de nos Racines",
-    "rootsDesc": "Une expertise internationale, adaptée et appliquée au marché algérien.",
-    "sinceTitle": "Depuis {{year}}",
-    "sinceDesc": "L'année où notre vision commune a pris forme pour révolutionner le secteur.",
-    "scratchTitle": "Création \"From Scratch\"",
-    "scratchDesc": "De la première formule chimique jusqu'au design du packaging, nous vous montrons exactement comment tout construire de A à Z.",
-    "valueTitle": "L'avenir de la beauté s'écrit ensemble",
-    "valueDesc": "Que vous souhaitiez formuler des crèmes de soins organiques ou la prochaine gamme de maquillage phare du pays, The Bequer est votre partenaire dévoué pour propulser l'innovation \"Made in Algeria\"."
+    "title": "Raouia Djendi",
+    "role": "Maquilleuse professionnelle spécialisée mariées, formatrice en maquillage",
+    "intro": "Raouia maquille dans son salon avec toute une équipe, et sa spécialité, ce sont les mariées et leurs invitées. Près d'un million de personnes la suivent sur Instagram, où elle partage son travail et ses techniques chaque jour.",
+    "storyTitle": "Pourquoi une formation en ligne",
+    "storyP1": "Beaucoup de filles suivent une formation en présentiel puis oublient la moitié des techniques. Raouia a donc filmé ses leçons au salon, sur de vraies clientes, pour que vous voyiez chaque geste et puissiez le revoir à volonté.",
+    "storyP2": "La formation part des peaux les plus courantes en Algérie, claires, mates et foncées, et des produits qui leur conviennent. Le but n'est pas de retenir 4 looks, mais de comprendre la méthode pour l'appliquer à chaque cliente.",
+    "salonTitle": "Le salon",
+    "salonDesc": "Maquillage des mariées et des invitées, et soins capillaires : coupe, brushing, balayage et soin. Réservation par téléphone.",
+    "teachingTitle": "La formation",
+    "teachingDesc": "Plus de 1000 élèves ont appris avec Raouia, dont beaucoup partaient de zéro.",
+    "bookSalon": "Réserver au salon",
+    "followInstagram": "La suivre sur Instagram",
+    "imageAlt": "Raouia pendant une leçon au salon"
   },
   "auth": {
     "login": {
@@ -262,24 +256,26 @@
   "paymentFailed": {
     "title": "Paiement non abouti",
     "desc1": "Votre paiement n'a pas pu être traité.",
-    "desc2": "Aucun montant n'a été débité. Vous pouvez réessayer depuis la page des formations ou des livres.",
-    "retryCourses": "Réessayer – Formations",
+    "desc2": "Aucun montant n'a été débité. Vous pouvez réessayer depuis la page des formations.",
+    "retryCourses": "Réessayer depuis les formations",
     "back": "Retour"
   },
   "notFound": {
-    "message": "Oups ! Page introuvable",
+    "message": "Cette page n'existe pas.",
     "returnHome": "Retour à l'accueil"
   },
   "titles": {
-    "home": "Académie de Formulation Cosmétique",
+    "home": "Apprendre le maquillage professionnel chez soi",
     "courses": "Formations",
-    "about": "À propos",
+    "about": "Qui est Raouia",
     "login": "Connexion",
     "register": "Inscription",
     "adminLogin": "Administration",
-    "studentDashboard": "Espace étudiant",
+    "studentDashboard": "Espace élève",
     "adminDashboard": "Tableau de bord admin",
-    "payment": "Paiement"
+    "payment": "Paiement",
+    "contact": "Nous contacter",
+    "faq": "Questions fréquentes"
   },
   "security": {
     "enabledTitle": "Double authentification activée",
@@ -301,30 +297,42 @@
   },
   "faq": {
     "title": "Questions fréquentes",
-    "termsLink": "Voir les conditions de vente.",
+    "termsLink": "Consultez les conditions de vente.",
     "access": {
-      "q": "Comment accéder à la formation après l'achat ?",
-      "a": "Dès que Paypart confirme le paiement, la formation apparaît dans votre espace étudiant (« Mes formations »). Vous pouvez commencer immédiatement et reprendre là où vous vous êtes arrêté."
+      "q": "Comment accéder à la formation après le paiement ?",
+      "a": "Dès que le paiement est confirmé, la formation apparaît dans votre espace élève (« Mes formations »). Vous pouvez commencer tout de suite et reprendre là où vous vous êtes arrêtée."
     },
     "payment": {
-      "q": "Comment se passe le paiement ?",
-      "a": "Le paiement se fait sur la plateforme sécurisée Paypart. Raouia Academy n'a jamais accès à vos données bancaires. Le prix affiché, réductions et code promo inclus, est exactement le prix payé."
+      "q": "Comment payer ?",
+      "a": "Le paiement se fait en ligne par carte Edahabia ou CIB, sur la plateforme sécurisée Paypart. Raouia Academy n'a jamais accès à vos données bancaires, et le prix affiché est celui que vous payez."
     },
     "duration": {
-      "q": "Combien de temps ai-je accès au contenu ?",
-      "a": "L'accès est illimité : vous pouvez revoir les vidéos autant de fois que vous le souhaitez, à votre rythme, sur ordinateur ou mobile."
+      "q": "L'accès est-il limité dans le temps ?",
+      "a": "Non. Une fois votre compte activé, les leçons et les fichiers restent disponibles et vous pouvez les revoir quand vous voulez, sur téléphone ou ordinateur."
     },
     "certificate": {
-      "q": "Est-ce que je reçois un certificat ?",
-      "a": "Oui. Lorsque toutes les vidéos sont terminées, vous pouvez télécharger un certificat de réussite à votre nom depuis votre espace étudiant."
+      "q": "Est-ce que j'obtiens un certificat ?",
+      "a": "Oui. Quand vous avez terminé toutes les leçons, vous téléchargez un certificat de participation à votre nom depuis votre espace élève, signé et tamponné par le salon Raouia."
     },
     "teacher": {
-      "q": "Puis-je poser des questions au formateur ?",
-      "a": "Oui. Une conversation avec le formateur est créée automatiquement après l'achat, dans l'onglet « Mes messages »."
+      "q": "Qui répond à mes questions pendant que je pratique ?",
+      "a": "Raouia. Photographiez votre travail et envoyez-lui votre question : elle répond sur les leçons, les produits ou l'application."
     },
     "refund": {
-      "q": "Et si je rencontre un problème ?",
-      "a": "Contactez-nous à contact@raouia.makeup : en cas de problème technique empêchant l'accès, nous rétablissons l'accès ou étudions un remboursement."
+      "q": "Que faire en cas de problème ?",
+      "a": "Écrivez-nous à contact@raouia.makeup. Si un problème technique vous empêche d'accéder à la formation, nous rétablissons l'accès ou étudions un remboursement."
+    },
+    "beginners": {
+      "q": "La formation convient-elle aux débutantes et aux professionnelles ?",
+      "a": "Aux deux. Une débutante apprend pas à pas depuis zéro, une professionnelle y trouve des techniques avancées : cut crease, smoky, choix du fond de teint pour chaque peau."
+    },
+    "content": {
+      "q": "Que contient exactement la formation ?",
+      "a": "8 leçons, environ 7 heures, avec 4 looks différents, chacun centré sur un aspect. Elle couvre les peaux les plus courantes en Algérie, le choix des produits, l'application et la tenue, et les problèmes rencontrés avec les clientes."
+    },
+    "products": {
+      "q": "Les produits utilisés sont-ils expliqués ?",
+      "a": "Oui. Avec les leçons, vous recevez le guide théorique de Raouia en PDF, avec les produits et techniques utilisés pour choisir ce qui vous convient."
     }
   },
   "errors": {
@@ -332,5 +340,25 @@
     "crashDesc": "Rechargez la page. Si le problème persiste, contactez-nous à contact@raouia.makeup.",
     "reload": "Recharger",
     "home": "Accueil"
+  },
+  "contact": {
+    "title": "Nous contacter",
+    "desc": "Une question sur la formation, le paiement ou l'accès ? Choisissez le moyen qui vous convient.",
+    "emailTitle": "E-mail",
+    "emailDesc": "Questions sur la formation, le paiement et les problèmes d'accès.",
+    "instagramTitle": "Instagram",
+    "instagramDesc": "Écrivez à Raouia en message privé ou suivez ses nouveautés.",
+    "salonTitle": "Le salon",
+    "salonDesc": "Pour réserver un maquillage ou un soin capillaire.",
+    "tiktokTitle": "TikTok",
+    "facebookTitle": "Facebook",
+    "faqHint": "Avant d'écrire, la réponse est peut-être dans",
+    "faqLink": "les questions fréquentes"
+  },
+  "faqPage": {
+    "title": "Questions fréquentes",
+    "desc": "Tout ce qu'il faut savoir avant de vous inscrire.",
+    "stillQuestion": "Vous n'avez pas trouvé la réponse ?",
+    "contactLink": "Nous contacter"
   }
 }

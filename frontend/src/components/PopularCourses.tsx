@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { BookOpen, Video, ArrowRight, ShoppingCart, Eye } from "lucide-react";
+import { BookOpen, Video, ShoppingCart, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link, useNavigate } from "react-router-dom";
@@ -59,23 +58,10 @@ const PopularCourses = () => {
   return (
     <section className="py-20 md:py-28">
       <div className="container">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <span className="text-sm font-semibold text-accent uppercase tracking-widest">
-            {t("home.courses.eyebrow")}
-          </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mt-3">
-            {t("home.courses.titlePrefix")}{" "}
-            <span className="text-gradient">{t("home.courses.titleHighlight")}</span>
-          </h2>
-          <p className="text-muted-foreground mt-4 max-w-xl mx-auto">
-            {t("home.courses.desc")}
-          </p>
-        </motion.div>
+        <div className="mb-12 max-w-2xl">
+          <h2 className="text-3xl md:text-5xl font-semibold text-foreground">{t("home.courses.title")}</h2>
+          <p className="text-lg text-muted-foreground mt-4">{t("home.courses.desc")}</p>
+        </div>
 
         {loading ? (
           <div className="grid md:grid-cols-3 gap-8">
@@ -98,14 +84,10 @@ const PopularCourses = () => {
           </div>
         ) : (
           <div className="grid md:grid-cols-3 gap-8">
-            {courses.map((course, i) => (
-              <motion.article
+            {courses.map((course) => (
+              <article
                 key={course.id}
-                className="group bg-card rounded-2xl overflow-hidden shadow-card hover:shadow-hover transition-all duration-300 border border-border hover:-translate-y-1 flex flex-col cursor-pointer"
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.15 }}
+                className="group bg-card rounded-2xl overflow-hidden shadow-card hover:shadow-hover transition-shadow duration-300 border border-border flex flex-col cursor-pointer"
                 onClick={() => navigate(`/courses/${course.id}`)}
               >
                 <div className="relative h-48 gradient-primary flex items-center justify-center overflow-hidden border-b border-border">
@@ -119,7 +101,7 @@ const PopularCourses = () => {
                     <BookOpen className="h-16 w-16 text-primary-foreground/50 group-hover:scale-110 transition-transform duration-300" />
                   )}
                   {course.category_details && (
-                    <Badge className="absolute top-3 left-3 rounded-full bg-background/90 backdrop-blur-md border border-border text-foreground font-medium text-xs shadow-sm">
+                    <Badge className="absolute top-3 start-3 rounded-full bg-background/90 backdrop-blur-md border border-border text-foreground font-medium text-xs shadow-sm">
                       {course.category_details.name}
                     </Badge>
                   )}
@@ -145,7 +127,7 @@ const PopularCourses = () => {
 
                   <div className="flex items-end justify-between pt-5 border-t border-border mt-auto">
                     <div className="flex flex-col">
-                      <span className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">{t("home.courses.priceLabel")}</span>
+                      <span className="text-xs text-muted-foreground font-semibold mb-1">{t("home.courses.priceLabel")}</span>
                       {course.discounted_price != null && course.discounted_price < Number(course.price_dzd) && (
                         <span className="text-xs text-muted-foreground line-through">{formatPrice(course.price_dzd)} DZD</span>
                       )}
@@ -163,18 +145,15 @@ const PopularCourses = () => {
                     </Button>
                   </div>
                 </div>
-              </motion.article>
+              </article>
             ))}
           </div>
         )}
 
-        <div className="text-center mt-12">
-          <Link to="/courses">
-            <Button variant="outline" size="lg" className="rounded-xl font-semibold">
-              {t("home.courses.viewAll")}
-              <ArrowRight className="ms-2 h-4 w-4 rtl:-scale-x-100" />
-            </Button>
-          </Link>
+        <div className="mt-10">
+          <Button asChild variant="outline" size="lg" className="rounded-full font-semibold">
+            <Link to="/courses">{t("home.courses.viewAll")}</Link>
+          </Button>
         </div>
       </div>
     </section>
