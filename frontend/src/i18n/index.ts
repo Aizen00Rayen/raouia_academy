@@ -8,10 +8,11 @@ import teacherDashboardFr from "./teacherDashboard.fr.json";
 import teacherDashboardAr from "./teacherDashboard.ar.json";
 import adminDashboardFr from "./adminDashboard.fr.json";
 import adminDashboardAr from "./adminDashboard.ar.json";
+import { BRAND } from "@/config/brand";
 
-const STORAGE_KEY = "bequer_lang";
+const STORAGE_KEY = "raouia_lang";
 
-const savedLang = (typeof window !== "undefined" && localStorage.getItem(STORAGE_KEY)) || "fr";
+const savedLang = (typeof window !== "undefined" && localStorage.getItem(STORAGE_KEY)) || BRAND.defaultLanguage;
 
 i18n.use(initReactI18next).init({
   resources: {
@@ -19,7 +20,7 @@ i18n.use(initReactI18next).init({
     ar: { translation: { ...ar, ...studentDashboardAr, ...teacherDashboardAr, ...adminDashboardAr } },
   },
   lng: savedLang,
-  fallbackLng: "fr",
+  fallbackLng: BRAND.defaultLanguage,
   interpolation: { escapeValue: false },
 });
 

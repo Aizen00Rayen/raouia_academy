@@ -15,8 +15,13 @@ export default {
     extend: {
       fontFamily: {
         sans: ["Montserrat", "Tajawal", "sans-serif"],
+        display: ["'Playfair Display'", "'El Messiri'", "serif"],
       },
       colors: {
+        gold: {
+          DEFAULT: "hsl(var(--gold))",
+          foreground: "hsl(var(--gold-foreground))",
+        },
         cta: {
           DEFAULT: "hsl(var(--cta))",
           foreground: "hsl(var(--cta-foreground))",

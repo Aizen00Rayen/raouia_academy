@@ -44,7 +44,11 @@ def _env_list(name, default):
     return [x.strip() for x in raw.split(',') if x.strip()] if raw else default
 
 
-ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', ["thebequer.tech", "www.thebequer.tech", "localhost", "127.0.0.1"])
+# Brand shown in emails, 2FA apps and certificates.
+BRAND_NAME = os.environ.get('BRAND_NAME', 'Raouia Academy')
+SITE_DOMAIN = os.environ.get('SITE_DOMAIN', 'academy.raouia.makeup')
+
+ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', [SITE_DOMAIN, f"www.{SITE_DOMAIN}", "localhost", "127.0.0.1"])
 
 
 # Application definition
@@ -221,10 +225,10 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # CORS: the SPA is served from the same origin, so only these origins may call the API cross-origin.
 CORS_ALLOW_ALL_ORIGINS = False
-CORS_ALLOWED_ORIGINS = _env_list('CORS_ALLOWED_ORIGINS', ["https://thebequer.tech", "https://www.thebequer.tech"])
+CORS_ALLOWED_ORIGINS = _env_list('CORS_ALLOWED_ORIGINS', [f"https://{SITE_DOMAIN}", f"https://www.{SITE_DOMAIN}"])
 if DEBUG:
     CORS_ALLOWED_ORIGINS += ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8080"]
-CSRF_TRUSTED_ORIGINS = _env_list('CSRF_TRUSTED_ORIGINS', ["https://thebequer.tech", "https://www.thebequer.tech"])
+CSRF_TRUSTED_ORIGINS = _env_list('CSRF_TRUSTED_ORIGINS', [f"https://{SITE_DOMAIN}", f"https://www.{SITE_DOMAIN}"])
 
 # Uploads. Non-file request bodies are capped at 10 MB (was 500 MB held in RAM:
 # a memory-exhaustion DoS). Files above 5 MB are streamed to a temp file on disk

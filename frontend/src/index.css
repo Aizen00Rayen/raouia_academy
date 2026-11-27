@@ -4,89 +4,103 @@
 @tailwind utilities;
 
 @layer base {
+  /* Raouia Academy palette
+     Ink        #141012  — the black of the RA monogram
+     Bordeaux   #5A1A2B  — primary (the old site's CTA burgundy, deepened)
+     Rose nude  #B4786C  — accent, from the guide cover and the brushes
+     Champagne  #C9A46A  — gold details only (rules, stars, the monogram on dark)
+     Porcelain  #F7F1EE  — page background
+     Blush      #EFE2DD  — muted surfaces */
   :root {
-    --background: 216 33% 97%;
-    --foreground: 222 47% 11%;
+    --background: 20 33% 95%;
+    --foreground: 330 11% 7%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 330 11% 7%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 330 11% 7%;
 
-    --primary: 224 65% 33%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 344 55% 23%;
+    --primary-foreground: 20 33% 97%;
 
-    --secondary: 217 91% 60%;
+    --secondary: 13 31% 56%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 216 33% 95%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 14 30% 91%;
+    --muted-foreground: 340 6% 38%;
 
-    --accent: 217 91% 60%;
+    --accent: 13 31% 56%;
     --accent-foreground: 0 0% 100%;
 
-    /* Warm call-to-action colour for purchase buttons (white text contrast 4.9:1, WCAG AA) */
-    --cta: 12 80% 45%;
+    /* Gold, for small details only — never body text on light backgrounds. */
+    --gold: 37 47% 60%;
+    --gold-foreground: 330 11% 7%;
+
+    /* Purchase buttons: deep bordeaux (white text contrast > 10:1, WCAG AAA) */
+    --cta: 344 55% 23%;
     --cta-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 70% 45%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 224 65% 33%;
+    --border: 14 24% 86%;
+    --input: 14 24% 86%;
+    --ring: 344 55% 23%;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
 
     /* Custom tokens */
-    --gradient-primary: linear-gradient(135deg, hsl(224 65% 33%), hsl(217 91% 60%));
-    --gradient-hero: linear-gradient(135deg, hsl(224 65% 33% / 0.95), hsl(217 91% 60% / 0.85));
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(216 33% 97%));
-    --shadow-elegant: 0 4px 24px -4px hsl(224 65% 33% / 0.12);
-    --shadow-card: 0 8px 32px -8px hsl(224 65% 33% / 0.1);
-    --shadow-hover: 0 16px 48px -12px hsl(224 65% 33% / 0.18);
+    --gradient-primary: linear-gradient(135deg, hsl(344 55% 18%), hsl(350 38% 40%));
+    --gradient-hero: linear-gradient(90deg, hsl(330 11% 7% / 0.92), hsl(344 55% 18% / 0.75) 55%, hsl(344 55% 18% / 0.15));
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(20 33% 96%));
+    --gradient-gold: linear-gradient(135deg, hsl(37 47% 66%), hsl(30 40% 48%));
+    --shadow-elegant: 0 4px 24px -4px hsl(344 55% 23% / 0.12);
+    --shadow-card: 0 8px 32px -8px hsl(344 55% 23% / 0.12);
+    --shadow-hover: 0 16px 48px -12px hsl(344 55% 23% / 0.22);
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 20 33% 97%;
+    --sidebar-foreground: 330 11% 20%;
+    --sidebar-primary: 344 55% 23%;
+    --sidebar-primary-foreground: 20 33% 97%;
+    --sidebar-accent: 14 30% 91%;
+    --sidebar-accent-foreground: 330 11% 7%;
+    --sidebar-border: 14 24% 86%;
+    --sidebar-ring: 344 55% 23%;
   }
 
   .dark {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 8%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 8%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 98%;
-    --cta: 12 80% 50%;
-    --cta-foreground: 0 0% 100%;
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 213 27% 84%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --background: 330 11% 6%;
+    --foreground: 20 33% 95%;
+    --card: 330 10% 9%;
+    --card-foreground: 20 33% 95%;
+    --popover: 330 10% 9%;
+    --popover-foreground: 20 33% 95%;
+    --primary: 350 45% 62%;
+    --primary-foreground: 330 11% 7%;
+    --secondary: 330 10% 16%;
+    --secondary-foreground: 20 33% 95%;
+    --muted: 330 10% 16%;
+    --muted-foreground: 14 15% 70%;
+    --accent: 330 10% 16%;
+    --accent-foreground: 20 33% 95%;
+    --gold: 37 47% 62%;
+    --gold-foreground: 330 11% 7%;
+    --cta: 350 45% 62%;
+    --cta-foreground: 330 11% 7%;
+    --destructive: 0 63% 40%;
+    --destructive-foreground: 20 33% 95%;
+    --border: 330 10% 18%;
+    --input: 330 10% 18%;
+    --ring: 350 45% 62%;
+    --sidebar-background: 330 11% 8%;
+    --sidebar-foreground: 20 33% 92%;
+    --sidebar-primary: 350 45% 62%;
+    --sidebar-primary-foreground: 330 11% 7%;
+    --sidebar-accent: 330 10% 16%;
+    --sidebar-accent-foreground: 20 33% 95%;
+    --sidebar-border: 330 10% 18%;
+    --sidebar-ring: 350 45% 62%;
   }
 }
 
@@ -97,11 +111,21 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Montserrat', sans-serif;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Montserrat', sans-serif;
+  /* Arabic pages use Tajawal for text; Latin keeps Montserrat. */
+  html[lang="ar"] body {
+    font-family: 'Tajawal', 'Montserrat', sans-serif;
+  }
+
+  /* Big headings get the editorial display face; small ones stay in the text face. */
+  h1, h2 {
+    font-family: 'Playfair Display', 'El Messiri', serif;
+    letter-spacing: -0.01em;
+  }
+  html[lang="ar"] h1, html[lang="ar"] h2 {
+    font-family: 'El Messiri', 'Playfair Display', serif;
+    letter-spacing: 0;
   }
 }
 
@@ -124,6 +148,10 @@
 
   .shadow-hover {
     box-shadow: var(--shadow-hover);
+  }
+
+  .gradient-gold {
+    background: var(--gradient-gold);
   }
 
   .text-gradient {

@@ -5,7 +5,8 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { setLanguage } from "@/i18n";
 import { logout } from "@/lib/auth";
-import logo from "@/assets/new_logo.png";
+import logo from "@/assets/brand/raouia-mark.png";
+import { BRAND } from "@/config/brand";
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
@@ -54,9 +55,9 @@ const Navbar = () => {
     <header className="fixed top-0 left-0 right-0 z-50 bg-card/80 backdrop-blur-xl border-b border-border">
       <div className="container flex items-center justify-between h-16 md:h-20">
         <Link to="/" className="flex items-center gap-2">
-          <img src={logo} alt="The Bequer" className="h-10 w-10 rounded-lg object-cover" />
-          <span className="text-xl font-bold tracking-tight text-foreground">
-            <span className="font-light">The</span> Bequer
+          <img src={logo} alt="" className="h-9 w-9 object-contain" />
+          <span className="font-display text-xl tracking-wide text-foreground" dir="ltr">
+            {BRAND.shortName} <span className="font-sans text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground">Academy</span>
           </span>
         </Link>
 

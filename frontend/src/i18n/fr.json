@@ -31,7 +31,7 @@
     "serviceConsultation": "Consultation",
     "serviceSupport": "Accompagnement",
     "contactHeading": "Contact",
-    "instagram": "Instagram: @the_bequer",
+    "instagram": "Instagram: @raouia_makeup",
     "rights": "Tous droits réservés."
   },
   "home": {
@@ -322,7 +322,7 @@
   "auth": {
     "login": {
       "title": "Bienvenue",
-      "subtitle": "Connectez-vous à votre compte The Bequer",
+      "subtitle": "Connectez-vous à votre compte Raouia Academy",
       "googleBtn": "Continuer avec Google",
       "noAccount": "Pas encore de compte ?",
       "createAccount": "Créer un compte",
@@ -331,13 +331,13 @@
       "connectionError": "Erreur de connexion",
       "pendingTitle": "En attente",
       "successTitle": "Connexion réussie",
-      "successDesc": "Bienvenue sur The Bequer.",
+      "successDesc": "Bienvenue sur Raouia Academy.",
       "errorTitle": "Erreur",
       "googleError": "La connexion Google a échoué."
     },
     "register": {
       "title": "Rejoignez-nous",
-      "subtitle": "Créez votre compte The Bequer avec Google",
+      "subtitle": "Créez votre compte Raouia Academy avec Google",
       "fullName": "Nom complet",
       "fullNamePlaceholder": "Prénom et nom",
       "fullNameRequired": "Nom complet requis",
@@ -358,7 +358,7 @@
       "signupError": "Erreur d'inscription",
       "successTitle": "Inscription réussie !",
       "successDesc": "Votre compte formateur est en attente de validation par un administrateur.",
-      "welcomeTitle": "Bienvenue sur The Bequer !",
+      "welcomeTitle": "Bienvenue sur Raouia Academy !",
       "welcomeDesc": "Votre compte a été créé.",
       "errorTitle": "Erreur",
       "googleError": "La connexion Google a échoué."
@@ -453,7 +453,7 @@
     },
     "payment": {
       "q": "Comment se passe le paiement ?",
-      "a": "Le paiement se fait sur la plateforme sécurisée Paypart. The Bequer n'a jamais accès à vos données bancaires. Le prix affiché, réductions et code promo inclus, est exactement le prix payé."
+      "a": "Le paiement se fait sur la plateforme sécurisée Paypart. Raouia Academy n'a jamais accès à vos données bancaires. Le prix affiché, réductions et code promo inclus, est exactement le prix payé."
     },
     "duration": {
       "q": "Combien de temps ai-je accès au contenu ?",
@@ -469,12 +469,12 @@
     },
     "refund": {
       "q": "Et si je rencontre un problème ?",
-      "a": "Contactez-nous à contact@thebequer.tech : en cas de problème technique empêchant l'accès, nous rétablissons l'accès ou étudions un remboursement."
+      "a": "Contactez-nous à contact@raouia.makeup : en cas de problème technique empêchant l'accès, nous rétablissons l'accès ou étudions un remboursement."
     }
   },
   "errors": {
     "crashTitle": "Oups, cette page a rencontré un problème",
-    "crashDesc": "Rechargez la page. Si le problème persiste, contactez-nous à contact@thebequer.tech.",
+    "crashDesc": "Rechargez la page. Si le problème persiste, contactez-nous à contact@raouia.makeup.",
     "reload": "Recharger",
     "home": "Accueil"
   }

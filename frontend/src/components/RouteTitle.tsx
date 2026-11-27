@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { BRAND } from "@/config/brand";
 
-const SITE = "The Bequer";
+const SITE = BRAND.name;
 
 // Per-page browser titles (better tabs, history, bookmarks and SEO). Detail pages
 // (course, book) refine the title with the item name once it has loaded.

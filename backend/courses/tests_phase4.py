@@ -67,7 +67,7 @@ class AdminTwoFactorTests(TestCase):
     def enable(self):
         r = self.c.post("/api/auth/2fa/setup/")
         self.assertEqual(r.status_code, 200)
-        self.assertTrue(r.data["otpauth_uri"].startswith("otpauth://totp/The%20Bequer%3Aboss?secret="))
+        self.assertTrue(r.data["otpauth_uri"].startswith("otpauth://totp/Raouia%20Academy%3Aboss?secret="))
         r = self.c.post("/api/auth/2fa/enable/", {"code": self.code()}, format="json")
         self.assertEqual(r.status_code, 200, r.data)
 

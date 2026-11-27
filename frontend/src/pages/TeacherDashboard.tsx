@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { currentUserId, logout } from "@/lib/auth";
 import { useUrlTab } from "@/lib/useUrlTab";
-import logo from "@/assets/new_logo.png";
+import logo from "@/assets/brand/raouia-mark.png";
 
 const API = "/api";
 

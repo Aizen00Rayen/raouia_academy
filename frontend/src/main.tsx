@@ -11,6 +11,13 @@ import "@fontsource/tajawal/400.css";
 import "@fontsource/tajawal/500.css";
 import "@fontsource/tajawal/700.css";
 import "@fontsource/tajawal/800.css";
+// Display faces: Playfair Display (Latin) and El Messiri (Arabic) for headings.
+import "@fontsource/playfair-display/500.css";
+import "@fontsource/playfair-display/600.css";
+import "@fontsource/playfair-display/500-italic.css";
+import "@fontsource/el-messiri/500.css";
+import "@fontsource/el-messiri/600.css";
+import "@fontsource/el-messiri/700.css";
 import "./index.css";
 import "./i18n";
 import { installAuthFetch } from "./lib/auth";

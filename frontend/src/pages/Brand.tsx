@@ -9,7 +9,7 @@ import {
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import logo from "@/assets/new_logo.png";
+import logo from "@/assets/brand/raouia-mark.png";
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";

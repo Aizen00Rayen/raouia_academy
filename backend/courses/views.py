@@ -1,5 +1,6 @@
 from datetime import date
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import models
 from django.http import Http404, HttpResponse
@@ -532,7 +533,7 @@ def generate_certificate(request, course_id):
     if course.teacher:
         teacher_name = (course.teacher.full_name.strip() or course.teacher.username)[:120]
     else:
-        teacher_name = "The Bequer"
+        teacher_name = settings.BRAND_NAME
 
     buffer = generate_certificate_pdf(
         student_name=student_name,

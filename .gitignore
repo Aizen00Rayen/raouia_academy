@@ -63,3 +63,4 @@ Thumbs.db
 # Other
 coverage/
 .nyc_output/
+.claude/

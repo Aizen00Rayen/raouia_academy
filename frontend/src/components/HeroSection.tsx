@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import heroBg from "@/assets/hero-bg.jpg";
+import heroBg from "@/assets/brand/hero-lesson.jpg";
 
 const HeroSection = () => {
   const navigate = useNavigate();

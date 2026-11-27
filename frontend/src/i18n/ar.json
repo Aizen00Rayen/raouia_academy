@@ -31,7 +31,7 @@
     "serviceConsultation": "استشارة",
     "serviceSupport": "مرافقة",
     "contactHeading": "اتصل بنا",
-    "instagram": "إنستغرام: @the_bequer",
+    "instagram": "إنستغرام: @raouia_makeup",
     "rights": "جميع الحقوق محفوظة."
   },
   "home": {
@@ -322,7 +322,7 @@
   "auth": {
     "login": {
       "title": "مرحبًا بك",
-      "subtitle": "سجّلي الدخول إلى حسابك في The Bequer",
+      "subtitle": "سجّلي الدخول إلى حسابك في Raouia Academy",
       "googleBtn": "المتابعة عبر Google",
       "noAccount": "ليس لديك حساب بعد؟",
       "createAccount": "إنشاء حساب",
@@ -331,13 +331,13 @@
       "connectionError": "خطأ في تسجيل الدخول",
       "pendingTitle": "قيد الانتظار",
       "successTitle": "تم تسجيل الدخول بنجاح",
-      "successDesc": "مرحبًا بك في The Bequer.",
+      "successDesc": "مرحبًا بك في Raouia Academy.",
       "errorTitle": "خطأ",
       "googleError": "فشل تسجيل الدخول عبر Google."
     },
     "register": {
       "title": "انضمي إلينا",
-      "subtitle": "أنشئي حسابك في The Bequer عبر Google",
+      "subtitle": "أنشئي حسابك في Raouia Academy عبر Google",
       "fullName": "الاسم الكامل",
       "fullNamePlaceholder": "الاسم واللقب",
       "fullNameRequired": "الاسم الكامل مطلوب",
@@ -358,7 +358,7 @@
       "signupError": "خطأ في التسجيل",
       "successTitle": "تم التسجيل بنجاح!",
       "successDesc": "حساب المكوّن الخاص بك في انتظار موافقة المشرف.",
-      "welcomeTitle": "مرحبًا بك في The Bequer!",
+      "welcomeTitle": "مرحبًا بك في Raouia Academy!",
       "welcomeDesc": "تم إنشاء حسابك.",
       "errorTitle": "خطأ",
       "googleError": "فشل تسجيل الدخول عبر Google."
@@ -453,7 +453,7 @@
     },
     "payment": {
       "q": "كيف يتم الدفع؟",
-      "a": "يتم الدفع عبر منصة Paypart الآمنة، ولا تطّلع The Bequer أبدًا على بياناتك البنكية. السعر المعروض، شاملًا التخفيضات ورمز الخصم، هو بالضبط المبلغ المدفوع."
+      "a": "يتم الدفع عبر منصة Paypart الآمنة، ولا تطّلع Raouia Academy أبدًا على بياناتك البنكية. السعر المعروض، شاملًا التخفيضات ورمز الخصم، هو بالضبط المبلغ المدفوع."
     },
     "duration": {
       "q": "إلى متى يمكنني الوصول إلى المحتوى؟",
@@ -469,12 +469,12 @@
     },
     "refund": {
       "q": "ماذا لو واجهت مشكلة؟",
-      "a": "راسلنا على contact@thebequer.tech: في حال وجود مشكلة تقنية تمنع الوصول، نعيد تفعيل الوصول أو ندرس إمكانية الاسترداد."
+      "a": "راسلنا على contact@raouia.makeup: في حال وجود مشكلة تقنية تمنع الوصول، نعيد تفعيل الوصول أو ندرس إمكانية الاسترداد."
     }
   },
   "errors": {
     "crashTitle": "عذرًا، حدثت مشكلة في هذه الصفحة",
-    "crashDesc": "أعد تحميل الصفحة. إذا استمرت المشكلة، راسلنا على contact@thebequer.tech.",
+    "crashDesc": "أعد تحميل الصفحة. إذا استمرت المشكلة، راسلنا على contact@raouia.makeup.",
     "reload": "إعادة التحميل",
     "home": "الرئيسية"
   }

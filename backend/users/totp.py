@@ -38,6 +38,9 @@ def verify(secret: str, code: str, last_step: int = -1, now: float | None = None
     return None
 
 
-def provisioning_uri(secret: str, account: str, issuer: str = 'The Bequer') -> str:
+def provisioning_uri(secret: str, account: str, issuer: str | None = None) -> str:
+    if issuer is None:
+        from django.conf import settings
+        issuer = settings.BRAND_NAME
     label = quote(f"{issuer}:{account}")
     return f"otpauth://totp/{label}?secret={secret}&issuer={quote(issuer)}&algorithm=SHA1&digits={DIGITS}&period={STEP}"

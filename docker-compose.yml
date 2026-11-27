@@ -3,8 +3,8 @@ services:
     image: postgres:15-alpine
     restart: always
     environment:
-      POSTGRES_DB: ${DB_NAME:-bequer_db}
-      POSTGRES_USER: ${DB_USER:-bequer_user}
+      POSTGRES_DB: ${DB_NAME:-raouia_db}
+      POSTGRES_USER: ${DB_USER:-raouia_user}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -27,17 +27,19 @@ services:
       db:
         condition: service_healthy
     environment:
-      - DATABASE_URL=postgres://${DB_USER:-bequer_user}:${DB_PASSWORD:?DB_PASSWORD must be set}@db:5432/${DB_NAME:-bequer_db}
+      - DATABASE_URL=postgres://${DB_USER:-raouia_user}:${DB_PASSWORD:?DB_PASSWORD must be set}@db:5432/${DB_NAME:-raouia_db}
       - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set (50+ random chars)}
       - DEBUG=False
-      - FRONTEND_URL=https://thebequer.tech
+      - FRONTEND_URL=https://${SITE_DOMAIN:-academy.raouia.makeup}
+      - SITE_DOMAIN=${SITE_DOMAIN:-academy.raouia.makeup}
+      - BRAND_NAME=${BRAND_NAME:-Raouia Academy}
       - PAYPART_TOKEN=${PAYPART_TOKEN:-}
       - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID:-}
       - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET:-}
       - USE_X_ACCEL_REDIRECT=True
       - PAYPART_STRICT_VERIFICATION=${PAYPART_STRICT_VERIFICATION:-True}
       - NUM_PROXIES=1
-      - ALLOWED_HOSTS=thebequer.tech,www.thebequer.tech,localhost,127.0.0.1,backend
+      - ALLOWED_HOSTS=${SITE_DOMAIN:-academy.raouia.makeup},www.${SITE_DOMAIN:-academy.raouia.makeup},localhost,127.0.0.1,backend
       - DJANGO_ADMIN_URL=${DJANGO_ADMIN_URL:-admin/}
     volumes:
       - media_volume:/app/media
@@ -72,10 +74,10 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=dokploy-network"
-      - "traefik.http.routers.thebequer-fe.rule=Host(`thebequer.tech`) || Host(`www.thebequer.tech`)"
-      - "traefik.http.routers.thebequer-fe.entrypoints=websecure"
-      - "traefik.http.routers.thebequer-fe.tls.certresolver=letsencrypt"
-      - "traefik.http.services.thebequer-fe.loadbalancer.server.port=80"
+      - "traefik.http.routers.raouia-fe.rule=Host(`${SITE_DOMAIN:-academy.raouia.makeup}`) || Host(`www.${SITE_DOMAIN:-academy.raouia.makeup}`)"
+      - "traefik.http.routers.raouia-fe.entrypoints=websecure"
+      - "traefik.http.routers.raouia-fe.tls.certresolver=letsencrypt"
+      - "traefik.http.services.raouia-fe.loadbalancer.server.port=80"
 
 volumes:
   postgres_data:
