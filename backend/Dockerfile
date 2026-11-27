@@ -12,6 +12,7 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-dejavu-core \
     fonts-noto-core \
+    libfribidi0 \
     && rm -rf /var/lib/apt/lists/*
 
 # Unprivileged runtime user

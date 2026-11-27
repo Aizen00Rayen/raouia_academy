@@ -10,21 +10,22 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 
 from .audit import audit
-from .certificate import generate_certificate_pdf
-from .media_access import can_access_book, can_access_video, resolve_media_user, serve_protected_file
+from .certificate import format_hours, generate_certificate_pdf
+from .media_access import can_access_book, can_access_course_content, can_access_video, resolve_media_user, serve_protected_file
 from .models import (
-    Book, BookPurchase, Category, Complaint, Conversation, CourseComment, Enrollment,
-    Message, Training, VideoLesson, VideoProgress,
+    Book, BookPurchase, Category, Complaint, Conversation, CourseAttachment, CourseComment, Enrollment,
+    Message, Module, Training, VideoLesson, VideoProgress,
 )
 from .permissions import (
     IsAdmin, IsAdminOrApprovedTeacher, IsAdminOrReadOnly, IsAuthorOrAdmin,
-    IsCourseOwnerOrAdmin, IsVideoCourseOwnerOrAdmin, is_admin, is_approved_teacher, owns_course,
+    IsCourseChildOwnerOrAdmin, IsCourseOwnerOrAdmin, IsVideoCourseOwnerOrAdmin, is_admin, is_approved_teacher, owns_course,
 )
 from .throttles import WriteTextThrottle
 from rest_framework.settings import api_settings
 from .serializers import (
     BookSerializer, CategorySerializer, ComplaintSerializer, ConversationSerializer,
-    CourseCommentSerializer, EnrollmentSerializer, MessageSerializer, TrainingSerializer,
+    CourseAttachmentSerializer, CourseCommentSerializer, EnrollmentSerializer, MessageSerializer,
+    ModuleSerializer, TrainingSerializer,
     VideoLessonSerializer, VideoProgressSerializer,
 )
 
@@ -72,6 +73,60 @@ def stream_video(request, pk):
             return Response({"error": "Accès refusé. Vous devez être inscrit à cette formation."}, status=403)
 
     return serve_protected_file(request, video.video_file, disposition='inline')
+
+
+# ─── Modules and course attachments ────────────────────────────────────────────
+
+class _CourseChildViewSet(viewsets.ModelViewSet):
+    """Shared rules for objects that belong to one course (modules, attachments):
+    anyone may list a course's items; only its owner or an admin may change them."""
+
+    def get_permissions(self):
+        if self.request.method in permissions.SAFE_METHODS or getattr(self, 'action', None) == 'download':
+            return [permissions.AllowAny()]
+        return [IsAdminOrApprovedTeacher(), IsCourseChildOwnerOrAdmin()]
+
+    def get_queryset(self):
+        qs = self.model.objects.select_related('course')
+        user = self.request.user
+        if not is_admin(user):
+            visible = models.Q(course__status=Training.STATUS_APPROVED)
+            if user.is_authenticated:
+                visible |= models.Q(course__teacher=user) | models.Q(course__submitted_by=user)
+            qs = qs.filter(visible)
+        course_id = self.request.query_params.get('course')
+        if course_id:
+            if not str(course_id).isdigit():
+                return qs.none()
+            qs = qs.filter(course_id=int(course_id))
+        return qs
+
+    def perform_destroy(self, instance):
+        audit(self.request, f'{self.audit_name}.delete', instance, title=instance.title, course_id=instance.course_id)
+        instance.delete()
+
+
+class ModuleViewSet(_CourseChildViewSet):
+    model = Module
+    serializer_class = ModuleSerializer
+    audit_name = 'module'
+
+
+class CourseAttachmentViewSet(_CourseChildViewSet):
+    model = CourseAttachment
+    serializer_class = CourseAttachmentSerializer
+    audit_name = 'attachment'
+
+    @action(detail=True, methods=['get'])
+    def download(self, request, pk=None):
+        attachment = self.get_object()
+        user = resolve_media_user(request, 'attachment', attachment.id)
+        if user is None:
+            return Response({"error": "Lien expiré ou invalide. Rechargez la page."}, status=status.HTTP_401_UNAUTHORIZED)
+        if not can_access_course_content(user, attachment.course):
+            return Response({"error": "Accès refusé. Vous devez être inscrite à cette formation."}, status=status.HTTP_403_FORBIDDEN)
+        return serve_protected_file(request, attachment.file, disposition='inline', content_type='application/pdf',
+                                    filename=f"{attachment.title[:80]}.pdf")
 
 
 # ─── Categories ────────────────────────────────────────────────────────────────
@@ -542,12 +597,15 @@ def generate_certificate(request, course_id):
     else:
         teacher_name = settings.BRAND_NAME
 
+    total_seconds = sum(course.videos.filter(id__in=video_ids).values_list('duration_seconds', flat=True))
+    duration_label = format_hours(total_seconds) if total_seconds else course.duration.strip()[:40]
+
     buffer = generate_certificate_pdf(
         student_name=student_name,
         course_title=course_title,
-        description=course.description,
         date_str=date.today().strftime("%d/%m/%Y"),
         teacher_name=teacher_name,
+        duration_label=duration_label,
     )
 
     response = HttpResponse(buffer, content_type='application/pdf')

@@ -4,9 +4,10 @@ from .views import (
     TrainingViewSet, CategoryViewSet, VideoLessonViewSet,
     stream_video, EnrollmentViewSet, VideoProgressViewSet, CourseCommentViewSet,
     generate_certificate, ConversationViewSet, BookViewSet, ComplaintViewSet, public_stats,
+    ModuleViewSet, CourseAttachmentViewSet,
 )
 from .payment_views import (
-    initiate_payment, verify_payment, my_purchased_books,
+    initiate_payment, verify_payment, my_purchased_books, my_payments,
     admin_payments, validate_coupon, coupon_list_create, coupon_detail,
     export_payments_excel, export_payments_pdf, admin_detailed_stats,
 )
@@ -15,6 +16,8 @@ router = DefaultRouter()
 router.register(r'courses', TrainingViewSet, basename='course')
 router.register(r'categories', CategoryViewSet, basename='category')
 router.register(r'video-lessons', VideoLessonViewSet)
+router.register(r'modules', ModuleViewSet, basename='module')
+router.register(r'course-attachments', CourseAttachmentViewSet, basename='course-attachment')
 router.register(r'enrollments', EnrollmentViewSet)
 router.register(r'video-progress', VideoProgressViewSet, basename='video-progress')
 router.register(r'comments', CourseCommentViewSet)
@@ -29,6 +32,7 @@ urlpatterns = [
     path('payment/initiate/', initiate_payment, name='payment-initiate'),
     path('payment/verify/', verify_payment, name='payment-verify'),
     path('payment/my-books/', my_purchased_books, name='my-purchased-books'),
+    path('payment/my-payments/', my_payments, name='my-payments'),
     path('payment/admin-payments/', admin_payments, name='admin-payments'),
     path('payment/validate-coupon/', validate_coupon, name='validate-coupon'),
     path('payment/coupons/', coupon_list_create, name='coupon-list-create'),

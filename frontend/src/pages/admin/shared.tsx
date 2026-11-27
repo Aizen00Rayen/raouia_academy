@@ -61,6 +61,22 @@ export interface VideoLesson {
     order: number;
     status?: string;
     is_free_preview?: boolean;
+    module?: number | null;
+}
+
+export interface CourseModule {
+    id: number;
+    course: number;
+    title: string;
+    order: number;
+}
+
+export interface CourseAttachment {
+    id: number;
+    course: number;
+    title: string;
+    order: number;
+    download_url: string | null;
 }
 
 export interface Course {
@@ -76,6 +92,8 @@ export interface Course {
     teacher: number | null;
     teacher_details: { id: number; name: string; username: string } | null;
     videos?: VideoLesson[];
+    modules?: CourseModule[];
+    attachments?: CourseAttachment[];
     status?: string;
     submitted_at?: string;
     certificate_title?: string;

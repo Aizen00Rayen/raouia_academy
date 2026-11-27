@@ -363,6 +363,30 @@
       "courseType": "Formations",
       "bookType": "Livres",
       "empty": "Aucune donnée disponible."
+    },
+    "structure": {
+      "modulesHeading": "Modules",
+      "modulesHint": "Découpez la formation en modules (ex. préparation de la peau, les yeux). Les leçons sans module s'affichent à la fin.",
+      "moduleTitle": "Titre du module",
+      "newModulePlaceholder": "Titre d'un nouveau module",
+      "addModule": "Ajouter un module",
+      "deleteModule": "Supprimer le module",
+      "confirmDeleteModule": "Supprimer ce module ? Ses leçons restent, sans module.",
+      "lessonsInModules": "Module de chaque leçon",
+      "noModule": "Sans module",
+      "moduleFor": "Module de la leçon {{title}}",
+      "pdfHeading": "Supports PDF",
+      "pdfHint": "Par exemple le guide théorique de Raouia. Visible uniquement par les élèves inscrites.",
+      "noPdf": "Aucun fichier pour l'instant.",
+      "pdfTitlePlaceholder": "Titre du fichier",
+      "uploadPdf": "Téléverser le PDF",
+      "deletePdf": "Supprimer le fichier",
+      "confirmDeletePdf": "Supprimer ce fichier ?",
+      "moduleAdded": "Module ajouté",
+      "pdfAdded": "PDF ajouté",
+      "saved": "Enregistré",
+      "deleted": "Supprimé",
+      "saveError": "L'enregistrement a échoué, réessayez."
     }
   }
 }

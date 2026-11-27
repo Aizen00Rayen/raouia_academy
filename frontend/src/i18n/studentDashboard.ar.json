@@ -2,23 +2,24 @@
   "studentDashboard": {
     "header": {
       "titlePrefix": "فضاء",
-      "titleHighlight": "الطالبة",
-      "greeting": "مرحبًا {{name}} 👋 — أديري تكويناتك واستكشفي الكتالوج."
+      "titleHighlight": "المتدربة",
+      "greeting": "مرحبا {{name}}، هنا تلقاي دوراتك وتكمّلي من وين حبستي."
     },
     "tabs": {
-      "courses": "تكويناتي",
+      "courses": "دوراتي",
       "catalogue": "الكتالوج",
       "profile": "ملفي الشخصي",
-      "messages": "رسائلي"
+      "messages": "رسائلي",
+      "purchases": "مشترياتي"
     },
     "courses": {
-      "emptyTitle": "لا توجد أي تكوينات مسجّلة.",
-      "emptyDesc": "استكشفي الكتالوج لإيجاد تكوينك القادم.",
+      "emptyTitle": "لا توجد أي دورات مسجّلة.",
+      "emptyDesc": "استكشفي الكتالوج لإيجاد دورةك القادم.",
       "viewCatalogue": "عرض الكتالوج",
       "pending": "قيد الانتظار",
       "completed": "مكتمل",
       "pendingApproval": "في انتظار الموافقة",
-      "modulesCount": "{{count}} وحدات",
+      "modulesCount": "{{count}} دروس",
       "teacherLabel": "المكوّن:",
       "contact": "تواصل",
       "certificate": "الشهادة",
@@ -26,10 +27,10 @@
       "start": "بدء"
     },
     "catalogue": {
-      "searchPlaceholder": "ابحثي عن تكوين...",
-      "resultsCount": "{{count}} تكوينات",
-      "emptyTitle": "أنتِ مسجّلة في جميع تكويناتنا!",
-      "emptyDesc": "عودي قريبًا لاكتشاف تكوينات جديدة.",
+      "searchPlaceholder": "ابحثي عن دورة...",
+      "resultsCount": "{{count}} دورات",
+      "emptyTitle": "أنتِ مسجّلة في جميع دوراتنا!",
+      "emptyDesc": "عودي قريبًا لاكتشاف دورات جديدة.",
       "buy": "شراء"
     },
     "messages": {
@@ -37,7 +38,7 @@
       "conversationCount_one": "{{count}} محادثة",
       "conversationCount_other": "{{count}} محادثات",
       "emptyTitle": "لا توجد رسائل",
-      "emptyDesc": "لم تتواصلي بعد مع أي مكوّن. اطرحي أسئلتك من صفحة الملف الشخصي للمكوّن في كل تكوين.",
+      "emptyDesc": "لم تتواصلي بعد مع أي مكوّن. اطرحي أسئلتك من صفحة الملف الشخصي للمكوّن في كل دورة.",
       "selectConversation": "اختاري محادثة",
       "selectConversationDesc": "اختاري محادثة من القائمة لبدء الدردشة مع مكوّنك.",
       "teacherRole": "مكوّن",
@@ -71,11 +72,11 @@
       "phonePlaceholder": "+213 ...",
       "certificateNameLabel": "الاسم على الشهادة",
       "certificateNamePlaceholder": "الاسم الكامل الذي سيظهر على شهاداتك",
-      "certificateNameHint": "هذا هو الاسم الذي سيظهر على شهادات تكويناتك المكتملة.",
+      "certificateNameHint": "هذا هو الاسم الذي سيظهر على شهادات دوراتك المكتملة.",
       "save": "حفظ التعديلات"
     },
     "player": {
-      "back": "تكويناتي",
+      "back": "دوراتي",
       "certificate": "الشهادة",
       "markComplete": "تحديد كمكتمل",
       "completed": "مكتمل",
@@ -83,14 +84,20 @@
       "commentPlaceholder": "اطرحي سؤالاً أو شاركي ملاحظة...",
       "post": "نشر",
       "noComments": "كوني أول من يعلّق.",
-      "modulesProgress": "الوحدات · {{done}}/{{total}}",
-      "watermarkBrand": "Raouia Academy • {{username}}"
+      "modulesProgress": "الدروس · {{done}}/{{total}}",
+      "watermarkBrand": "Raouia Academy • {{username}}",
+      "otherLessons": "دروس أخرى",
+      "filesTitle": "ملفات الدورة",
+      "openFile": "افتحي",
+      "fullscreen": "شاشة كاملة",
+      "exitFullscreen": "خرجي من الشاشة الكاملة",
+      "exitFullscreenShort": "خروج"
     },
     "toast": {
       "errorTitle": "خطأ",
       "progressUpdateError": "تعذر تحديث التقدم.",
       "certificateDownloadedTitle": "تم تحميل الشهادة!",
-      "certificateDownloadedDesc": "تهانينا على إتمام هذا التكوين.",
+      "certificateDownloadedDesc": "تهانينا على إتمام هذا الدورة.",
       "certificateGenerationError": "تعذر إنشاء الشهادة.",
       "networkErrorPeriod": "خطأ في الشبكة.",
       "profileUpdated": "تم تحديث الملف الشخصي.",
@@ -101,6 +108,24 @@
       "complaintSentTitle": "تم إرسال البلاغ",
       "complaintSentDesc": "ستقوم الإدارة بمراجعة بلاغك.",
       "complaintSendError": "تعذر إرسال البلاغ."
+    },
+    "purchases": {
+      "loading": "جاري التحميل…",
+      "loadError": "ما قدرناش نجيبو مشترياتك. عاودي حمّلي الصفحة.",
+      "emptyTitle": "ما كاين حتى شراء",
+      "emptyDesc": "كي تسجّلي في دورة، الدفع يبان هنا.",
+      "date": "التاريخ",
+      "item": "الدورة",
+      "amount": "المبلغ",
+      "status": "الحالة",
+      "reference": "المرجع",
+      "unknownItem": "دورة محذوفة",
+      "statuses": {
+        "paid": "مدفوع",
+        "pending": "قيد المعالجة",
+        "failed": "ما تمّش",
+        "canceled": "ملغى"
+      }
     }
   }
 }

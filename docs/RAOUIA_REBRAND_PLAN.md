@@ -154,7 +154,7 @@ Each phase is one PR into `raouia-academy`, with the backend tests and a browser
 | 0 | **Foundations** ✅ | This branch: identity, tokens, assets, brand config, Arabic default, env-driven domain | done |
 | 1 | **Scope cut** ✅ | Hide `/books`, `/brand`, `/teachers/:id`, teacher dashboard and registration; nav/footer links; admin tabs (approvals, brand, books, validations); remove dead i18n keys; keep backend models | done |
 | 2 | **Public content** ✅ | Home (all sections in §4), course sales page, About, Contact, FAQ, legal, 404, payment pages; AR copy from the old site + IG, FR translation; JSON-LD, sitemap | done |
-| 3 | **Learning space** | Modules, attachments (PDF guide), purchase history, certificate template, student dashboard restyle, player polish | 1.5 d |
+| 3 | **Learning space** ✅ | Modules, attachments (PDF guide), purchase history, certificate template, student dashboard restyle, player polish | done |
 | 4 | **Payments** | Single price, CCP/BaridiMob receipts + admin queue, Paypart live check, (optional) activation codes | 1.5 d |
 | 5 | **Accounts & protection** | Email/password signup, forgot password, session limit, admin restyle | 1 d |
 | 6 | **Launch** | Algerian VPS via Dokploy, `.env` with new secrets, Raouia instructor + admin accounts, upload the 8 lessons, redirects from old Shopify URLs, Meta Pixel, OWASP checklist, handover to Raouia | 1 d |
@@ -177,6 +177,17 @@ Each phase is one PR into `raouia-academy`, with the backend tests and a browser
 - SEO: Organization + Course JSON-LD in `index.html`, `sitemap.xml`, `robots.txt` (dashboards and payment pages excluded).
 - nginx: `/products/*` and `/collections/*` (old Shopify links) → 301 to `/courses`. Point them at the course page once it exists in production.
 - Still to confirm with Raouia: the six testimonial screenshots (§2.5), the FAQ payment answer (only card payment until Phase 4 adds CCP/BaridiMob), and the course price (§6.1). No price appears in the copy on purpose.
+
+### Phase 3 notes (done)
+- **Modules:** new `Module` model (course → modules → lessons, `VideoLesson.module` optional). API `/api/modules/` (read: anyone, only published courses; write: course owner or admin). A lesson can't use another course's module.
+- **PDF supports:** new `CourseAttachment` model, API `/api/course-attachments/`. Titles are public; the download link is signed per student (same mechanism as videos) and only given to enrolled students, the owner and admins. Real-PDF check on upload, random file names, `/media/course_files/` blocked in nginx.
+- **Purchase history:** `GET /api/payment/my-payments/` (own payments only) and a "مشترياتي" tab.
+- **Certificate:** new design drawn in code (`courses/certificate.py`): porcelain page, bordeaux and gold frame, RA monogram, Arabic and French lines, name, course, total hours from the lessons, date, instructor. theBequer's template and the other company's stamp are deleted. Arabic is shaped with libraqm (`libfribidi0` added to the backend image, checked in `python:3.12-slim`). Drop Raouia's stamp in `courses/certificate_assets/stamp.png` and it appears automatically.
+- **Admin:** "Modules" and "PDF supports" editor at the top of each course in the courses tab; lessons are assigned to modules from a dropdown.
+- **Student player:** lessons grouped by module with per-module progress; play order, "continue" and auto-advance follow the modules; the lesson list now also shows under the video on phones (it was desktop-only); course files block; fullscreen labels translated; RTL-safe borders.
+- **Dev:** Vite proxies `/api` and `/media` to `127.0.0.1:8000` in development; a local database needs `python manage.py createcachetable` after `migrate` (the Docker entrypoint already does this).
+- Not done here: the pre-existing `id` field drift (`AutoField` in settings vs `BigAutoField` in old migrations) is left out of migration 0023 on purpose; settle it in its own change.
+- Tests: 79 backend tests (modules, attachments access, purchase history, certificate).
 
 ## 8. Definition of done
 

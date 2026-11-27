@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import {
     UserCircle, BookOpen, Video, Award, ChevronLeft, ChevronRight,
     CheckCircle2, Circle, Download, PlayCircle, Search, ShoppingBag, GraduationCap, MessageCircle, Reply,
-    MessageSquare, Send, Loader2, ArrowLeft, AlertTriangle, Maximize, Minimize
+    MessageSquare, Send, Loader2, ArrowLeft, AlertTriangle, Maximize, Minimize, Receipt
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -18,9 +18,12 @@ import { currentUserId } from "@/lib/auth";
 import { useUrlTab } from "@/lib/useUrlTab";
 
 import { BRAND } from "@/config/brand";
+import LessonList, { orderLessons } from "@/components/student/LessonList";
+import CourseFiles from "@/components/student/CourseFiles";
+import PurchaseHistory from "@/components/student/PurchaseHistory";
 const STUDENT_TABS = BRAND.features.inAppMessages
-    ? (["courses", "catalogue", "messages", "profile"] as const)
-    : (["courses", "catalogue", "profile"] as const);
+    ? (["courses", "catalogue", "purchases", "messages", "profile"] as const)
+    : (["courses", "catalogue", "purchases", "profile"] as const);
 
 /* ─────────────────────── Types ─────────────────────── */
 interface Enrollment {
@@ -195,17 +198,17 @@ const SecureVideoPlayer = ({
                 type="button"
                 onClick={toggleFullscreen}
                 className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/70 hover:bg-black/90 text-white text-xs font-semibold backdrop-blur-md border border-white/20 shadow-lg transition-all hover:scale-105 cursor-pointer"
-                title={isFullscreen ? "Quitter le plein écran" : "Plein écran"}
+                title={isFullscreen ? t("studentDashboard.player.exitFullscreen") : t("studentDashboard.player.fullscreen")}
             >
                 {isFullscreen ? (
                     <>
                         <Minimize className="w-4 h-4" />
-                        <span>Quitter</span>
+                        <span>{t("studentDashboard.player.exitFullscreenShort")}</span>
                     </>
                 ) : (
                     <>
                         <Maximize className="w-4 h-4" />
-                        <span>Plein écran</span>
+                        <span>{t("studentDashboard.player.fullscreen")}</span>
                     </>
                 )}
             </button>
@@ -538,7 +541,7 @@ const StudentDashboard = () => {
     const openPlayer = (enrollment: Enrollment) => {
         setActiveEnrollmentId(enrollment.id);
         // Continue where the student left off: first unfinished lesson (else the first one).
-        const ordered = [...(enrollment.course_details.videos ?? [])].sort((a, b) => a.order - b.order);
+        const ordered = orderLessons(enrollment.course_details.videos, enrollment.course_details.modules);
         const next = ordered.find((v) => !completedVideos.includes(v.id)) ?? ordered[0];
         setActiveVideoId(next?.id ?? null);
         fetchComments(enrollment.course_details.id);
@@ -550,7 +553,7 @@ const StudentDashboard = () => {
             toggleVideoComplete(activeVideo.id);
         }
         // Auto-advance to next video
-        const videos = activeEnrollment?.course_details.videos?.slice().sort((a, b) => a.order - b.order) ?? [];
+        const videos = activeEnrollment ? orderLessons(activeEnrollment.course_details.videos, activeEnrollment.course_details.modules) : [];
         const idx = videos.findIndex((v) => v.id === activeVideo.id);
         if (idx < videos.length - 1) {
             setActiveVideoId(videos[idx + 1].id);
@@ -560,7 +563,7 @@ const StudentDashboard = () => {
     /* ─────────────── Player Screen ─────────────── */
     if (activeEnrollment && activeVideo) {
         const course = activeEnrollment.course_details;
-        const sortedVideos = [...(course.videos ?? [])].sort((a, b) => a.order - b.order);
+        const sortedVideos = orderLessons(course.videos, course.modules);
         const progress = calcProgress(course);
         const fullName = profile.full_name.trim() || profile.username;
 
@@ -578,7 +581,7 @@ const StudentDashboard = () => {
                             <p className="font-semibold text-sm truncate">{course.title}</p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                            <div className="h-2 w-32 bg-secondary rounded-full overflow-hidden">
+                            <div className="h-2 w-16 sm:w-32 bg-secondary rounded-full overflow-hidden">
                                 <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
                             </div>
                             <span className="text-xs font-bold text-muted-foreground w-10">{progress}%</span>
@@ -596,7 +599,7 @@ const StudentDashboard = () => {
                     {/* Player + Sidebar */}
                     <div className="flex flex-1 overflow-hidden">
                         {/* Video area */}
-                        <div className={`flex-1 min-w-0 flex flex-col overflow-y-auto p-4 md:p-6 gap-6 ${sidebarOpen ? "lg:pr-3" : ""}`}>
+                        <div className={`flex-1 min-w-0 flex flex-col overflow-y-auto p-4 md:p-6 gap-6 ${sidebarOpen ? "lg:pe-3" : ""}`}>
                             <SecureVideoPlayer
                                 video={activeVideo}
                                 token={token}
@@ -611,7 +614,7 @@ const StudentDashboard = () => {
                                 <div>
                                     <h2 className="font-bold text-lg">{sortedVideos.findIndex((v) => v.id === activeVideo.id) + 1}. {activeVideo.title}</h2>
                                     {activeVideo.description && <p className="text-sm text-muted-foreground mt-1">{activeVideo.description}</p>}
-                                    <span className="text-xs text-accent bg-accent/10 px-2 py-0.5 rounded mt-2 inline-block">{formatDuration(activeVideo.duration_seconds)}</span>
+                                    <span className="text-xs text-accent bg-accent/10 px-2 py-0.5 rounded mt-2 inline-block" dir="ltr">{formatDuration(activeVideo.duration_seconds)}</span>
                                 </div>
                                 <Button
                                     size="sm"
@@ -623,6 +626,23 @@ const StudentDashboard = () => {
                                     {completedVideos.includes(activeVideo.id) ? t("studentDashboard.player.completed") : t("studentDashboard.player.markComplete")}
                                 </Button>
                             </div>
+
+                            <CourseFiles files={course.attachments} />
+
+                            {/* On phones and tablets the lesson list sits under the video. */}
+                            <section className="lg:hidden rounded-xl border border-border bg-card overflow-hidden" aria-labelledby="mobile-lessons-title">
+                                <h3 id="mobile-lessons-title" className="px-4 pt-4 font-semibold text-base">
+                                    {t("studentDashboard.player.modulesProgress", { done: sortedVideos.filter(v => completedVideos.includes(v.id)).length, total: sortedVideos.length })}
+                                </h3>
+                                <LessonList
+                                    lessons={sortedVideos}
+                                    modules={course.modules}
+                                    completed={completedVideos}
+                                    activeId={activeVideo.id}
+                                    onSelect={(id) => { setActiveVideoId(id); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                                    formatDuration={formatDuration}
+                                />
+                            </section>
 
                             {/* Comments */}
                             <div className="pt-6 border-t border-border space-y-6">
@@ -664,41 +684,20 @@ const StudentDashboard = () => {
 
                         {/* Module Sidebar */}
                         {sidebarOpen && (
-                            <aside className="w-80 shrink-0 border-l border-border bg-card/50 overflow-y-auto hidden lg:flex flex-col">
+                            <aside className="w-80 shrink-0 border-s border-border bg-card/50 overflow-y-auto hidden lg:flex flex-col">
                                 <div className="p-4 border-b border-border">
-                                    <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wider">
+                                    <h3 className="font-semibold text-sm text-muted-foreground">
                                         {t("studentDashboard.player.modulesProgress", { done: sortedVideos.filter(v => completedVideos.includes(v.id)).length, total: sortedVideos.length })}
                                     </h3>
                                 </div>
-                                <div className="flex flex-col divide-y divide-border">
-                                    {sortedVideos.map((v, idx) => {
-                                        const done = completedVideos.includes(v.id);
-                                        const active = v.id === activeVideo.id;
-                                        return (
-                                            <button
-                                                key={v.id}
-                                                onClick={() => setActiveVideoId(v.id)}
-                                                className={`w-full text-left p-4 flex items-start gap-3 transition-colors hover:bg-muted/60 ${active ? "bg-primary/10 border-l-2 border-primary" : ""}`}
-                                            >
-                                                <span className="mt-0.5 shrink-0">
-                                                    {done ? (
-                                                        <CheckCircle2 className="w-4 h-4 text-green-500" />
-                                                    ) : active ? (
-                                                        <PlayCircle className="w-4 h-4 text-primary" />
-                                                    ) : (
-                                                        <Circle className="w-4 h-4 text-muted-foreground/50" />
-                                                    )}
-                                                </span>
-                                                <div className="min-w-0">
-                                                    <p className={`text-sm font-medium leading-snug truncate ${active ? "text-primary" : done ? "text-muted-foreground line-through" : ""}`}>
-                                                        {idx + 1}. {v.title}
-                                                    </p>
-                                                    <p className="text-xs text-muted-foreground mt-0.5">{formatDuration(v.duration_seconds)}</p>
-                                                </div>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
+                                <LessonList
+                                    lessons={sortedVideos}
+                                    modules={course.modules}
+                                    completed={completedVideos}
+                                    activeId={activeVideo.id}
+                                    onSelect={setActiveVideoId}
+                                    formatDuration={formatDuration}
+                                />
                             </aside>
                         )}
                     </div>
@@ -732,6 +731,9 @@ const StudentDashboard = () => {
                         </TabsTrigger>
                         <TabsTrigger value="catalogue" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5">
                             <ShoppingBag className="w-4 h-4" /> {t("studentDashboard.tabs.catalogue")}
+                        </TabsTrigger>
+                        <TabsTrigger value="purchases" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5">
+                            <Receipt className="w-4 h-4" /> {t("studentDashboard.tabs.purchases")}
                         </TabsTrigger>
                         <TabsTrigger value="profile" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5">
                             <UserCircle className="w-4 h-4" /> {t("studentDashboard.tabs.profile")}
@@ -869,6 +871,11 @@ const StudentDashboard = () => {
                                 );
                             })
                         )}
+                    </TabsContent>
+
+                    {/* ── PURCHASES TAB ── */}
+                    <TabsContent value="purchases" className="animate-in fade-in-50 duration-300">
+                        <PurchaseHistory />
                     </TabsContent>
 
                     {/* ── CATALOGUE TAB ── */}

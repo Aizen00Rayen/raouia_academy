@@ -2,14 +2,15 @@
   "studentDashboard": {
     "header": {
       "titlePrefix": "Espace",
-      "titleHighlight": "Étudiant",
-      "greeting": "Bonjour {{name}} 👋 — Gérez vos formations et explorez le catalogue."
+      "titleHighlight": "élève",
+      "greeting": "Bonjour {{name}}, retrouvez vos formations et reprenez là où vous vous êtes arrêtée."
     },
     "tabs": {
-      "courses": "Mes Formations",
+      "courses": "Mes formations",
       "catalogue": "Catalogue",
-      "profile": "Mon Profil",
-      "messages": "Mes Messages"
+      "profile": "Mon profil",
+      "messages": "Mes messages",
+      "purchases": "Mes achats"
     },
     "courses": {
       "emptyTitle": "Aucune formation inscrite.",
@@ -18,7 +19,7 @@
       "pending": "En attente",
       "completed": "Terminé",
       "pendingApproval": "En attente d'approbation",
-      "modulesCount": "{{count}} modules",
+      "modulesCount": "{{count}} leçons",
       "teacherLabel": "Formateur :",
       "contact": "Contacter",
       "certificate": "Certificat",
@@ -75,7 +76,7 @@
       "save": "Enregistrer les modifications"
     },
     "player": {
-      "back": "Mes Formations",
+      "back": "Mes formations",
       "certificate": "Certificat",
       "markComplete": "Marquer comme terminé",
       "completed": "Terminé",
@@ -83,8 +84,14 @@
       "commentPlaceholder": "Posez une question ou partagez une remarque...",
       "post": "Publier",
       "noComments": "Soyez le premier à commenter.",
-      "modulesProgress": "Modules · {{done}}/{{total}}",
-      "watermarkBrand": "Raouia Academy • {{username}}"
+      "modulesProgress": "Leçons · {{done}}/{{total}}",
+      "watermarkBrand": "Raouia Academy • {{username}}",
+      "otherLessons": "Autres leçons",
+      "filesTitle": "Fichiers de la formation",
+      "openFile": "Ouvrir",
+      "fullscreen": "Plein écran",
+      "exitFullscreen": "Quitter le plein écran",
+      "exitFullscreenShort": "Quitter"
     },
     "toast": {
       "errorTitle": "Erreur",
@@ -101,6 +108,24 @@
       "complaintSentTitle": "Réclamation envoyée",
       "complaintSentDesc": "L'administration va examiner votre signalement.",
       "complaintSendError": "Impossible d'envoyer la réclamation."
+    },
+    "purchases": {
+      "loading": "Chargement…",
+      "loadError": "Impossible de charger vos achats. Rechargez la page.",
+      "emptyTitle": "Aucun achat",
+      "emptyDesc": "Quand vous vous inscrivez à une formation, le paiement apparaît ici.",
+      "date": "Date",
+      "item": "Formation",
+      "amount": "Montant",
+      "status": "Statut",
+      "reference": "Référence",
+      "unknownItem": "Formation supprimée",
+      "statuses": {
+        "paid": "Payé",
+        "pending": "En cours",
+        "failed": "Échoué",
+        "canceled": "Annulé"
+      }
     }
   }
 }

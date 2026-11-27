@@ -5,9 +5,10 @@ import { Input } from "@/components/ui/input";
 import { TabsContent } from "@/components/ui/tabs";
 import { AdminCategoryItem, renderCategoryOptions } from "../shared";
 import { useAdminCtx } from "../useAdminDashboard";
+import CourseStructureEditor from "@/components/admin/CourseStructureEditor";
 
 export default function CoursesTab() {
-    const { courses, categories, teachers, isAddingCourse, setIsAddingCourse, newCourse, setNewCourse, setCourseCoverFile, isAddingCategory, setIsAddingCategory, newCategoryName, setNewCategoryName, newCategoryParentId, setNewCategoryParentId, editingCourseId, setEditingCourseId, editCourseData, setEditCourseData, setEditCourseCoverFile, expandedCourseId, setExpandedCourseId, isUploadingVideo, newVideo, setNewVideo, videoFile, setVideoFile, draggedVideoId, setDraggedVideoId, t, handleAddCategory, deleteCategory, handleAddCourse, deleteCourse, handleEditClick, handleUpdateCourse, handleUploadVideo, deleteVideo, approveVideo, rejectVideo, setPreviewVideo, handleVideoDrop, formatDuration } = useAdminCtx();
+    const { courses, setCourses, categories, teachers, isAddingCourse, setIsAddingCourse, newCourse, setNewCourse, setCourseCoverFile, isAddingCategory, setIsAddingCategory, newCategoryName, setNewCategoryName, newCategoryParentId, setNewCategoryParentId, editingCourseId, setEditingCourseId, editCourseData, setEditCourseData, setEditCourseCoverFile, expandedCourseId, setExpandedCourseId, isUploadingVideo, newVideo, setNewVideo, videoFile, setVideoFile, draggedVideoId, setDraggedVideoId, t, handleAddCategory, deleteCategory, handleAddCourse, deleteCourse, handleEditClick, handleUpdateCourse, handleUploadVideo, deleteVideo, approveVideo, rejectVideo, setPreviewVideo, handleVideoDrop, formatDuration } = useAdminCtx();
     return (
         <TabsContent value="courses" className="mt-0 space-y-10">
 
@@ -176,6 +177,11 @@ export default function CoursesTab() {
                                         <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wider mb-4 flex items-center gap-2">
                                             <Video className="w-4 h-4" /> {t("adminDashboard.courses.contentHeading")}
                                         </h4>
+
+                                        <CourseStructureEditor
+                                            course={course}
+                                            onCourseUpdated={(fresh) => setCourses(prev => prev.map(c => c.id === fresh.id ? { ...c, ...fresh } : c))}
+                                        />
 
                                         <div className="space-y-2 mb-6">
                                             {course.videos && course.videos.length > 0 ? [...course.videos].sort((a, b) => a.order - b.order).map(video => (

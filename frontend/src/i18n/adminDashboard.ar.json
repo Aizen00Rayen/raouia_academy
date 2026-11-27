@@ -363,6 +363,30 @@
       "courseType": "الدورات",
       "bookType": "الكتب",
       "empty": "لا توجد بيانات متاحة."
+    },
+    "structure": {
+      "modulesHeading": "المحاور",
+      "modulesHint": "قسّمي الدورة لمحاور (مثلًا: تجهيز البشرة، العيون). الدروس بلا محور تظهر في الآخر.",
+      "moduleTitle": "عنوان المحور",
+      "newModulePlaceholder": "عنوان محور جديد",
+      "addModule": "زيدي محور",
+      "deleteModule": "احذفي المحور",
+      "confirmDeleteModule": "تحذفي هذا المحور؟ الدروس تبقى، بلا محور.",
+      "lessonsInModules": "كل درس في أي محور",
+      "noModule": "بلا محور",
+      "moduleFor": "محور الدرس {{title}}",
+      "pdfHeading": "ملفات PDF للمتدربات",
+      "pdfHint": "مثلًا دليل راوية النظري. يظهر للمتدربات المسجّلات فقط.",
+      "noPdf": "ما كاين حتى ملف.",
+      "pdfTitlePlaceholder": "عنوان الملف",
+      "uploadPdf": "ارفعي الملف",
+      "deletePdf": "احذفي الملف",
+      "confirmDeletePdf": "تحذفي هذا الملف؟",
+      "moduleAdded": "تزاد المحور",
+      "pdfAdded": "تزاد الملف",
+      "saved": "تسجّل",
+      "deleted": "تحذف",
+      "saveError": "ما تسجّلش، عاودي."
     }
   }
 }

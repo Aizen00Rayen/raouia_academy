@@ -1,8 +1,8 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import Training, Category, VideoLesson, Enrollment, VideoProgress, CourseComment, Book, BookPurchase, Coupon, Conversation, Message, Complaint
+from .models import Training, Category, Module, CourseAttachment, VideoLesson, Enrollment, VideoProgress, CourseComment, Book, BookPurchase, Coupon, Conversation, Message, Complaint
 from .permissions import AdminOnlyFieldsMixin, is_admin, owns_course
-from .media_access import can_access_video, can_access_book, signed_media_url
+from .media_access import can_access_video, can_access_book, can_access_course_content, signed_media_url
 from .pricing import PAYPART_MIN_PRICE, compute_price
 from .upload_validation import validate_image, validate_pdf, validate_video
 
@@ -28,7 +28,7 @@ class VideoLessonSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
 
     class Meta:
         model = VideoLesson
-        fields = ['id', 'title', 'description', 'duration_seconds', 'order', 'course', 'stream_url', 'video_file', 'status', 'is_free_preview']
+        fields = ['id', 'title', 'description', 'duration_seconds', 'order', 'course', 'module', 'stream_url', 'video_file', 'status', 'is_free_preview']
         extra_kwargs = {
             'video_file': {'write_only': True, 'required': False},
             'title': {'max_length': 255},
@@ -43,6 +43,13 @@ class VideoLessonSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
         if not (is_admin(user) or owns_course(user, course)):
             raise serializers.ValidationError("Vous ne pouvez ajouter des vidéos qu'à vos propres formations.")
         return course
+
+    def validate(self, attrs):
+        module = attrs.get('module')
+        course = attrs.get('course') or getattr(self.instance, 'course', None)
+        if module is not None and course is not None and module.course_id != course.id:
+            raise serializers.ValidationError({'module': "Ce module appartient à une autre formation."})
+        return attrs
 
     def get_stream_url(self, obj):
         """Free previews get a plain URL. Users with access get a short-lived
@@ -60,6 +67,58 @@ class VideoLessonSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
                 return signed_media_url(request, path, user, 'video', obj.id)
         return path
 
+def _validate_owned_course(serializer, course):
+    request = serializer.context.get('request')
+    user = getattr(request, 'user', None)
+    if not (is_admin(user) or owns_course(user, course)):
+        raise serializers.ValidationError("Vous ne pouvez modifier que vos propres formations.")
+    return course
+
+
+class ModuleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Module
+        fields = ['id', 'course', 'title', 'order']
+        extra_kwargs = {'title': {'max_length': 255}}
+
+    def validate_course(self, course):
+        if self.instance is not None and course.id != self.instance.course_id:
+            raise serializers.ValidationError("Un module ne peut pas changer de formation.")
+        return _validate_owned_course(self, course)
+
+
+class CourseAttachmentSerializer(serializers.ModelSerializer):
+    """Title is public (it appears on the course page); the download link is
+    only given to users who can open the course content."""
+    download_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CourseAttachment
+        fields = ['id', 'course', 'title', 'order', 'file', 'download_url', 'created_at']
+        read_only_fields = ['created_at']
+        extra_kwargs = {'file': {'write_only': True}, 'title': {'max_length': 255}}
+
+    def validate_file(self, f):
+        return validate_pdf(f)
+
+    def validate_course(self, course):
+        if self.instance is not None and course.id != self.instance.course_id:
+            raise serializers.ValidationError("Un support ne peut pas changer de formation.")
+        return _validate_owned_course(self, course)
+
+    def get_download_url(self, obj):
+        request = self.context.get('request')
+        user = getattr(request, 'user', None)
+        if not (user and user.is_authenticated):
+            return None
+        cache = self.context.setdefault('_course_access_cache', {})
+        if obj.course_id not in cache:
+            cache[obj.course_id] = can_access_course_content(user, obj.course)
+        if not cache[obj.course_id]:
+            return None
+        return signed_media_url(request, f"/api/course-attachments/{obj.id}/download/", user, 'attachment', obj.id)
+
+
 class TrainingSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
     # Review workflow and ownership fields are controlled by admins only.
     admin_only_fields = (
@@ -69,6 +128,8 @@ class TrainingSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
 
     category_details = CategorySerializer(source='category', read_only=True)
     videos = serializers.SerializerMethodField()
+    modules = ModuleSerializer(many=True, read_only=True)
+    attachments = CourseAttachmentSerializer(many=True, read_only=True)
     teacher_details = serializers.SerializerMethodField()
     submitted_by_details = serializers.SerializerMethodField()
     discounted_price = serializers.SerializerMethodField()

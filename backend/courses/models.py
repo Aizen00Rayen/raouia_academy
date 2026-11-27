@@ -50,6 +50,39 @@ class Training(models.Model):
     def __str__(self):
         return f"{self.title} - {self.price_dzd} DZD"
 
+class Module(models.Model):
+    """A chapter of a course (e.g. "Préparation de la peau"). Lessons point to it;
+    a course without modules simply shows its lessons as one list."""
+    course = models.ForeignKey(Training, on_delete=models.CASCADE, related_name="modules", verbose_name="Formation")
+    title = models.CharField(max_length=255, verbose_name="Titre du module")
+    order = models.PositiveIntegerField(default=0, verbose_name="Ordre")
+
+    class Meta:
+        verbose_name = "Module"
+        verbose_name_plural = "Modules"
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f"{self.course.title} - {self.title}"
+
+
+class CourseAttachment(models.Model):
+    """A downloadable support (PDF) for enrolled students, e.g. Raouia's guide."""
+    course = models.ForeignKey(Training, on_delete=models.CASCADE, related_name="attachments", verbose_name="Formation")
+    title = models.CharField(max_length=255, verbose_name="Titre")
+    file = models.FileField(upload_to='course_files/', verbose_name="Fichier PDF")
+    order = models.PositiveIntegerField(default=0, verbose_name="Ordre")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Ajouté le")
+
+    class Meta:
+        verbose_name = "Support de cours"
+        verbose_name_plural = "Supports de cours"
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f"{self.course.title} - {self.title}"
+
+
 class VideoLesson(models.Model):
     STATUS_PENDING = 'pending'
     STATUS_APPROVED = 'approved'
@@ -61,6 +94,7 @@ class VideoLesson(models.Model):
     ]
 
     course = models.ForeignKey(Training, on_delete=models.CASCADE, related_name="videos", verbose_name="Formation")
+    module = models.ForeignKey(Module, on_delete=models.SET_NULL, null=True, blank=True, related_name="lessons", verbose_name="Module")
     title = models.CharField(max_length=255, verbose_name="Titre de la vidéo")
     description = models.TextField(verbose_name="Description", blank=True, null=True)
     video_file = models.FileField(upload_to='course_videos/', verbose_name="Fichier Vidéo")

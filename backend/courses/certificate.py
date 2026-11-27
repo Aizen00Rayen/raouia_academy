@@ -1,128 +1,176 @@
-"""Renders the branded PDF certificate students download after finishing a course.
+"""Renders the Raouia Academy participation certificate (PDF, A4 landscape).
 
-Draws dynamic text (name, course title, description, date, duration, teacher)
-onto the official "The Bequer" certificate template image, patching out the
-areas that contain instance-specific content in the source template.
+Everything is drawn here, so nothing instance-specific is baked into an image:
+porcelain page, bordeaux and gold frame, RA monogram, Arabic and French titles
+(one script per line), the student's name, the course, its length, the date
+and the instructor. Raouia's stamp is added in the middle when
+`certificate_assets/stamp.png` exists (a transparent PNG supplied by her).
+
+Fonts come from the `fonts-noto-core` package installed in the backend image.
+Arabic is shaped with libraqm when Pillow has it (needs `libfribidi0` in the
+image); otherwise arabic_reshaper + python-bidi are used as a fallback.
 """
 import os
-import re
 from io import BytesIO
 
 import arabic_reshaper
 from bidi.algorithm import get_display
-from PIL import Image, ImageDraw, ImageFont
+from django.conf import settings
+from PIL import Image, ImageDraw, ImageFont, features
 
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), 'certificate_assets')
-TEMPLATE_PATH = os.path.join(ASSETS_DIR, 'template.png')
+MARK_PATH = os.path.join(ASSETS_DIR, 'raouia-mark.png')
 STAMP_PATH = os.path.join(ASSETS_DIR, 'stamp.png')
 
-LATIN_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
-LATIN_FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
-ARABIC_FONT = "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf"
-ARABIC_FONT_BOLD = "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf"
+NOTO = "/usr/share/fonts/truetype/noto"
+FONTS = {
+    "latin": f"{NOTO}/NotoSerif-Regular.ttf",
+    "latin_bold": f"{NOTO}/NotoSerif-Bold.ttf",
+    "latin_display": f"{NOTO}/NotoSerifDisplay-Regular.ttf",
+    "latin_italic": f"{NOTO}/NotoSerifDisplay-Italic.ttf",
+    "arabic": f"{NOTO}/NotoNaskhArabic-Regular.ttf",
+    "arabic_bold": f"{NOTO}/NotoNaskhArabic-Bold.ttf",
+    "arabic_display": f"{NOTO}/NotoKufiArabic-Bold.ttf",
+}
 
-NAVY = (26, 51, 92)
-GREY = (110, 110, 110)
-BG = (250, 250, 250)
+# Brand palette (same values as the website tokens).
+INK = (20, 16, 18)
+BORDEAUX = (90, 26, 43)
+ROSE = (180, 120, 108)
+GOLD = (201, 164, 106)
+PORCELAIN = (247, 241, 238)
+MUTED = (110, 96, 100)
 
-ARABIC_RE = re.compile(r'[؀-ۿ]')
+W, H = 2339, 1654  # A4 landscape at 200 dpi
+CX = W // 2
+
+RAQM = features.check('raqm')
 
 
 def _is_arabic(text):
-    return bool(ARABIC_RE.search(text))
+    return any('؀' <= ch <= 'ۿ' for ch in (text or ""))
 
 
-def _shaped(text):
+def _prepared(text):
+    """Text as it must be handed to Pillow for the active layout engine."""
+    if RAQM or not _is_arabic(text):
+        return text
+    return get_display(arabic_reshaper.reshape(text))
+
+
+def _direction(text):
+    return "rtl" if (RAQM and _is_arabic(text)) else None
+
+
+def _font(text, size, style="regular"):
+    """style: regular | bold | display | italic. Arabic text picks an Arabic face."""
     if _is_arabic(text):
-        return get_display(arabic_reshaper.reshape(text))
-    return text
-
-
-def _font_for(text, size, bold=False):
-    if _is_arabic(text):
-        path = ARABIC_FONT_BOLD if bold else ARABIC_FONT
+        key = {"bold": "arabic_bold", "display": "arabic_display"}.get(style, "arabic")
     else:
-        path = LATIN_FONT_BOLD if bold else LATIN_FONT
-    return ImageFont.truetype(path, size)
+        key = {"bold": "latin_bold", "display": "latin_display", "italic": "latin_italic"}.get(style, "latin")
+    engine = ImageFont.Layout.RAQM if RAQM else ImageFont.Layout.BASIC
+    return ImageFont.truetype(FONTS[key], size, layout_engine=engine)
 
 
-def _draw_centered(draw, cx, cy, text, size, color, bold=False):
+def _measure(draw, text, font):
+    box = draw.textbbox((0, 0), _prepared(text), font=font, direction=_direction(text))
+    return box[2] - box[0], box
+
+
+def _fit(draw, text, size, style, max_width, min_size=24):
+    """Largest font size (<= size) at which the text fits on one line."""
+    while size > min_size:
+        f = _font(text, size, style)
+        if _measure(draw, text, f)[0] <= max_width:
+            return f
+        size -= 2
+    return _font(text, min_size, style)
+
+
+def _center(draw, y, text, size, color, style="regular", max_width=W - 600, cx=CX):
+    """Draw one line of a single script, horizontally centred on cx, top at y."""
     if not text:
         return
-    f = _font_for(text, size, bold)
-    t = _shaped(text)
-    bbox = draw.textbbox((0, 0), t, font=f)
-    w = bbox[2] - bbox[0]
-    h = bbox[3] - bbox[1]
-    draw.text((cx - w / 2 - bbox[0], cy - h / 2 - bbox[1]), t, font=f, fill=color)
+    f = _fit(draw, text, size, style, max_width)
+    width, box = _measure(draw, text, f)
+    draw.text((cx - width / 2 - box[0], y - box[1]), _prepared(text), font=f, fill=color,
+              direction=_direction(text))
 
 
-def _wrap_text(draw, text, font, max_width):
-    words = text.split()
-    lines = []
-    cur = ""
-    for w in words:
-        trial = (cur + " " + w).strip()
-        bbox = draw.textbbox((0, 0), trial, font=font)
-        if bbox[2] - bbox[0] > max_width and cur:
-            lines.append(cur)
-            cur = w
-        else:
-            cur = trial
-    if cur:
-        lines.append(cur)
-    return lines
+def _frame(draw):
+    m = 70
+    draw.rectangle([m, m, W - m, H - m], outline=BORDEAUX, width=6)
+    g = m + 26
+    draw.rectangle([g, g, W - g, H - g], outline=GOLD, width=2)
+    s = 18  # small gold corner squares, like the gilded edges of the guide cover
+    for x, y in ((g, g), (W - g, g), (g, H - g), (W - g, H - g)):
+        draw.rectangle([x - s, y - s, x + s, y + s], fill=GOLD)
 
 
-def _draw_wrapped_centered(draw, cx, y_start, text, size, color, max_width, line_height, max_lines=3):
-    if not text:
+def _paste_mark(im, size, y, color, opacity=1.0):
+    if not os.path.exists(MARK_PATH):
         return
-    f = _font_for(text, size)
-    lines = _wrap_text(draw, text, f, max_width)
-    if len(lines) > max_lines:
-        lines = lines[:max_lines]
-        lines[-1] = lines[-1].rstrip() + "…"
-    y = y_start
-    for line in lines:
-        t = _shaped(line)
-        bbox = draw.textbbox((0, 0), t, font=f)
-        w = bbox[2] - bbox[0]
-        draw.text((cx - w / 2 - bbox[0], y), t, font=f, fill=color)
-        y += line_height
+    mark = Image.open(MARK_PATH).convert("RGBA")
+    mark.thumbnail((size, size), Image.LANCZOS)
+    alpha = mark.split()[3]
+    if opacity < 1:
+        alpha = alpha.point(lambda a: int(a * opacity))
+    tinted = Image.new("RGBA", mark.size, color + (255,))
+    tinted.putalpha(alpha)
+    im.paste(tinted, (CX - mark.width // 2, y), tinted)
 
 
-def generate_certificate_pdf(student_name, course_title, description, date_str, teacher_name):
+def format_hours(total_seconds):
+    """'7 h' / '6 h 50' / '45 min' from a number of seconds."""
+    minutes = round(total_seconds / 60)
+    if minutes < 60:
+        return f"{minutes} min"
+    h, m = divmod(minutes, 60)
+    return f"{h} h {m:02d}" if m else f"{h} h"
+
+
+def generate_certificate_pdf(student_name, course_title, date_str, teacher_name, duration_label=""):
     """Returns a BytesIO buffer containing the rendered certificate as a PDF."""
-    im = Image.open(TEMPLATE_PATH).convert("RGB")
+    brand = getattr(settings, 'BRAND_NAME', 'Raouia Academy')
+    im = Image.new("RGB", (W, H), PORCELAIN)
     draw = ImageDraw.Draw(im)
+    _frame(draw)
 
-    # Patch out the instance-specific regions baked into the source template.
-    draw.rectangle([200, 1000, 2140, 1125], fill=BG)   # description paragraph
-    draw.rectangle([500, 1190, 2140, 1250], fill=BG)   # "Date:" / "Durée:" labels row
-    draw.rectangle([700, 1130, 1600, 1525], fill=BG)   # stamp + signature block
+    # Large faint monogram behind the name: decoration that also marks copies.
+    _paste_mark(im, 760, 470, ROSE, opacity=0.08)
 
-    _draw_centered(draw, 1170, 683, student_name, 56, NAVY, bold=True)
-    draw.line([(1170 - 300, 725), (1170 + 300, 725)], fill=(212, 175, 55), width=2)
+    _paste_mark(im, 120, 175, BORDEAUX)
+    _center(draw, 318, brand, 34, MUTED, "display")
 
-    _draw_centered(draw, 1170, 965, course_title, 42, NAVY, bold=True)
+    _center(draw, 395, "شهادة مشاركة", 88, BORDEAUX, "display")
+    _center(draw, 545, "Certificat de participation", 56, INK, "italic")
 
-    if description:
-        _draw_wrapped_centered(draw, 1170, 1015, description, 26, GREY, 1750, 40)
+    _center(draw, 650, "تشهد أكاديمية راوية أنّ", 34, MUTED)
+    _center(draw, 712, f"{brand} certifie que", 28, MUTED, "italic")
+    _center(draw, 775, student_name, 90, INK, "bold", max_width=W - 700)
+    draw.line([(CX - 420, 912), (CX + 420, 912)], fill=GOLD, width=3)
 
-    _draw_centered(draw, 1050, 1224, "Date:", 30, NAVY, bold=True)
-    _draw_centered(draw, 1290, 1224, date_str, 30, NAVY)
+    _center(draw, 940, "أتمّت بنجاح الدورة", 34, MUTED)
+    _center(draw, 1000, "a suivi avec succès la formation", 28, MUTED, "italic")
+    _center(draw, 1055, course_title, 52, BORDEAUX, "bold", max_width=W - 600)
+    if duration_label:
+        _center(draw, 1160, f"Durée de la formation : {duration_label}", 30, MUTED)
 
-    # Company stamp, re-pasted after the patch so it survives every render.
-    stamp = Image.open(STAMP_PATH).convert("RGBA")
-    stamp_w = 220
-    stamp_h = round(stamp.height * stamp_w / stamp.width)
-    stamp = stamp.resize((stamp_w, stamp_h), Image.LANCZOS)
-    stamp_x = 1170 - stamp_w // 2
-    stamp_y = 1265
-    im.paste(stamp, (stamp_x, stamp_y), stamp)
+    # Bottom row: date on one side, instructor on the other, stamp in the middle.
+    row_y = 1300
+    for x, ar_label, fr_label, value in (
+        (560, "التاريخ", "Date", date_str),
+        (W - 560, "المدرّبة", "La formatrice", teacher_name),
+    ):
+        _center(draw, row_y - 50, ar_label, 30, MUTED, cx=x, max_width=700)
+        _center(draw, row_y, fr_label, 26, MUTED, "italic", cx=x, max_width=700)
+        _center(draw, row_y + 55, value, 40, INK, "bold", cx=x, max_width=700)
+        draw.line([(x - 220, row_y + 140), (x + 220, row_y + 140)], fill=GOLD, width=2)
 
-    _draw_centered(draw, 1170, stamp_y + stamp_h + 32, "Formateur(trice)", 26, GREY)
-    _draw_centered(draw, 1170, stamp_y + stamp_h + 80, teacher_name, 34, NAVY, bold=True)
+    if os.path.exists(STAMP_PATH):
+        stamp = Image.open(STAMP_PATH).convert("RGBA")
+        stamp.thumbnail((300, 300), Image.LANCZOS)
+        im.paste(stamp, (CX - stamp.width // 2, row_y - 60), stamp)
 
     buffer = BytesIO()
     im.save(buffer, format="PDF", resolution=200.0)

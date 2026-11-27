@@ -18,6 +18,20 @@ export interface VideoLesson {
   stream_url: string;
   duration_seconds: number;
   order: number;
+  module?: number | null;
+}
+
+export interface CourseModule {
+  id: number;
+  title: string;
+  order: number;
+}
+
+export interface CourseFile {
+  id: number;
+  title: string;
+  order: number;
+  download_url: string | null;
 }
 
 export interface Course {
@@ -35,6 +49,8 @@ export interface Course {
   teacher: number | null;
   teacher_details: { id: number; name: string; username: string } | null;
   videos?: VideoLesson[];
+  modules?: CourseModule[];
+  attachments?: CourseFile[];
 }
 
 const Courses = () => {

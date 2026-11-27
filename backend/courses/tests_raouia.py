@@ -47,3 +47,118 @@ class RaouiaScopeTests(SecurityBase):
         }, format="multipart")
         self.assertEqual(r.status_code, 201, r.data)
         self.assertEqual(VideoLesson.objects.get(title="By admin").status, "approved")
+
+
+# ─── Phase 3: modules, course attachments, purchase history ──────────────────
+
+from decimal import Decimal  # noqa: E402
+
+from courses.models import CourseAttachment, Enrollment, Module, Payment  # noqa: E402
+
+PDF_BYTES = b"%PDF-1.4\n% Raouia guide\n" + b"0" * 64
+
+
+class ModuleTests(SecurityBase):
+    def test_admin_creates_module_and_assigns_lesson(self):
+        c = self.client_for(self.admin)
+        r = c.post("/api/modules/", {"course": self.course.id, "title": "Préparation de la peau", "order": 1}, format="json")
+        self.assertEqual(r.status_code, 201, r.data)
+        r = c.patch(f"/api/video-lessons/{self.video.id}/", {"module": r.data["id"]}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        detail = APIClient().get(f"/api/courses/{self.course.id}/").data
+        self.assertEqual([m["title"] for m in detail["modules"]], ["Préparation de la peau"])
+        self.assertEqual(detail["videos"][0]["module"], detail["modules"][0]["id"])
+
+    def test_student_and_other_teacher_cannot_write_modules(self):
+        payload = {"course": self.course.id, "title": "x"}
+        self.assertEqual(self.client_for(self.student).post("/api/modules/", payload, format="json").status_code, 403)
+        r = self.client_for(self.other_teacher).post("/api/modules/", payload, format="json")
+        self.assertEqual(r.status_code, 400)
+        m = Module.objects.create(course=self.course, title="Mine")
+        r = self.client_for(self.other_teacher).patch(f"/api/modules/{m.id}/", {"title": "hacked"}, format="json")
+        self.assertEqual(r.status_code, 403)
+
+    def test_lesson_cannot_use_module_of_another_course(self):
+        foreign = Module.objects.create(course=self.other_course, title="Other")
+        r = self.client_for(self.admin).patch(f"/api/video-lessons/{self.video.id}/", {"module": foreign.id}, format="json")
+        self.assertEqual(r.status_code, 400)
+
+    def test_modules_of_unpublished_course_are_hidden(self):
+        Module.objects.create(course=self.draft, title="Secret")
+        r = APIClient().get(f"/api/modules/?course={self.draft.id}")
+        self.assertEqual(r.data, [])
+
+
+class CourseAttachmentTests(SecurityBase):
+    def setUp(self):
+        super().setUp()
+        self.attachment = CourseAttachment.objects.create(
+            course=self.course, title="Guide Raouia",
+            file=SimpleUploadedFile("g.pdf", PDF_BYTES, content_type="application/pdf"),
+        )
+
+    def _detail_attachment(self, user=None):
+        return self.client_for(user).get(f"/api/courses/{self.course.id}/").data["attachments"][0]
+
+    def test_title_is_public_link_is_not(self):
+        self.assertEqual(self._detail_attachment()["title"], "Guide Raouia")
+        self.assertIsNone(self._detail_attachment()["download_url"])
+        self.assertIsNone(self._detail_attachment(self.student)["download_url"])
+
+    def test_enrolled_student_downloads_with_signed_link(self):
+        Enrollment.objects.create(student=self.student, course=self.course, is_approved=True)
+        url = self._detail_attachment(self.student)["download_url"]
+        self.assertIn("?st=", url)
+        r = APIClient().get(url)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(b"".join(r.streaming_content), PDF_BYTES)
+        self.assertEqual(r["Content-Type"], "application/pdf")
+
+    def test_other_students_and_anonymous_are_refused(self):
+        url = f"/api/course-attachments/{self.attachment.id}/download/"
+        self.assertEqual(APIClient().get(url).status_code, 401)
+        self.assertEqual(self.client_for(self.other_student).get(url).status_code, 403)
+        Enrollment.objects.create(student=self.student, course=self.course, is_approved=False)
+        self.assertEqual(self.client_for(self.student).get(url).status_code, 403)
+
+    def test_upload_requires_owner_and_a_real_pdf(self):
+        def upload(user, data):
+            return self.client_for(user).post("/api/course-attachments/", {"course": self.course.id, "title": "x", **data}, format="multipart")
+        ok = upload(self.admin, {"file": SimpleUploadedFile("a.pdf", PDF_BYTES, content_type="application/pdf")})
+        self.assertEqual(ok.status_code, 201, ok.data)
+        self.assertNotIn("file", ok.data)  # storage path never exposed
+        fake = upload(self.admin, {"file": SimpleUploadedFile("b.pdf", b"<html>", content_type="application/pdf")})
+        self.assertEqual(fake.status_code, 400)
+        self.assertEqual(upload(self.student, {"file": SimpleUploadedFile("c.pdf", PDF_BYTES)}).status_code, 403)
+
+
+class PurchaseHistoryTests(SecurityBase):
+    def test_lists_only_own_payments_with_course_title(self):
+        Payment.objects.create(user=self.student, item_type="course", item_id=self.course.id,
+                               amount=Decimal("20000"), status="paid", redirection_tag="tag-1")
+        Payment.objects.create(user=self.other_student, item_type="course", item_id=self.course.id,
+                               amount=Decimal("20000"), status="paid", redirection_tag="tag-2")
+        r = self.client_for(self.student).get("/api/payment/my-payments/")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(len(r.data), 1)
+        self.assertEqual((r.data[0]["title"], r.data[0]["status"]), ("Paid course", "paid"))
+        self.assertEqual(APIClient().get("/api/payment/my-payments/").status_code, 401)
+
+
+class CertificateTests(SecurityBase):
+    def test_certificate_after_all_lessons(self):
+        from courses.models import VideoProgress
+        Enrollment.objects.create(student=self.student, course=self.course, is_approved=True)
+        self.video.duration_seconds = 4200
+        self.video.save(update_fields=["duration_seconds"])
+        url = f"/api/courses/{self.course.id}/certificate/"
+        self.assertEqual(self.client_for(self.student).get(url).status_code, 400)  # not finished yet
+        VideoProgress.objects.create(student=self.student, video=self.video, is_completed=True)
+        r = self.client_for(self.student).get(url)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r["Content-Type"], "application/pdf")
+        self.assertTrue(r.content.startswith(b"%PDF"))
+
+    def test_hours_label(self):
+        from courses.certificate import format_hours
+        self.assertEqual([format_hours(s) for s in (2700, 25200, 24600)], ["45 min", "7 h", "6 h 50"])

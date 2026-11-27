@@ -55,6 +55,14 @@ class IsVideoCourseOwnerOrAdmin(permissions.BasePermission):
         return is_admin(request.user) or owns_course(request.user, obj.course)
 
 
+class IsCourseChildOwnerOrAdmin(permissions.BasePermission):
+    """Object-level: obj has a `course` FK (Module, CourseAttachment, ...)."""
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return is_admin(request.user) or owns_course(request.user, obj.course)
+
+
 class IsAuthorOrAdmin(permissions.BasePermission):
     """Object-level: obj has a `user` FK (e.g. CourseComment)."""
     def has_object_permission(self, request, view, obj):

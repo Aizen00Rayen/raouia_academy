@@ -383,6 +383,28 @@ def my_purchased_books(request):
     return Response(BookSerializer(books, many=True, context={"request": request}).data)
 
 
+@api_view(["GET"])
+@permission_classes([permissions.IsAuthenticated])
+def my_payments(request):
+    """The student's own purchase history: what, how much, when, and its status."""
+    payments = list(Payment.objects.filter(user=request.user).order_by("-created_at")[:100])
+    course_ids = {p.item_id for p in payments if p.item_type == Payment.TYPE_COURSE}
+    titles = dict(Training.objects.filter(id__in=course_ids).values_list("id", "title"))
+    return Response([
+        {
+            "id": p.id,
+            "item_type": p.item_type,
+            "item_id": p.item_id,
+            "title": titles.get(p.item_id, "") if p.item_type == Payment.TYPE_COURSE else "",
+            "amount": str(p.amount),
+            "status": p.status,
+            "reference": p.redirection_tag or "",
+            "created_at": p.created_at.isoformat(),
+        }
+        for p in payments
+    ])
+
+
 # ─── Admin – All Payments ──────────────────────────────────────────────────────
 
 def _parse_payment_filters(request):

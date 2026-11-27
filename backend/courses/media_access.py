@@ -69,6 +69,16 @@ def can_access_video(user, video, allow_preview=True) -> bool:
     return Enrollment.objects.filter(student=user, course_id=video.course_id, is_approved=True).exists()
 
 
+def can_access_course_content(user, course) -> bool:
+    """Enrolled (approved), course owner or admin. Used for course attachments."""
+    from .models import Enrollment
+    if not (user and user.is_authenticated and user.is_active and user.is_approved):
+        return False
+    if is_admin(user) or owns_course(user, course):
+        return True
+    return Enrollment.objects.filter(student=user, course=course, is_approved=True).exists()
+
+
 def can_access_book(user, book) -> bool:
     from .models import BookPurchase
     if not (user and user.is_authenticated and user.is_active and user.is_approved):
