@@ -3,6 +3,5 @@ Allow: /
 Disallow: /admin-dashboard
 Disallow: /admin-login
 Disallow: /student-dashboard
-Disallow: /payment/
 
 Sitemap: https://academy.raouia.makeup/sitemap.xml

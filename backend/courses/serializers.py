@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from .models import Training, Category, Module, CourseAttachment, VideoLesson, Enrollment, VideoProgress, CourseComment, Book, BookPurchase, Coupon, Conversation, Message, Complaint
 from .permissions import AdminOnlyFieldsMixin, is_admin, owns_course
 from .media_access import can_access_video, can_access_book, can_access_course_content, signed_media_url
-from .pricing import PAYPART_MIN_PRICE, compute_price
+from .pricing import MIN_PRICE, compute_price
 from .upload_validation import validate_image, validate_pdf, validate_video
 
 User = get_user_model()
@@ -150,9 +150,9 @@ class TrainingSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
         return VideoLessonSerializer(qs, many=True, context=self.context).data
 
     def validate_price_dzd(self, value):
-        if value < PAYPART_MIN_PRICE:
+        if value < MIN_PRICE:
             raise serializers.ValidationError(
-                f"Le prix minimum est de {PAYPART_MIN_PRICE} DZD (limite du paiement en ligne Paypart).")
+                f"Le prix minimum est de {MIN_PRICE} DZD.")
         return value
 
     def validate_cover_image(self, f):
@@ -341,9 +341,9 @@ class BookSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
         return float(compute_price(obj))
 
     def validate_price_dzd(self, value):
-        if value < PAYPART_MIN_PRICE:
+        if value < MIN_PRICE:
             raise serializers.ValidationError(
-                f"Le prix minimum est de {PAYPART_MIN_PRICE} DZD (limite du paiement en ligne Paypart).")
+                f"Le prix minimum est de {MIN_PRICE} DZD.")
         return value
 
     def validate_discount_percent(self, value):

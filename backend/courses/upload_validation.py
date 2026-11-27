@@ -99,6 +99,21 @@ def validate_video(f):
     return f
 
 
+RECEIPT_MAX_BYTES = 8 * MB
+
+
+def validate_receipt(f):
+    """A payment receipt: a photo (JPEG/PNG/WebP, re-encoded without metadata)
+    or a PDF. Returns the sanitised file."""
+    if f is None:
+        raise serializers.ValidationError("Le reçu est obligatoire.")
+    if f.size > RECEIPT_MAX_BYTES:
+        raise serializers.ValidationError(f"Fichier trop lourd (max {RECEIPT_MAX_BYTES // MB} Mo).")
+    if _ext(f.name) == 'pdf' or _head(f, 1024).lstrip().startswith(b'%PDF-'):
+        return validate_pdf(f)
+    return validate_image(f, max_bytes=RECEIPT_MAX_BYTES)
+
+
 def validate_pdf(f):
     if f is None:
         return f

@@ -10,6 +10,7 @@ import AdminSidebar from "@/components/admin/AdminSidebar";
 import { Course } from "./admin/shared";
 import { AdminContext, useAdminDashboard } from "./admin/useAdminDashboard";
 import OverviewTab from "./admin/tabs/OverviewTab";
+import OrdersTab from "./admin/tabs/OrdersTab";
 import UsersTab from "./admin/tabs/UsersTab";
 import PaymentsTab from "./admin/tabs/PaymentsTab";
 import StatsSection from "./admin/tabs/StatsSection";
@@ -20,7 +21,7 @@ import CommentsTab from "./admin/tabs/CommentsTab";
 
 const AdminDashboard = () => {
     const admin = useAdminDashboard();
-    const { activeTab, setActiveTab, stats, courses, payments, complaints, loading, selectedUserId, setSelectedUserId, userDetail, setUserDetail, userDetailLoading, courseComments, sidebarCollapsed, setSidebarCollapsed, collapsedSections, setCollapsedSections, grantCourseId, setGrantCourseId, isGranting, t, grantCourseAccess, pendingUsers } = admin;
+    const { activeTab, setActiveTab, stats, courses, payments, complaints, loading, selectedUserId, setSelectedUserId, userDetail, setUserDetail, userDetailLoading, courseComments, pendingOrders, sidebarCollapsed, setSidebarCollapsed, collapsedSections, setCollapsedSections, grantCourseId, setGrantCourseId, isGranting, t, grantCourseAccess, pendingUsers } = admin;
 
     return (
         <AdminContext.Provider value={admin}>
@@ -43,6 +44,7 @@ const AdminDashboard = () => {
                                 collapsedSections={collapsedSections}
                                 onToggleSection={(key) => setCollapsedSections(prev => ({ ...prev, [key]: !prev[key] }))}
                                 counts={{
+                                    orders: pendingOrders,
                                     complaints: complaints.filter(c => !c.is_resolved).length,
                                     comments: courseComments.filter(c => !c.is_read || c.replies.some(r => !r.is_read)).length,
                                     paidPayments: payments.filter(p => p.status === 'paid').length,
@@ -56,6 +58,8 @@ const AdminDashboard = () => {
                                 <>
                                     {/* TAB: OVERVIEW */}
                                     <OverviewTab />
+                                    {/* TAB: ORDERS (CCP receipts) */}
+                                    <OrdersTab />
 
                                     {/* TAB: USERS */}
 

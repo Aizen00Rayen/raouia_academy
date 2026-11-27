@@ -100,7 +100,6 @@ REST_FRAMEWORK = {
         'token_refresh': '120/min',
         'coupon': '10/min',
         'payment': '10/hour',
-        'payment_verify': '30/min',
         'brand_request': '10/hour',
         'write_text': '30/min',
     },
@@ -273,12 +272,8 @@ CACHES = {
     }
 }
 
-# Paypart Payment API
-PAYPART_TOKEN = os.environ.get('PAYPART_TOKEN', '')
-# When True (default), a payment is only granted if Paypart's transaction is
-# confirmed to belong to our own invitation; otherwise it is held for manual
-# review. See courses/payment_views.py::_transaction_matches_payment.
-PAYPART_STRICT_VERIFICATION = os.environ.get('PAYPART_STRICT_VERIFICATION', 'True') == 'True'
+# Payments: CCP / BaridiMob transfers checked by hand (courses/payment_views.py).
+# The account details live in the database (PaymentSettings), edited by the admin.
 
 # Protected media (course videos, book PDFs). In production nginx streams the
 # files from an internal-only location after Django has authorised the request.

@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import {
     Lock, Video, BookOpen, ShoppingCart, Loader2,
     CheckCircle2, GraduationCap, Tag, PlayCircle, ChevronLeft, Flame, Ticket, X,
-    MapPin, ChevronDown, ShieldCheck
+    MapPin, ChevronDown, ShieldCheck, Clock
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Course } from "@/pages/Courses";
 import { priceInfo } from "@/lib/price";
 import CourseFaq from "@/components/courses/CourseFaq";
+import CheckoutDialog from "@/components/courses/CheckoutDialog";
 import { BRAND } from "@/config/brand";
 import { useTranslation } from "react-i18next";
 
@@ -47,7 +48,9 @@ const CourseDetail = () => {
 
     const [course, setCourse] = useState<Course | null>(null);
     const [loading, setLoading] = useState(true);
-    const [buying, setBuying] = useState(false);
+    const [checkoutOpen, setCheckoutOpen] = useState(false);
+    // An order of this course is waiting for its receipt to be checked.
+    const [pendingOrder, setPendingOrder] = useState(false);
     const [isEnrolled, setIsEnrolled] = useState(false);
     const [couponCode, setCouponCode] = useState("");
     const [couponError, setCouponError] = useState("");
@@ -83,7 +86,7 @@ const CourseDetail = () => {
     useEffect(() => {
         if (!id) return;
         fetchCourse();
-        if (token) checkEnrollment();
+        if (token) { checkEnrollment(); checkPendingOrder(); }
     }, [id]);
 
     const fetchCourse = async () => {
@@ -130,33 +133,16 @@ const CourseDetail = () => {
             navigate("/login");
             return;
         }
-        handleCheckout();
+        setCheckoutOpen(true);
     };
 
-    const handleCheckout = async () => {
-        setBuying(true);
+    const checkPendingOrder = async () => {
         try {
-            const res = await fetch("/api/payment/initiate/", {
-                method: "POST",
-                headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    item_type: "course",
-                    item_id: id,
-                    ...(couponCode ? { coupon_code: couponCode.toUpperCase() } : {}),
-                }),
-            });
-            if (res.status === 401) { navigate("/login"); return; }
-            const data = await res.json();
-            if (res.ok && data.redirect_url) {
-                window.location.href = data.redirect_url;
-            } else {
-                toast({ variant: "destructive", title: t("courseDetail.errorTitle"), description: data.error || t("courseDetail.errorDesc") });
-            }
-        } catch {
-            toast({ variant: "destructive", title: t("courseDetail.networkErrorTitle"), description: t("courseDetail.networkErrorDesc") });
-        } finally {
-            setBuying(false);
-        }
+            const res = await fetch("/api/payment/my-payments/", { headers: { Authorization: `Bearer ${token}` } });
+            if (!res.ok) return;
+            const rows: { item_type: string; item_id: number; status: string }[] = await res.json();
+            setPendingOrder(rows.some((r) => r.item_type === "course" && r.item_id === parseInt(id!) && r.status === "pending"));
+        } catch { /* the buy button simply stays available */ }
     };
 
     const validateCoupon = async () => {
@@ -339,18 +325,18 @@ const CourseDetail = () => {
                                             <Button
                                                 className="w-full bg-cta text-cta-foreground hover:bg-cta/90 border-0 gap-2"
                                                 onClick={handleBuy}
-                                                disabled={buying}
+                                                disabled={pendingOrder}
                                             >
-                                                {buying ? (
-                                                    <><Loader2 className="h-4 w-4 animate-spin" /> {t("courseDetail.redirecting")}</>
-                                                ) : (
+                                                {pendingOrder ? (
+<><Clock className="h-4 w-4" /> {t("courseDetail.orderPending")}</>
+) : (
                                                     <><ShoppingCart className="h-4 w-4" /> {t("courseDetail.buyNow")}</>
                                                 )}
                                             </Button>
                                         )}
                                         {!isEnrolled && (
                                             <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-                                                <ShieldCheck className="h-3.5 w-3.5 text-green-600" /> {t("courseDetail.securePayment")}
+                                                <ShieldCheck className="h-3.5 w-3.5 text-primary" /> {pendingOrder ? t("courseDetail.orderPendingHint") : t("courseDetail.securePayment")}
                                             </p>
                                         )}
 
@@ -482,11 +468,11 @@ const CourseDetail = () => {
                                     <Button
                                         className="bg-cta text-cta-foreground hover:bg-cta/90 border-0 gap-2 px-8"
                                         onClick={handleBuy}
-                                        disabled={buying}
+                                        disabled={pendingOrder}
                                     >
-                                        {buying ? (
-                                            <><Loader2 className="h-4 w-4 animate-spin" /> {t("courseDetail.redirecting")}</>
-                                        ) : (
+                                        {pendingOrder ? (
+<><Clock className="h-4 w-4" /> {t("courseDetail.orderPending")}</>
+) : (
                                             <><ShoppingCart className="h-4 w-4" /> {t("courseDetail.buyWithPrice", { price: formatPrice(couponData?.discounted_price ?? course.discounted_price ?? course.price_dzd) })}</>
                                         )}
                                     </Button>
@@ -518,15 +504,24 @@ const CourseDetail = () => {
                         <Button
                             className="shrink-0 bg-cta text-cta-foreground hover:bg-cta/90 gap-2"
                             onClick={handleBuy}
-                            disabled={buying}
+                            disabled={pendingOrder}
                             tabIndex={showBuyBar ? 0 : -1}
                         >
-                            {buying ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
-                            {t("courseDetail.buyNow")}
+                            {pendingOrder ? <Clock className="h-4 w-4" /> : <ShoppingCart className="h-4 w-4" />}
+                            {pendingOrder ? t("courseDetail.orderPending") : t("courseDetail.buyNow")}
                         </Button>
                     </div>
                 </div>
             )}
+            <CheckoutDialog
+                open={checkoutOpen}
+                onOpenChange={setCheckoutOpen}
+                courseId={course.id}
+                courseTitle={course.title}
+                amount={Number(couponData?.discounted_price ?? course.discounted_price ?? course.price_dzd)}
+                couponCode={couponData ? couponCode : undefined}
+                onOrdered={() => setPendingOrder(true)}
+            />
             <Footer />
         </div>
     );

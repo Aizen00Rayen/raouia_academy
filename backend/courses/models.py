@@ -235,16 +235,26 @@ class Book(models.Model):
 
 
 class Payment(models.Model):
-    """Tracks a Paypart payment session for a course or book purchase."""
+    """An order for a course (or book). Today it is paid by CCP / BaridiMob: the
+    buyer uploads the transfer receipt, an admin or manager checks it and approves
+    (access opens) or rejects it with a reason. Older rows may come from Paypart."""
     PENDING = 'pending'
     PAID = 'paid'
     FAILED = 'failed'
     CANCELED = 'canceled'
+    REJECTED = 'rejected'
     STATUS_CHOICES = [
-        (PENDING, 'En attente'),
+        (PENDING, 'En attente de vérification'),
         (PAID, 'Payé'),
         (FAILED, 'Échoué'),
         (CANCELED, 'Annulé'),
+        (REJECTED, 'Refusé'),
+    ]
+    METHOD_CCP = 'ccp'
+    METHOD_PAYPART = 'paypart'
+    METHOD_CHOICES = [
+        (METHOD_CCP, 'CCP / BaridiMob'),
+        (METHOD_PAYPART, 'Paypart (ancien)'),
     ]
     TYPE_COURSE = 'course'
     TYPE_BOOK = 'book'
@@ -260,6 +270,15 @@ class Payment(models.Model):
         related_name='payments', verbose_name="Utilisateur"
     )
     item_type = models.CharField(max_length=20, choices=TYPE_CHOICES, verbose_name="Type")
+    method = models.CharField(max_length=10, choices=METHOD_CHOICES, default=METHOD_CCP, verbose_name="Moyen de paiement")
+    receipt = models.FileField(upload_to='payment_receipts/', null=True, blank=True, verbose_name="Reçu de paiement")
+    payer_note = models.CharField(max_length=255, blank=True, verbose_name="Note de l'acheteuse")
+    rejection_reason = models.CharField(max_length=500, blank=True, verbose_name="Raison du refus")
+    reviewed_by = models.ForeignKey(
+        'users.CustomUser', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='reviewed_payments', verbose_name="Vérifié par"
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True, verbose_name="Vérifié le")
     item_id = models.IntegerField(verbose_name="ID de l'article")
     # Paypart fields
     paypart_invitation_uuid = models.CharField(max_length=255, blank=True, verbose_name="UUID Invitation Paypart")
@@ -285,6 +304,32 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.item_type} #{self.item_id} - {self.status}"
+
+
+class PaymentSettings(models.Model):
+    """Where buyers send CCP / BaridiMob transfers. One row, edited by the admin."""
+    holder_name = models.CharField(max_length=120, blank=True, verbose_name="Titulaire du compte")
+    ccp_account = models.CharField(max_length=20, blank=True, verbose_name="N° de compte CCP")
+    ccp_key = models.CharField(max_length=4, blank=True, verbose_name="Clé CCP")
+    rip = models.CharField(max_length=30, blank=True, verbose_name="RIP (BaridiMob)")
+    instructions = models.TextField(blank=True, verbose_name="Instructions supplémentaires")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Coordonnées de paiement"
+        verbose_name_plural = "Coordonnées de paiement"
+
+    @classmethod
+    def load(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    @property
+    def is_configured(self):
+        return bool(self.holder_name and (self.rip or self.ccp_account))
+
+    def __str__(self):
+        return "Coordonnées CCP / BaridiMob"
 
 
 class BookPurchase(models.Model):

@@ -1,6 +1,6 @@
 /**
  * Price display helpers. `discounted_price` comes from the API and is exactly
- * what the buyer is charged (expert + admin discounts, Paypart 1000 DZD floor),
+ * what the buyer is charged (expert + admin discounts, 1000 DZD floor),
  * so the badge percentage is derived from it rather than from discount_percent
  * alone (which ignores the admin discount).
  */

@@ -16,6 +16,7 @@ const Login = () => {
 
     const routeByRole = (role: string) => {
         if (role === "admin") navigate("/admin-dashboard");
+        else if (role === "manager") navigate("/orders");
         else navigate("/courses");
     };
 

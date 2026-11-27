@@ -1,5 +1,5 @@
 import {
-    Users, BookOpen, MessageSquare, LayoutDashboard,
+    Users, BookOpen, Receipt, MessageSquare, LayoutDashboard,
     CreditCard, TrendingUp, Ticket, AlertTriangle,
     ChevronDown, PanelLeftClose, PanelLeftOpen, LucideIcon,
 } from "lucide-react";
@@ -21,6 +21,7 @@ interface SidebarSectionDef {
 }
 
 export interface AdminSidebarCounts {
+    orders: number;
     complaints: number;
     comments: number;
     paidPayments: number;
@@ -84,6 +85,7 @@ const AdminSidebar = ({ sidebarCollapsed, onToggleCollapse, collapsedSections, o
             { value: "overview", icon: LayoutDashboard, labelKey: "adminDashboard.sidebar.overview" },
         ] },
         { key: "toProcess", labelKey: "adminDashboard.sidebar.sectionToProcess", items: [
+            { value: "orders", icon: Receipt, labelKey: "orders.title", count: counts.orders },
             { value: "complaints", icon: AlertTriangle, labelKey: "adminDashboard.sidebar.complaints", count: counts.complaints },
             { value: "comments", icon: MessageSquare, labelKey: "adminDashboard.sidebar.comments", count: counts.comments },
         ] },

@@ -11,14 +11,15 @@
     "logout": "Se déconnecter",
     "menu": "Menu",
     "faq": "Questions",
-    "contact": "Contact"
+    "contact": "Contact",
+    "orders": "Commandes"
   },
   "footer": {
     "legalHeading": "Légal",
     "terms": "Conditions de vente",
     "privacy": "Confidentialité",
     "notice": "Mentions légales",
-    "securePayment": "Paiement sécurisé via Paypart",
+    "securePayment": "Paiement par CCP ou BaridiMob",
     "legalFrenchOnly": "Ce document juridique est disponible en français.",
     "tagline": "Raouia Academy : apprenez le maquillage professionnel chez vous, avec la maquilleuse de mariées Raouia Djendi.",
     "trainingsHeading": "La formation",
@@ -130,7 +131,7 @@
     }
   },
   "courseDetail": {
-    "securePayment": "Paiement sécurisé via Paypart",
+    "securePayment": "Paiement par CCP ou BaridiMob",
     "back": "Toutes les formations",
     "modules": "leçons",
     "loginRequiredTitle": "Connexion requise",
@@ -149,7 +150,6 @@
     "apply": "Appliquer",
     "accessCourse": "Accéder à la formation",
     "buyNow": "S'inscrire à la formation",
-    "redirecting": "Redirection...",
     "videoModules": "leçons vidéo",
     "ofContent": "de contenu",
     "certificate": "Certificat de participation",
@@ -160,7 +160,9 @@
     "free": "Gratuit",
     "unlockAllTitle": "Débloquez toutes les leçons",
     "unlockAllDesc": "Achetez la formation pour accéder à l'ensemble du contenu.",
-    "buyWithPrice": "S'inscrire – {{price}} DZD"
+    "buyWithPrice": "S'inscrire – {{price}} DZD",
+    "orderPending": "Commande en cours de vérification",
+    "orderPendingHint": "Nous vérifions le reçu puis ouvrons la formation"
   },
   "about": {
     "title": "Raouia Djendi",
@@ -234,32 +236,6 @@
       "errorTitle": "Erreur"
     }
   },
-  "paymentSuccess": {
-    "reviewTitle": "Paiement en cours de vérification",
-    "reviewDesc": "Votre paiement a bien été reçu par Paypart mais doit être vérifié par notre équipe. Votre accès sera activé rapidement. Contactez-nous avec la référence ci-dessous si besoin.",
-    "reference": "Référence :",
-    "verifying": "Vérification du paiement...",
-    "verifyingDesc": "Confirmation avec Paypart en cours.",
-    "pendingTitle": "Paiement en cours...",
-    "pendingDesc1": "Votre paiement est en cours de traitement par Paypart.",
-    "pendingDesc2": "Si vous avez complété le paiement, cliquez sur \"Vérifier à nouveau\".",
-    "recheck": "Vérifier à nouveau",
-    "goToSpace": "Aller à mon espace",
-    "errorTitle": "Erreur de vérification",
-    "errorDesc": "Impossible de vérifier votre paiement. Si vous avez payé, contactez le support.",
-    "retry": "Réessayer",
-    "backHome": "Retour à l'accueil",
-    "successTitle": "Paiement réussi !",
-    "successDesc1": "Votre achat a été confirmé avec succès.",
-    "successDesc2": "L'accès a été activé instantanément dans votre espace étudiant."
-  },
-  "paymentFailed": {
-    "title": "Paiement non abouti",
-    "desc1": "Votre paiement n'a pas pu être traité.",
-    "desc2": "Aucun montant n'a été débité. Vous pouvez réessayer depuis la page des formations.",
-    "retryCourses": "Réessayer depuis les formations",
-    "back": "Retour"
-  },
   "notFound": {
     "message": "Cette page n'existe pas.",
     "returnHome": "Retour à l'accueil"
@@ -273,9 +249,9 @@
     "adminLogin": "Administration",
     "studentDashboard": "Espace élève",
     "adminDashboard": "Tableau de bord admin",
-    "payment": "Paiement",
     "contact": "Nous contacter",
-    "faq": "Questions fréquentes"
+    "faq": "Questions fréquentes",
+    "orders": "Commandes"
   },
   "security": {
     "enabledTitle": "Double authentification activée",
@@ -300,11 +276,11 @@
     "termsLink": "Consultez les conditions de vente.",
     "access": {
       "q": "Comment accéder à la formation après le paiement ?",
-      "a": "Dès que le paiement est confirmé, la formation apparaît dans votre espace élève (« Mes formations »). Vous pouvez commencer tout de suite et reprendre là où vous vous êtes arrêtée."
+      "a": "Dès que votre paiement est vérifié, la formation apparaît dans votre espace élève (« Mes formations »). Vous pouvez commencer tout de suite et reprendre là où vous vous êtes arrêtée."
     },
     "payment": {
       "q": "Comment payer ?",
-      "a": "Le paiement se fait en ligne par carte Edahabia ou CIB, sur la plateforme sécurisée Paypart. Raouia Academy n'a jamais accès à vos données bancaires, et le prix affiché est celui que vous payez."
+      "a": "Par CCP ou BaridiMob. Sur la page de la formation, vous trouvez le compte et le montant : faites le virement puis joignez la photo ou le PDF du reçu à votre commande. Nous le vérifions et ouvrons la formation ; vous suivez votre commande dans « Mes achats ». Le paiement par carte arrive bientôt."
     },
     "duration": {
       "q": "L'accès est-il limité dans le temps ?",
@@ -360,5 +336,85 @@
     "desc": "Tout ce qu'il faut savoir avant de vous inscrire.",
     "stillQuestion": "Vous n'avez pas trouvé la réponse ?",
     "contactLink": "Nous contacter"
+  },
+  "checkout": {
+    "title": "Finaliser la commande",
+    "amountToSend": "Montant à envoyer",
+    "step1": "1. Envoyez le montant par CCP ou BaridiMob sur ce compte",
+    "holder": "Titulaire du compte",
+    "rip": "RIP (BaridiMob)",
+    "ccp": "N° CCP",
+    "key": "Clé",
+    "copy": "Copier",
+    "copied": "Copié",
+    "step2": "2. Ajoutez la photo ou le PDF du reçu",
+    "chooseReceipt": "Choisir le reçu",
+    "receiptHint": "Photo nette (JPG, PNG) ou PDF, moins de 8 Mo",
+    "noteLabel": "3. Note (facultatif)",
+    "notePlaceholder": "Ex. : le nom utilisé pour le virement ou le n° d'opération",
+    "send": "Envoyer la commande",
+    "reviewNote": "Nous vérifions le reçu et ouvrons la formation au plus vite.",
+    "receiptRequired": "Ajoutez le reçu avant d'envoyer.",
+    "fileTooBig": "Fichier trop lourd (8 Mo maximum).",
+    "sendError": "La commande n'a pas pu être envoyée. Réessayez.",
+    "networkError": "Problème de connexion. Vérifiez Internet et réessayez.",
+    "notOpen": "Le paiement n'est pas encore ouvert. Réessayez plus tard ou contactez-nous.",
+    "sentTitle": "Commande reçue",
+    "sentDesc": "Nous allons vérifier le reçu. Une fois confirmé, la formation s'ouvre dans votre espace, dans « Mes formations ».",
+    "reference": "Référence de la commande",
+    "trackOrder": "Suivre ma commande"
+  },
+  "orders": {
+    "title": "Commandes",
+    "desc": "Vérifiez le reçu (montant, compte, date), puis acceptez la commande pour ouvrir la formation à l'élève, ou refusez-la en indiquant la raison.",
+    "filters": {
+      "pending": "À vérifier",
+      "paid": "Acceptées",
+      "rejected": "Refusées",
+      "all": "Toutes"
+    },
+    "statuses": {
+      "pending": "À vérifier",
+      "paid": "Acceptée",
+      "rejected": "Refusée",
+      "failed": "Échouée",
+      "canceled": "Annulée"
+    },
+    "refresh": "Actualiser",
+    "emptyPending": "Aucune commande à vérifier.",
+    "empty": "Aucune commande ici.",
+    "coupon": "Coupon",
+    "student": "Élève",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "note": "Note",
+    "reason": "Raison du refus",
+    "reviewedBy": "Vérifiée par {{name}}",
+    "approve": "Accepter et ouvrir la formation",
+    "reject": "Refuser",
+    "confirmReject": "Confirmer le refus",
+    "cancel": "Annuler",
+    "reasonPlaceholder": "La raison que l'élève verra",
+    "reasonAmount": "Montant incomplet",
+    "reasonUnreadable": "Reçu illisible",
+    "reasonAccount": "Virement vers un autre compte",
+    "approved": "Commande acceptée, formation ouverte",
+    "rejected": "Commande refusée",
+    "errorTitle": "Erreur",
+    "actionError": "L'action a échoué, réessayez.",
+    "openReceipt": "Ouvrir le reçu",
+    "noReceipt": "Pas de reçu.",
+    "ccp": {
+      "title": "Compte CCP / BaridiMob",
+      "open": "Commandes ouvertes",
+      "closed": "Commandes fermées tant que les informations manquent",
+      "holder_name": "Titulaire du compte",
+      "ccp_account": "N° CCP",
+      "ccp_key": "Clé",
+      "rip": "RIP (BaridiMob)",
+      "instructions": "Instructions supplémentaires pour l'acheteuse (facultatif)",
+      "save": "Enregistrer",
+      "saved": "Coordonnées de paiement enregistrées"
+    }
   }
 }

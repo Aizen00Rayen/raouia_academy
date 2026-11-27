@@ -3,7 +3,7 @@ from .views import (
     GoogleAuthView, CustomTokenObtainPairView, PendingUsersView,
     ApproveUserView, AllUsersView, DeleteUserView, StatsView, UserMeView,
     TeacherProfileView, PublicTeacherProfileView, TeachersListView, AdminUserDetailView,
-    ThrottledTokenRefreshView, LogoutView, HealthView, TwoFactorView,
+    ThrottledTokenRefreshView, LogoutView, HealthView, TwoFactorView, UserRoleView,
 )
 
 urlpatterns = [
@@ -20,6 +20,7 @@ urlpatterns = [
     path('users/pending/', PendingUsersView.as_view(), name='pending_users'),
     path('users/<int:pk>/approve/', ApproveUserView.as_view(), name='approve_user'),
     path('users/<int:pk>/delete/', DeleteUserView.as_view(), name='delete_user'),
+    path('users/<int:pk>/role/', UserRoleView.as_view(), name='user_role'),
     path('users/<int:pk>/detail/', AdminUserDetailView.as_view(), name='admin_user_detail'),
     
     path('stats/', StatsView.as_view(), name='admin_stats'),

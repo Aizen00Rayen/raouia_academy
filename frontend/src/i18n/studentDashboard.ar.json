@@ -122,10 +122,13 @@
       "unknownItem": "دورة محذوفة",
       "statuses": {
         "paid": "مدفوع",
-        "pending": "قيد المعالجة",
+        "pending": "قيد المراجعة",
         "failed": "ما تمّش",
-        "canceled": "ملغى"
-      }
+        "canceled": "ملغى",
+        "rejected": "مرفوض"
+      },
+      "viewReceipt": "شوفي الوصل",
+      "rejectedHint": "تقدري تعاودي تطلبي من صفحة الدورة."
     }
   }
 }

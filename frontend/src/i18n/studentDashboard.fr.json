@@ -122,10 +122,13 @@
       "unknownItem": "Formation supprimée",
       "statuses": {
         "paid": "Payé",
-        "pending": "En cours",
+        "pending": "En vérification",
         "failed": "Échoué",
-        "canceled": "Annulé"
-      }
+        "canceled": "Annulé",
+        "rejected": "Refusé"
+      },
+      "viewReceipt": "Voir le reçu",
+      "rejectedHint": "Vous pouvez repasser commande depuis la page de la formation."
     }
   }
 }

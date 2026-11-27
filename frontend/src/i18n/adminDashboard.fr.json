@@ -137,7 +137,16 @@
     },
     "users": {
       "heading": "Membres Approuvés",
-      "description": "Cliquez sur un membre pour voir ses informations, ses achats et sa progression."
+      "description": "Cliquez sur un membre pour voir ses informations, ses achats et sa progression.",
+      "roleChanged": "Rôle modifié",
+      "roleChangeError": "Le rôle n'a pas pu être modifié.",
+      "roleLabel": "Rôle de {{name}}",
+      "roles": {
+        "student": "Élève",
+        "manager": "Gestionnaire des commandes",
+        "admin": "Admin",
+        "teacher": "Formatrice"
+      }
     },
     "payments": {
       "confirmedRevenue": "Revenus confirmés",
@@ -145,7 +154,7 @@
       "pending": "En attente",
       "historyHeading": "Historique des paiements",
       "empty": "Aucun paiement encore",
-      "emptyDesc": "Les paiements Chargily apparaîtront ici automatiquement.",
+      "emptyDesc": "Les commandes acceptées apparaîtront ici.",
       "tableUser": "Utilisateur",
       "tableItem": "Article",
       "tableAmount": "Montant",

@@ -40,3 +40,19 @@ class ModuleAdmin(admin.ModelAdmin):
 class CourseAttachmentAdmin(admin.ModelAdmin):
     list_display = ('title', 'course', 'order', 'created_at')
     list_filter = ('course',)
+
+
+from .models import Payment, PaymentSettings  # noqa: E402
+
+
+@admin.register(PaymentSettings)
+class PaymentSettingsAdmin(admin.ModelAdmin):
+    list_display = ('holder_name', 'ccp_account', 'rip', 'updated_at')
+
+
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+    list_display = ('redirection_tag', 'user', 'item_type', 'item_id', 'amount', 'method', 'status', 'created_at')
+    list_filter = ('status', 'method')
+    search_fields = ('redirection_tag', 'user__username', 'user__email')
+    readonly_fields = ('receipt',)

@@ -7,7 +7,8 @@ from .views import (
     ModuleViewSet, CourseAttachmentViewSet,
 )
 from .payment_views import (
-    initiate_payment, verify_payment, my_purchased_books, my_payments,
+    ccp_details, create_order, order_receipt, review_orders, approve_order, reject_order,
+    my_purchased_books, my_payments,
     admin_payments, validate_coupon, coupon_list_create, coupon_detail,
     export_payments_excel, export_payments_pdf, admin_detailed_stats,
 )
@@ -29,8 +30,12 @@ urlpatterns = [
     path('', include(router.urls)),
     path('video-lessons/<int:pk>/stream/', stream_video, name='stream-video'),
     path('courses/<int:course_id>/certificate/', generate_certificate, name='generate-certificate'),
-    path('payment/initiate/', initiate_payment, name='payment-initiate'),
-    path('payment/verify/', verify_payment, name='payment-verify'),
+    path('payment/ccp-details/', ccp_details, name='ccp-details'),
+    path('payment/orders/', create_order, name='order-create'),
+    path('payment/orders/review/', review_orders, name='order-review'),
+    path('payment/orders/<int:pk>/receipt/', order_receipt, name='order-receipt'),
+    path('payment/orders/<int:pk>/approve/', approve_order, name='order-approve'),
+    path('payment/orders/<int:pk>/reject/', reject_order, name='order-reject'),
     path('payment/my-books/', my_purchased_books, name='my-purchased-books'),
     path('payment/my-payments/', my_payments, name='my-payments'),
     path('payment/admin-payments/', admin_payments, name='admin-payments'),

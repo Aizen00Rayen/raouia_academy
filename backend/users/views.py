@@ -337,6 +337,30 @@ class DeleteUserView(generics.DestroyAPIView):
             return Response({"detail": "La suppression a échoué. Consultez les journaux du serveur."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+class UserRoleView(APIView):
+    """Admin only: switch an account between student and manager (managers
+    review payment orders). Admin and teacher accounts are not changed here."""
+    permission_classes = (IsAdmin,)
+    ALLOWED = ('student', 'manager')
+
+    def patch(self, request, pk):
+        role = request.data.get('role')
+        if role not in self.ALLOWED:
+            return Response({"detail": "Rôle invalide."}, status=status.HTTP_400_BAD_REQUEST)
+        user = CustomUser.objects.filter(pk=pk).first()
+        if user is None:
+            return Response({"detail": "Utilisateur introuvable."}, status=status.HTTP_404_NOT_FOUND)
+        if user.role not in self.ALLOWED:
+            return Response({"detail": "Ce compte ne peut pas changer de rôle ici."}, status=status.HTTP_400_BAD_REQUEST)
+        previous = user.role
+        user.role = role
+        user.is_approved = True
+        user.save(update_fields=['role', 'is_approved'])
+        from courses.audit import audit
+        audit(request, 'user.role_change', user, previous=previous, role=role)
+        return Response({"id": user.id, "role": user.role})
+
+
 class AdminUserDetailView(APIView):
     """Admin-only detail view for a single user: profile + purchases + course progress."""
     permission_classes = (IsAdmin,)

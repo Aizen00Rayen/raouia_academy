@@ -38,8 +38,8 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> = {
       {
         title: "3. Commande et paiement",
         paragraphs: [
-          "La commande nécessite un compte. Le paiement est effectué via la plateforme sécurisée Paypart ; Raouia Academy n'a jamais accès à vos données bancaires.",
-          "La commande est confirmée lorsque Paypart confirme le paiement. En cas de vérification manuelle, une référence de paiement vous est communiquée et l'accès est activé après contrôle.",
+          "La commande nécessite un compte. Le paiement se fait par virement CCP ou BaridiMob vers le compte indiqué au moment de la commande ; vous joignez le reçu du virement (photo ou PDF) à votre commande.",
+          "Chaque commande reçoit une référence. Elle est confirmée après vérification du reçu par notre équipe, qui active alors l'accès à la formation. Si le reçu ne correspond pas (montant, bénéficiaire, document illisible), la commande est refusée avec la raison et vous pouvez en passer une nouvelle.",
         ],
       },
       {
@@ -84,7 +84,7 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> = {
         title: "1. Données collectées",
         paragraphs: [
           "Compte : nom, nom d'utilisateur, adresse e-mail (via Google), téléphone et nom sur le certificat si vous les renseignez.",
-          "Achats : articles achetés, montants, statut des paiements, et adresse de livraison saisie lors du paiement. Les données bancaires sont traitées uniquement par Paypart.",
+          "Achats : formations commandées, montants, statut des commandes et reçus de virement que vous envoyez. Les reçus ne sont visibles que par vous et par les personnes chargées de les vérifier.",
           "Utilisation : progression dans les formations, commentaires, échanges avec la formatrice, réclamations.",
           "Sécurité : adresse IP et journaux techniques (connexion, tentatives échouées, actions d'administration).",
         ],
@@ -99,7 +99,7 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> = {
       {
         title: "3. Destinataires",
         paragraphs: [
-          "Google (authentification), Paypart (paiement), l'hébergeur du site, et la formatrice (nom et questions envoyées).",
+          "Google (authentification), l'hébergeur du site, et la formatrice (nom et questions envoyées).",
         ],
       },
       {

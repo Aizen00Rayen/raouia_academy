@@ -1,27 +1,28 @@
 """
-Paypart payment views:
+Order and payment views.
 
-POST /api/payment/initiate/          – Create Paypart invitation + return redirect URL
-POST /api/payment/verify/            – Verify payment by redirectionTag (poll check_transaction)
-GET  /api/payment/my-books/          – List books purchased by authenticated user
-GET  /api/payment/admin-payments/    – All payments (admin only)
-POST /api/payment/validate-coupon/   – Validate a coupon code
-GET  /api/payment/coupons/           – List coupons (admin)
-POST /api/payment/coupons/          – Create coupon (admin)
-PATCH/DELETE /api/payment/coupons/<id>/  – Update / delete coupon (admin)
+Buyers pay by CCP / BaridiMob and upload the transfer receipt; an admin or a
+manager checks it and approves (the course opens) or rejects it with a reason.
+Card payment (Chargily) will plug in here later.
+
+GET/PATCH /api/payment/ccp-details/            – Transfer details (public) / edit (admin)
+POST      /api/payment/orders/                 – Create an order with its receipt
+GET       /api/payment/orders/<id>/receipt/    – Receipt file (buyer or reviewer)
+GET       /api/payment/orders/review/          – Orders to review (admin, manager)
+POST      /api/payment/orders/<id>/approve/    – Approve: open access (admin, manager)
+POST      /api/payment/orders/<id>/reject/     – Reject with a reason (admin, manager)
+GET       /api/payment/my-payments/            – The buyer's own orders
+GET       /api/payment/admin-payments/         – All payments + exports (admin)
+POST      /api/payment/validate-coupon/        – Validate a coupon code
+GET/POST  /api/payment/coupons/                – Coupons (admin)
 """
-import json
 import logging
+import os
 import secrets
 import string
-import base64
-import http.client
-import urllib.parse
 from io import BytesIO
 from datetime import datetime, time, timedelta
-from decimal import Decimal, ROUND_HALF_UP
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 from django.utils.dateparse import parse_date
@@ -40,11 +41,14 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
 
-from .models import Training, Book, Payment, BookPurchase, Enrollment, Coupon, Conversation
+from .models import Training, Book, Payment, PaymentSettings, BookPurchase, Enrollment, Coupon, Conversation
 from .audit import audit
-from .pricing import PAYPART_MAX_PRICE, PAYPART_MIN_PRICE, compute_price
-from .permissions import IsAdmin
-from .throttles import CouponThrottle, PaymentThrottle, PaymentVerifyThrottle
+from .pricing import compute_price
+from .permissions import IsAdmin, IsPaymentReviewer, is_admin, is_payment_reviewer
+from .throttles import CouponThrottle, PaymentThrottle
+from .media_access import resolve_media_user, serve_protected_file, signed_media_url
+from .upload_validation import validate_receipt
+from rest_framework.exceptions import ValidationError as DRFValidationError
 from .serializers import BookSerializer, CouponSerializer
 
 logger = logging.getLogger(__name__)
@@ -54,150 +58,12 @@ User = get_user_model()
 # Admin check based on CustomUser.role (DRF's IsAdminUser checks is_staff instead).
 IsRoleAdmin = IsAdmin
 
-PAYPART_TOKEN = getattr(settings, "PAYPART_TOKEN", "")
-PAYPART_HOST  = "api.paypart.dz"
-FRONTEND_URL  = getattr(settings, "FRONTEND_URL", "http://localhost:5173")
-
-
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 
-# Transaction states Paypart reports for a cancelled / refunded transaction.
-PAYPART_CANCEL_STATES = {
-    "canceled", "payed-buyer-cancel-early", "payed-buyer-cancel-mid",
-    "payed-buyer-cancel-late", "payed-seller-cancel", "payed-reimbursed",
-}
-
-
-def _gen_tag() -> str:
-    """Unguessable redirectionTag (CSPRNG, 16 chars [A-Z0-9])."""
+def _gen_reference() -> str:
+    """Short, unguessable order reference shown to the buyer, e.g. RA-7Q2K9XM4."""
     chars = string.ascii_uppercase + string.digits
-    return "".join(secrets.choice(chars) for _ in range(16))
-
-
-def _paypart_create_invitation(product: str, description: str, price) -> dict | None:
-    """Create a Paypart product invitation. Returns the response dict or None on error."""
-    price_int = int(max(PAYPART_MIN_PRICE, min(PAYPART_MAX_PRICE, int(price))))
-
-    # Minimal valid base64 SVG as placeholder image
-    placeholder_svg = (
-        "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'>"
-        "<rect width='100' height='100' fill='%234F46E5'/></svg>"
-    )
-    img_b64 = base64.b64encode(placeholder_svg.encode()).decode()
-
-    payload = json.dumps({
-        "product": product[:80],
-        "description": (description or product)[:255],
-        "price": price_int,
-        "weightKg": 1,
-        "deliveryServices": [],
-        "invitationType": "digital-product",
-        "image": img_b64,
-    })
-    headers = {
-        "Content-Type": "application/json",
-        "Authorization": PAYPART_TOKEN,
-    }
-    try:
-        conn = http.client.HTTPSConnection(PAYPART_HOST, timeout=15)
-        conn.request("POST", "/api/seller/api/invitation", payload, headers)
-        resp = conn.getresponse()
-        body = resp.read().decode("utf-8")
-        conn.close()
-        data = json.loads(body)
-        logger.info("Paypart invitation response: %s", data)
-        return data
-    except Exception as e:
-        logger.error("Paypart invitation error: %s", e)
-        return None
-
-
-def _paypart_check_transaction(redirection_tag: str) -> dict | None:
-    """Poll Paypart for the current transaction status. Returns the response dict or None."""
-    encoded = urllib.parse.urlencode({"redirectionTag": redirection_tag})
-    headers = {
-        "Content-Type": "application/x-www-form-urlencoded",
-        "Authorization": PAYPART_TOKEN,
-    }
-    try:
-        conn = http.client.HTTPSConnection(PAYPART_HOST, timeout=15)
-        conn.request("POST", "/api/seller/api/check_transaction", encoded, headers)
-        resp = conn.getresponse()
-        body = resp.read().decode("utf-8")
-        conn.close()
-        data = json.loads(body)
-        logger.info("Paypart check_transaction (%s): %s", redirection_tag, data)
-        return data
-    except Exception as e:
-        logger.error("Paypart check_transaction error: %s", e)
-        return None
-
-
-_FREE_TEXT_KEYS = ("remark", "note", "message", "comment", "description", "address", "place")
-
-
-def _collect_invitation_uuids(node, path=()):
-    """Every string found under a key path mentioning 'invitation' whose leaf
-    key is a uuid/id (e.g. transaction.invitationUuid, invitation.uuid).
-    Buyer-controlled free-text fields (buyerRemark, …) are never inspected, so
-    a buyer can't echo our invitation UUID back to fake a match."""
-    found = set()
-    if isinstance(node, dict):
-        for key, value in node.items():
-            k = str(key).lower()
-            if any(t in k for t in _FREE_TEXT_KEYS):
-                continue
-            new_path = path + (k,)
-            if isinstance(value, (dict, list)):
-                found |= _collect_invitation_uuids(value, new_path)
-            elif isinstance(value, str) and any("invitation" in p for p in new_path) and (
-                k.endswith("uuid") or k in ("id", "invitation")
-            ):
-                found.add(value.strip())
-    elif isinstance(node, list):
-        for item in node:
-            found |= _collect_invitation_uuids(item, path)
-    return found
-
-
-def _transaction_matches_payment(payment, result: dict) -> tuple[bool | None, str]:
-    """Bind Paypart's 'payed' answer to *this* payment's invitation.
-
-    Without this check a buyer can open our checkout URL, swap the
-    InvitationUuid for a cheap item's invitation, pay that, and still get the
-    expensive item (Paypart is only asked "is this redirectionTag paid?").
-
-    Returns (True, reason) when the invitation matches, (False, reason) on a
-    definite mismatch, (None, reason) when Paypart's response doesn't say which
-    invitation was paid.
-    """
-    uuids = _collect_invitation_uuids(result)
-    if not uuids:
-        return None, "no invitation uuid in Paypart response"
-    if payment.paypart_invitation_uuid and payment.paypart_invitation_uuid in uuids:
-        return True, "invitation uuid matches"
-    return False, f"invitation mismatch: expected {payment.paypart_invitation_uuid}, got {sorted(uuids)}"
-
-
-def _build_paypart_url(invitation_uuid: str, redirection_tag: str, buyer_remark: str = "") -> str:
-    """Build the full Paypart redirect URL."""
-    base = "https://paypart.dz/app/auth"
-    success = f"{FRONTEND_URL}/payment/success/{redirection_tag}"
-    fail    = f"{FRONTEND_URL}/payment/failed/{redirection_tag}"
-    params = {
-        "next": "newTransaction",
-        "InvitationUuid": invitation_uuid,
-        "sellerDelivery": "true",
-        "pickFromStore": "true",
-        "deliveryWilaya": "16",
-        "deliveryCommune": "",
-        "deliveryPlace": "",
-        "buyerRemark": buyer_remark[:200],
-        "successUrl": success,
-        "failUrl": fail,
-        "redirectionTag": redirection_tag,
-    }
-    return base + "?" + urllib.parse.urlencode(params)
+    return "RA-" + "".join(secrets.choice(chars) for _ in range(8))
 
 
 def _resolve_item(item_type, item_id):
@@ -223,31 +89,71 @@ def _clean(value, max_len):
     return str(value or "").strip()[:max_len]
 
 
-# ─── Initiate Payment ─────────────────────────────────────────────────────────
+def _receipt_url(request, payment):
+    if not payment.receipt:
+        return None
+    return signed_media_url(request, f"/api/payment/orders/{payment.id}/receipt/", request.user, "receipt", payment.id)
+
+
+def _settings_payload(ps):
+    return {
+        "configured": ps.is_configured,
+        "holder_name": ps.holder_name,
+        "ccp_account": ps.ccp_account,
+        "ccp_key": ps.ccp_key,
+        "rip": ps.rip,
+        "instructions": ps.instructions,
+    }
+
+
+# ─── CCP / BaridiMob details ──────────────────────────────────────────────────
+
+@api_view(["GET", "PATCH"])
+@permission_classes([permissions.AllowAny])
+def ccp_details(request):
+    """GET (public): where to send the transfer. PATCH (admin): update the details."""
+    ps = PaymentSettings.load()
+    if request.method == "GET":
+        return Response(_settings_payload(ps))
+    if not is_admin(request.user):
+        return Response({"detail": "Admin only."}, status=403)
+    limits = {"holder_name": 120, "ccp_account": 20, "ccp_key": 4, "rip": 30, "instructions": 2000}
+    changed = {}
+    for field, max_len in limits.items():
+        if field in request.data:
+            value = _clean(request.data.get(field), max_len)
+            if field in ("ccp_account", "ccp_key", "rip") and value and not value.isdigit():
+                return Response({field: ["Chiffres uniquement."]}, status=400)
+            setattr(ps, field, value)
+            changed[field] = value
+    ps.save()
+    audit(request, "payment_settings.update", ps, **changed)
+    return Response(_settings_payload(ps))
+
+
+# ─── Orders (buyer side) ──────────────────────────────────────────────────────
+
 @api_view(["POST"])
 @permission_classes([permissions.IsAuthenticated])
 @throttle_classes([PaymentThrottle])
-def initiate_payment(request):
+def create_order(request):
     """
-    Body: { "item_type": "course"|"book", "item_id": <int>, "wilaya", "commune",
-            "place", "buyer_remark" (optional), "coupon_code" (optional) }
-    Returns: { "redirect_url": "https://paypart.dz/...", "redirection_tag": "..." }
-    The price is always computed on the server.
+    Multipart body: item_type ("course"), item_id, receipt (photo or PDF of the
+    CCP / BaridiMob transfer), coupon_code (optional), payer_note (optional).
+    The amount is always computed on the server. The order waits for review.
     """
-    item_type    = request.data.get("item_type")
-    wilaya       = _clean(request.data.get("wilaya"), 100)
-    commune      = _clean(request.data.get("commune"), 100)
-    place        = _clean(request.data.get("place"), 255)
-    buyer_remark = _clean(request.data.get("buyer_remark"), 200)
-
-    if item_type not in ("course", "book") or not request.data.get("item_id"):
-        return Response({"error": "item_type et item_id sont requis."}, status=400)
-
+    item_type = request.data.get("item_type") or "course"
+    if item_type != "course":
+        return Response({"error": "Seules les formations peuvent être commandées."}, status=400)
     item = _resolve_item(item_type, request.data.get("item_id"))
     if item is None:
-        return Response({"error": "Article introuvable."}, status=404)
+        return Response({"error": "Formation introuvable."}, status=404)
     if _already_owned(request.user, item_type, item):
-        return Response({"error": "Vous possédez déjà cet article."}, status=400)
+        return Response({"error": "Vous avez déjà accès à cette formation."}, status=400)
+    if Payment.objects.filter(user=request.user, item_type=item_type, item_id=item.id, status=Payment.PENDING).exists():
+        return Response({"error": "Une commande pour cette formation est déjà en cours de vérification."}, status=409)
+    if not PaymentSettings.load().is_configured:
+        return Response({"error": "Le paiement n'est pas encore ouvert. Réessayez plus tard."}, status=503)
 
     coupon = None
     coupon_code = _clean(request.data.get("coupon_code"), 50).upper()
@@ -259,108 +165,141 @@ def initiate_payment(request):
         if not valid:
             return Response({"error": reason}, status=400)
 
-    amount = compute_price(item, coupon)
+    try:
+        receipt = validate_receipt(request.FILES.get("receipt"))
+    except DRFValidationError as exc:
+        return Response({"receipt": exc.detail}, status=400)
 
-    if not PAYPART_TOKEN:
-        logger.error("PAYPART_TOKEN is not configured")
-        return Response({"error": "Le paiement est temporairement indisponible."}, status=503)
+    reference = _gen_reference()
+    while Payment.objects.filter(redirection_tag=reference).exists():
+        reference = _gen_reference()
 
-    inv_result = _paypart_create_invitation(item.title, getattr(item, "description", item.title), amount)
-    inv_key = "invitation" if "invitation" in (inv_result or {}) else "Invitation"
-    if not inv_result or inv_key not in inv_result or not inv_result[inv_key].get("uuid"):
-        logger.error("Paypart invitation failed: %s", inv_result)
-        return Response({"error": "Impossible de créer le paiement. Veuillez réessayer."}, status=502)
-
-    invitation_uuid = str(inv_result[inv_key]["uuid"])
-
-    tag = _gen_tag()
-    while Payment.objects.filter(redirection_tag=tag).exists():
-        tag = _gen_tag()
-
-    Payment.objects.create(
+    payment = Payment.objects.create(
         user=request.user,
         item_type=item_type,
         item_id=item.id,
-        paypart_invitation_uuid=invitation_uuid,
-        redirection_tag=tag,
-        amount=amount,
+        method=Payment.METHOD_CCP,
+        redirection_tag=reference,
+        amount=compute_price(item, coupon),
         coupon=coupon,
-        delivery_wilaya=wilaya,
-        delivery_commune=commune,
-        delivery_place=place,
+        payer_note=_clean(request.data.get("payer_note"), 255),
+        receipt=receipt,
     )
-    # The coupon use is counted only once the payment is confirmed (see verify_payment).
+    audit(request, "order.create", payment, amount=str(payment.amount), course_id=item.id)
+    return Response({
+        "id": payment.id,
+        "reference": payment.redirection_tag,
+        "amount": str(payment.amount),
+        "status": payment.status,
+    }, status=201)
 
-    redirect_url = _build_paypart_url(invitation_uuid=invitation_uuid, redirection_tag=tag, buyer_remark=buyer_remark)
-    return Response({"redirect_url": redirect_url, "redirection_tag": tag})
+
+@api_view(["GET"])
+@permission_classes([permissions.AllowAny])
+def order_receipt(request, pk):
+    """The receipt file, for its buyer and for reviewers (signed link or auth header)."""
+    payment = Payment.objects.filter(pk=pk).select_related("user").first()
+    if payment is None or not payment.receipt:
+        return Response({"error": "Reçu introuvable."}, status=404)
+    user = resolve_media_user(request, "receipt", payment.id)
+    if user is None:
+        return Response({"error": "Lien expiré ou invalide. Rechargez la page."}, status=401)
+    if not (payment.user_id == user.id or is_payment_reviewer(user)):
+        return Response({"error": "Accès refusé."}, status=403)
+    return serve_protected_file(request, payment.receipt, disposition="inline",
+                                filename=f"recu-{payment.redirection_tag or payment.id}{os.path.splitext(payment.receipt.name)[1]}")
 
 
-# ─── Verify Payment ────────────────────────────────────────────────────────────
+# ─── Orders (review side: admin + manager) ────────────────────────────────────
+
+@api_view(["GET"])
+@permission_classes([IsPaymentReviewer])
+def review_orders(request):
+    """?status=pending (default) | paid | rejected | all. Newest first, 200 max."""
+    status_param = request.GET.get("status", Payment.PENDING)
+    qs = (Payment.objects.filter(method=Payment.METHOD_CCP)
+          .select_related("user", "reviewed_by", "coupon").order_by("-created_at"))
+    if status_param != "all":
+        if status_param not in dict(Payment.STATUS_CHOICES):
+            return Response({"error": "Statut invalide."}, status=400)
+        qs = qs.filter(status=status_param)
+    payments = list(qs[:200])
+    titles = dict(Training.objects.filter(id__in={p.item_id for p in payments}).values_list("id", "title"))
+    return Response([
+        {
+            "id": p.id,
+            "reference": p.redirection_tag or "",
+            "student": {
+                "id": p.user_id,
+                "name": p.user.full_name or p.user.username,
+                "email": p.user.email,
+                "phone": p.user.phone,
+            },
+            "course_id": p.item_id,
+            "course_title": titles.get(p.item_id, ""),
+            "amount": str(p.amount),
+            "coupon_code": p.coupon.code if p.coupon else "",
+            "payer_note": p.payer_note,
+            "status": p.status,
+            "rejection_reason": p.rejection_reason,
+            "receipt_url": _receipt_url(request, p),
+            "created_at": p.created_at.isoformat(),
+            "reviewed_by": (p.reviewed_by.full_name or p.reviewed_by.username) if p.reviewed_by else "",
+            "reviewed_at": p.reviewed_at.isoformat() if p.reviewed_at else None,
+        }
+        for p in payments
+    ])
+
+
 @api_view(["POST"])
-@permission_classes([permissions.IsAuthenticated])
-@throttle_classes([PaymentVerifyThrottle])
-def verify_payment(request):
-    """
-    Called from the PaymentSuccess page. Body: { "redirection_tag": "<tag>" }
-    Polls Paypart's check_transaction and grants access only if the paid
-    transaction is bound to this payment's own invitation.
-    """
-    tag = _clean(request.data.get("redirection_tag"), 50)
-    if not tag:
-        return Response({"error": "redirection_tag requis."}, status=400)
-
-    payment = Payment.objects.filter(redirection_tag=tag, user=request.user).first()
-    if payment is None:
-        return Response({"error": "Paiement introuvable."}, status=404)
-    if payment.status == Payment.PAID:
-        return Response({"paid": True, "status": payment.status})
-
-    result = _paypart_check_transaction(tag)
-    if not isinstance(result, dict):
-        return Response({"error": "Erreur de connexion Paypart."}, status=502)
-
-    transaction_info = result.get("transaction") if isinstance(result.get("transaction"), dict) else {}
-    tx_state = str(transaction_info.get("state", ""))
-    is_paid = result.get("payed") in (True, "true", "True", 1)
-
-    if not is_paid:
-        if tx_state in PAYPART_CANCEL_STATES and payment.status == Payment.PENDING:
-            Payment.objects.filter(pk=payment.pk, status=Payment.PENDING).update(status=Payment.CANCELED)
-            payment.status = Payment.CANCELED
-        return Response({"paid": False, "status": payment.status, "paypart_state": tx_state})
-
-    matches, reason = _transaction_matches_payment(payment, result)
-    strict = getattr(settings, "PAYPART_STRICT_VERIFICATION", True)
-    if matches is False or (matches is None and strict):
-        logger.warning(
-            "SECURITY payment verification refused: payment_id=%s user_id=%s tag=%s reason=%s response=%s",
-            payment.id, request.user.id, tag, reason, result,
-        )
-        audit(request, 'payment.verification_refused', payment, reason=reason, tag=tag)
-        if matches is False:
-            Payment.objects.filter(pk=payment.pk, status=Payment.PENDING).update(status=Payment.FAILED)
-        return Response({
-            "paid": False, "status": "review",
-            "error": "Le paiement n'a pas pu être vérifié automatiquement. Contactez le support avec votre référence.",
-            "reference": tag,
-        }, status=409)
-    if matches is None:
-        logger.warning("Paypart response has no invitation uuid; accepted (PAYPART_STRICT_VERIFICATION=False). tag=%s", tag)
-
+@permission_classes([IsPaymentReviewer])
+def approve_order(request, pk):
+    """Receipt checked: mark the order paid, open the course, count the coupon. Idempotent."""
     with transaction.atomic():
-        locked = Payment.objects.select_for_update().get(pk=payment.pk)
-        if locked.status != Payment.PAID:
-            locked.status = Payment.PAID
-            locked.save(update_fields=["status", "updated_at"])
-            _grant_access(locked)
-            if locked.coupon_id:
-                Coupon.objects.filter(pk=locked.coupon_id).update(used_count=F("used_count") + 1)
-    return Response({"paid": True, "status": "paid"})
+        payment = Payment.objects.select_for_update().filter(pk=pk, method=Payment.METHOD_CCP).first()
+        if payment is None:
+            return Response({"error": "Commande introuvable."}, status=404)
+        if payment.status == Payment.PAID:
+            return Response({"status": payment.status})
+        if payment.status != Payment.PENDING:
+            return Response({"error": "Seule une commande en attente peut être validée."}, status=409)
+        payment.status = Payment.PAID
+        payment.reviewed_by = request.user
+        payment.reviewed_at = timezone.now()
+        payment.rejection_reason = ""
+        payment.save(update_fields=["status", "reviewed_by", "reviewed_at", "rejection_reason", "updated_at"])
+        _grant_access(payment)
+        if payment.coupon_id:
+            Coupon.objects.filter(pk=payment.coupon_id).update(used_count=F("used_count") + 1)
+    audit(request, "order.approve", payment, amount=str(payment.amount), student_id=payment.user_id)
+    return Response({"status": payment.status})
+
+
+@api_view(["POST"])
+@permission_classes([IsPaymentReviewer])
+def reject_order(request, pk):
+    """Receipt doesn't match: refuse with a reason the buyer will see."""
+    reason = _clean(request.data.get("reason"), 500)
+    if not reason:
+        return Response({"error": "Indiquez la raison du refus."}, status=400)
+    with transaction.atomic():
+        payment = Payment.objects.select_for_update().filter(pk=pk, method=Payment.METHOD_CCP).first()
+        if payment is None:
+            return Response({"error": "Commande introuvable."}, status=404)
+        if payment.status != Payment.PENDING:
+            return Response({"error": "Seule une commande en attente peut être refusée."}, status=409)
+        payment.status = Payment.REJECTED
+        payment.rejection_reason = reason
+        payment.reviewed_by = request.user
+        payment.reviewed_at = timezone.now()
+        payment.save(update_fields=["status", "rejection_reason", "reviewed_by", "reviewed_at", "updated_at"])
+    audit(request, "order.reject", payment, reason=reason, student_id=payment.user_id)
+    return Response({"status": payment.status})
 
 
 def _grant_access(payment: Payment):
     """Grant course enrollment or book access based on a PAID payment record.
-    Runs inside verify_payment's transaction: any error rolls the payment back to unpaid."""
+    Runs inside approve_order's transaction: any error rolls the payment back to pending."""
     user = payment.user
     if payment.item_type == Payment.TYPE_COURSE:
         Enrollment.objects.update_or_create(student=user, course_id=payment.item_id, defaults={"is_approved": True})
@@ -399,6 +338,9 @@ def my_payments(request):
             "amount": str(p.amount),
             "status": p.status,
             "reference": p.redirection_tag or "",
+            "method": p.method,
+            "rejection_reason": p.rejection_reason,
+            "receipt_url": _receipt_url(request, p),
             "created_at": p.created_at.isoformat(),
         }
         for p in payments

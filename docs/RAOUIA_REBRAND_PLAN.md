@@ -155,7 +155,7 @@ Each phase is one PR into `raouia-academy`, with the backend tests and a browser
 | 1 | **Scope cut** ✅ | Hide `/books`, `/brand`, `/teachers/:id`, teacher dashboard and registration; nav/footer links; admin tabs (approvals, brand, books, validations); remove dead i18n keys; keep backend models | done |
 | 2 | **Public content** ✅ | Home (all sections in §4), course sales page, About, Contact, FAQ, legal, 404, payment pages; AR copy from the old site + IG, FR translation; JSON-LD, sitemap | done |
 | 3 | **Learning space** ✅ | Modules, attachments (PDF guide), purchase history, certificate template, student dashboard restyle, player polish | done |
-| 4 | **Payments** | Single price, CCP/BaridiMob receipts + admin queue, Paypart live check, (optional) activation codes | 1.5 d |
+| 4 | **Payments** ✅ | Paypart removed; CCP/BaridiMob orders with receipt upload, admin/manager review, manager role. Chargily (card) later | done |
 | 5 | **Accounts & protection** | Email/password signup, forgot password, session limit, admin restyle | 1 d |
 | 6 | **Launch** | Algerian VPS via Dokploy, `.env` with new secrets, Raouia instructor + admin accounts, upload the 8 lessons, redirects from old Shopify URLs, Meta Pixel, OWASP checklist, handover to Raouia | 1 d |
 | 7 | **Cleanup (optional)** | Rename `bequer_backend` package and containers, README rewrite | 0.5 d |
@@ -188,6 +188,16 @@ Each phase is one PR into `raouia-academy`, with the backend tests and a browser
 - **Dev:** Vite proxies `/api` and `/media` to `127.0.0.1:8000` in development; a local database needs `python manage.py createcachetable` after `migrate` (the Docker entrypoint already does this).
 - Not done here: the pre-existing `id` field drift (`AutoField` in settings vs `BigAutoField` in old migrations) is left out of migration 0023 on purpose; settle it in its own change.
 - Tests: 79 backend tests (modules, attachments access, purchase history, certificate).
+
+### Phase 4 notes (done)
+Decision (27/11/2026): **Paypart is removed.** For now buyers pay by CCP / BaridiMob and upload the receipt; an admin or a manager approves it and the course opens. Card payment will come with **Chargily** later. No cash-on-delivery activation codes for now.
+- **Order:** `Payment` now carries `method` (ccp; old rows labelled paypart by the migration), the `receipt` (photo re-encoded without metadata, or PDF, 8 MB max), the buyer's note, and the review (`reviewed_by`, `reviewed_at`, `rejection_reason`, new `rejected` status). The amount is always computed on the server (`compute_price`, coupons included). One pending order per course; none if already owned; ordering is closed until the CCP details are filled in.
+- **CCP details:** `PaymentSettings` (holder, CCP + key, RIP, extra instructions), public `GET /api/payment/ccp-details/`, admin `PATCH`; edited in the admin "Orders" tab.
+- **Review:** `GET /api/payment/orders/review/`, `POST …/approve/` (idempotent, opens access, counts the coupon, audited), `POST …/reject/` (reason required, shown to the buyer). Receipts are served only to their buyer and to reviewers, through signed links; `/media/payment_receipts/` is blocked in nginx.
+- **Manager role:** `role=manager` can only review orders (`/orders` page, nav link, login redirect). The admin switches a student to manager and back in the Users tab (`PATCH /api/users/<id>/role/`).
+- **Frontend:** checkout dialog on the course page (amount, account details with copy buttons, receipt upload, note, order reference), "under review" state on the course page, purchases tab shows status, rejection reason and the receipt. Paypart success/failure pages, routes and copy removed; FAQ, footer, legal texts and README describe CCP payments.
+- Tests: 85 backend tests; the old Paypart integrity tests were rewritten for orders (server price, unpublished course, coupon counted once, only reviewers approve, rejection, receipt rules, receipt access, CCP details admin-only, role switch). The full flow was run in a browser: closed → admin opens → order with receipt → manager approves → course in the student's space.
+- When Chargily is added: new `method`, a webhook that marks the order paid and calls the same `_grant_access`.
 
 ## 8. Definition of done
 

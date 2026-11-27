@@ -299,6 +299,7 @@ const StudentDashboard = () => {
         const role = localStorage.getItem("user_role");
         if (!token) { navigate("/login"); return; }
         if (role === "admin") { navigate("/admin-dashboard"); return; }
+        if (role === "manager") { navigate("/orders"); return; }
         loadAll();
     }, []);
 

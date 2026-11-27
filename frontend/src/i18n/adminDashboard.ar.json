@@ -137,7 +137,16 @@
     },
     "users": {
       "heading": "الأعضاء المعتمدون",
-      "description": "انقر على عضو لعرض معلوماته ومشترياته وتقدمه."
+      "description": "انقر على عضو لعرض معلوماته ومشترياته وتقدمه.",
+      "roleChanged": "تبدّل الدور",
+      "roleChangeError": "ما تبدّلش الدور.",
+      "roleLabel": "دور {{name}}",
+      "roles": {
+        "student": "متدربة",
+        "manager": "مسيّرة الطلبات",
+        "admin": "مسؤولة",
+        "teacher": "مدرّبة"
+      }
     },
     "payments": {
       "confirmedRevenue": "الإيرادات المؤكدة",
@@ -145,7 +154,7 @@
       "pending": "قيد الانتظار",
       "historyHeading": "سجل المدفوعات",
       "empty": "لا توجد مدفوعات بعد",
-      "emptyDesc": "ستظهر مدفوعات Chargily هنا تلقائيًا.",
+      "emptyDesc": "الطلبات لي تقبلي تبان هنا.",
       "tableUser": "المستخدم",
       "tableItem": "العنصر",
       "tableAmount": "المبلغ",

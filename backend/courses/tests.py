@@ -18,7 +18,7 @@ from users.models import CustomUser, TeacherProfile
 from courses.media_access import make_media_token
 from courses.models import (
     Book, BookPurchase, Complaint, Conversation, Coupon, CourseComment, Enrollment,
-    Payment, Training, VideoLesson, VideoProgress,
+    Payment, PaymentSettings, Training, VideoLesson, VideoProgress,
 )
 from courses import payment_views
 
@@ -33,7 +33,7 @@ def make_user(username, role="student", approved=True):
     )
 
 
-@override_settings(MEDIA_ROOT=MEDIA, USE_X_ACCEL_REDIRECT=False, PAYPART_STRICT_VERIFICATION=True)
+@override_settings(MEDIA_ROOT=MEDIA, USE_X_ACCEL_REDIRECT=False)
 class SecurityBase(TestCase):
     @classmethod
     def tearDownClass(cls):
@@ -266,73 +266,114 @@ class ProtectedMediaTests(SecurityBase):
 
 
 class PaymentIntegrityTests(SecurityBase):
+    """CCP / BaridiMob orders: the server sets the price, a reviewer opens access."""
+
     def setUp(self):
         super().setUp()
-        payment_views.PAYPART_TOKEN = "test-token"
-        self.cheap_book = Book.objects.create(title="Cheap", price_dzd=Decimal("1000"))
+        PaymentSettings.objects.update_or_create(pk=1, defaults=dict(holder_name="Raouia", rip="00799999000000000000"))
+        self.manager = make_user("manager1", "manager")
 
-    def initiate(self, user, item_type, item_id, **extra):
-        inv = {"invitation": {"uuid": f"INV-{item_type}-{item_id}"}}
-        with mock.patch.object(payment_views, "_paypart_create_invitation", return_value=inv) as m:
-            r = self.client_for(user).post("/api/payment/initiate/", {"item_type": item_type, "item_id": item_id, **extra}, format="json")
-        return r, m
-
-    def verify(self, user, tag, paypart_response):
-        with mock.patch.object(payment_views, "_paypart_check_transaction", return_value=paypart_response):
-            return self.client_for(user).post("/api/payment/verify/", {"redirection_tag": tag}, format="json")
+    def order(self, user, course_id, **extra):
+        receipt = SimpleUploadedFile("recu.pdf", b"%PDF-1.4 receipt", content_type="application/pdf")
+        return self.client_for(user).post("/api/payment/orders/", {
+            "item_type": "course", "item_id": course_id, "receipt": receipt, **extra}, format="multipart")
 
     def test_price_includes_admin_discount(self):
         self.course.discount_percent = 10
         self.course.admin_discount_percent = 15
         self.course.save()
-        r, m = self.initiate(self.student, "course", self.course.id)
-        self.assertEqual(r.status_code, 200, r.data)
+        r = self.order(self.student, self.course.id, amount="1")  # client amount is ignored
+        self.assertEqual(r.status_code, 201, r.data)
         self.assertEqual(Payment.objects.get().amount, Decimal("15000"))  # 20000 * 0.75
 
-    def test_cannot_buy_unpublished_course(self):
-        r, _ = self.initiate(self.student, "course", self.draft.id)
-        self.assertEqual(r.status_code, 404)
+    def test_cannot_order_unpublished_course(self):
+        self.assertEqual(self.order(self.student, self.draft.id).status_code, 404)
 
-    def test_swapped_invitation_is_refused(self):
-        """Pay the cheap book's invitation under the expensive course's tag."""
-        r, _ = self.initiate(self.student, "course", self.course.id)
-        tag = r.data["redirection_tag"]
-        forged = {"payed": True, "transaction": {"state": "payed", "invitationUuid": f"INV-book-{self.cheap_book.id}",
-                                                 "buyerRemark": f"INV-course-{self.course.id}"}}
-        r = self.verify(self.student, tag, forged)
-        self.assertEqual(r.status_code, 409)
+    def test_order_does_not_grant_access_until_approved(self):
+        self.order(self.student, self.course.id)
         self.assertFalse(Enrollment.objects.filter(student=self.student, is_approved=True).exists())
-        self.assertEqual(Payment.objects.get(redirection_tag=tag).status, Payment.FAILED)
 
-    def test_unverifiable_response_is_held_in_strict_mode(self):
-        r, _ = self.initiate(self.student, "course", self.course.id)
-        r = self.verify(self.student, r.data["redirection_tag"], {"payed": True, "transaction": {"state": "payed"}})
-        self.assertEqual(r.status_code, 409)
-        self.assertFalse(Enrollment.objects.filter(student=self.student).exists())
-
-    def test_matching_payment_grants_access_once_and_counts_coupon(self):
+    def test_reviewer_approval_grants_access_once_and_counts_coupon(self):
         coupon = Coupon.objects.create(code="TEN", discount_percent=10, valid_from=timezone.now() - timedelta(days=1),
                                        valid_until=timezone.now() + timedelta(days=1), max_uses=5)
-        r, _ = self.initiate(self.student, "course", self.course.id, coupon_code="ten")
-        tag = r.data["redirection_tag"]
+        r = self.order(self.student, self.course.id, coupon_code="ten")
+        self.assertEqual(r.status_code, 201, r.data)
         coupon.refresh_from_db()
-        self.assertEqual(coupon.used_count, 0)  # not counted for an unpaid checkout
-        ok = {"payed": True, "transaction": {"state": "payed", "invitation": {"uuid": f"INV-course-{self.course.id}"}}}
-        self.assertEqual(self.verify(self.student, tag, ok).data, {"paid": True, "status": "paid"})
-        self.assertEqual(self.verify(self.student, tag, ok).status_code, 200)
+        self.assertEqual(coupon.used_count, 0)  # not counted before review
+        url = f"/api/payment/orders/{r.data['id']}/approve/"
+        self.assertEqual(self.client_for(self.manager).post(url).data, {"status": "paid"})
+        self.assertEqual(self.client_for(self.admin).post(url).status_code, 200)  # idempotent
         self.assertTrue(Enrollment.objects.get(student=self.student, course=self.course).is_approved)
         coupon.refresh_from_db()
         self.assertEqual(coupon.used_count, 1)
+        payment = Payment.objects.get()
+        self.assertEqual((payment.reviewed_by, payment.status), (self.manager, Payment.PAID))
 
-    def test_cannot_verify_someone_elses_payment(self):
-        r, _ = self.initiate(self.student, "course", self.course.id)
-        r = self.verify(self.other_student, r.data["redirection_tag"], {"payed": True})
-        self.assertEqual(r.status_code, 404)
+    def test_students_and_teachers_cannot_review(self):
+        r = self.order(self.student, self.course.id)
+        for user in (self.student, self.other_student, self.teacher):
+            c = self.client_for(user)
+            self.assertEqual(c.post(f"/api/payment/orders/{r.data['id']}/approve/").status_code, 403)
+            self.assertEqual(c.get("/api/payment/orders/review/").status_code, 403)
+        self.assertFalse(Enrollment.objects.filter(student=self.student, is_approved=True).exists())
 
-    def test_redirection_tag_is_long_and_random(self):
-        tags = {payment_views._gen_tag() for _ in range(50)}
-        self.assertEqual(len(tags), 50)
-        self.assertTrue(all(len(t) == 16 for t in tags))
+    def test_rejected_order_needs_reason_and_cannot_be_approved_later(self):
+        r = self.order(self.student, self.course.id)
+        c = self.client_for(self.manager)
+        self.assertEqual(c.post(f"/api/payment/orders/{r.data['id']}/reject/", {}, format="json").status_code, 400)
+        r2 = c.post(f"/api/payment/orders/{r.data['id']}/reject/", {"reason": "Montant incorrect"}, format="json")
+        self.assertEqual(r2.data, {"status": "rejected"})
+        self.assertEqual(c.post(f"/api/payment/orders/{r.data['id']}/approve/").status_code, 409)
+        mine = self.client_for(self.student).get("/api/payment/my-payments/").data[0]
+        self.assertEqual((mine["status"], mine["rejection_reason"]), ("rejected", "Montant incorrect"))
+
+    def test_receipt_is_required_and_must_be_image_or_pdf(self):
+        c = self.client_for(self.student)
+        self.assertEqual(c.post("/api/payment/orders/", {"item_id": self.course.id}, format="multipart").status_code, 400)
+        bad = SimpleUploadedFile("x.pdf", b"<script>", content_type="application/pdf")
+        r = c.post("/api/payment/orders/", {"item_id": self.course.id, "receipt": bad}, format="multipart")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("receipt", r.data)
+
+    def test_one_pending_order_per_course_and_not_when_owned(self):
+        self.assertEqual(self.order(self.student, self.course.id).status_code, 201)
+        self.assertEqual(self.order(self.student, self.course.id).status_code, 409)
+        Enrollment.objects.create(student=self.other_student, course=self.course, is_approved=True)
+        self.assertEqual(self.order(self.other_student, self.course.id).status_code, 400)
+
+    def test_ordering_closed_until_ccp_details_are_set(self):
+        PaymentSettings.objects.filter(pk=1).update(holder_name="", rip="", ccp_account="")
+        self.assertEqual(self.order(self.student, self.course.id).status_code, 503)
+
+    def test_receipt_visible_to_buyer_and_reviewers_only(self):
+        r = self.order(self.student, self.course.id)
+        url = f"/api/payment/orders/{r.data['id']}/receipt/"
+        self.assertEqual(self.client_for(self.student).get(url).status_code, 200)
+        self.assertEqual(self.client_for(self.manager).get(url).status_code, 200)
+        self.assertEqual(self.client_for(self.other_student).get(url).status_code, 403)
+        self.assertEqual(APIClient().get(url).status_code, 401)
+        signed = self.client_for(self.manager).get("/api/payment/orders/review/").data[0]["receipt_url"]
+        self.assertEqual(APIClient().get(signed).status_code, 200)
+
+    def test_only_admin_edits_ccp_details(self):
+        payload = {"rip": "00799999002582311896"}
+        self.assertEqual(self.client_for(self.manager).patch("/api/payment/ccp-details/", payload, format="json").status_code, 403)
+        r = self.client_for(self.admin).patch("/api/payment/ccp-details/", payload, format="json")
+        self.assertEqual(r.data["rip"], "00799999002582311896")
+        self.assertEqual(self.client_for(self.admin).patch("/api/payment/ccp-details/", {"rip": "abc"}, format="json").status_code, 400)
+        self.assertTrue(APIClient().get("/api/payment/ccp-details/").data["configured"])
+
+    def test_order_reference_is_random(self):
+        refs = {payment_views._gen_reference() for _ in range(50)}
+        self.assertEqual(len(refs), 50)
+        self.assertTrue(all(r.startswith("RA-") and len(r) == 11 for r in refs))
+
+    def test_admin_switches_student_to_manager(self):
+        url = f"/api/users/{self.other_student.id}/role/"
+        self.assertEqual(self.client_for(self.manager).patch(url, {"role": "manager"}, format="json").status_code, 403)
+        self.assertEqual(self.client_for(self.admin).patch(url, {"role": "manager"}, format="json").data["role"], "manager")
+        self.assertEqual(self.client_for(self.admin).patch(f"/api/users/{self.admin.id}/role/", {"role": "student"}, format="json").status_code, 400)
+        self.assertEqual(self.client_for(self.admin).patch(url, {"role": "admin"}, format="json").status_code, 400)
 
     def test_coupon_validation_uses_server_price(self):
         Coupon.objects.create(code="HALF", discount_percent=50, valid_from=timezone.now() - timedelta(days=1),

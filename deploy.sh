@@ -54,7 +54,7 @@ DB_PASSWORD=$(openssl rand -base64 36 | tr -d '/+=\n' | cut -c1-40)
 SECRET_KEY=$(openssl rand -base64 72 | tr -d '/+=\n' | cut -c1-80)
 FRONTEND_URL=https://thebequer.tech
 ENVEOF
-  echo "  → .env created. Add PAYPART_TOKEN and the Google OAuth values before going live."
+  echo "  → .env created. Add the Google OAuth values before going live, then set the CCP details in the admin."
 else
   echo "  → Existing .env kept"
 fi

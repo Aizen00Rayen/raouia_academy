@@ -7,8 +7,10 @@ interface PaymentRow {
   item_type: string;
   title: string;
   amount: string;
-  status: "pending" | "paid" | "failed" | "canceled";
+  status: "pending" | "paid" | "failed" | "canceled" | "rejected";
   reference: string;
+  rejection_reason?: string;
+  receipt_url?: string | null;
   created_at: string;
 }
 
@@ -17,6 +19,7 @@ const STATUS_STYLE: Record<PaymentRow["status"], string> = {
   pending: "bg-gold/20 text-foreground",
   failed: "bg-destructive/10 text-destructive",
   canceled: "bg-muted text-muted-foreground",
+  rejected: "bg-destructive/10 text-destructive",
 };
 
 /** The student's own payments, newest first. */
@@ -71,6 +74,17 @@ const PurchaseHistory = () => {
                 <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[r.status] ?? STATUS_STYLE.canceled}`}>
                   {t(`studentDashboard.purchases.statuses.${r.status}`)}
                 </span>
+                {r.status === "rejected" && r.rejection_reason && (
+                  <>
+                    <p className="mt-1 text-xs text-destructive max-w-[28ch]">{r.rejection_reason}</p>
+                    <p className="text-xs text-muted-foreground max-w-[28ch]">{t("studentDashboard.purchases.rejectedHint")}</p>
+                  </>
+                )}
+                {r.receipt_url && (
+                  <a href={r.receipt_url} target="_blank" rel="noopener noreferrer" className="mt-1 block text-xs text-primary underline underline-offset-2">
+                    {t("studentDashboard.purchases.viewReceipt")}
+                  </a>
+                )}
               </td>
               <td className="p-4 font-mono text-xs text-muted-foreground" dir="ltr">{r.reference}</td>
             </tr>

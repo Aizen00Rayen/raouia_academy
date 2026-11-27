@@ -22,6 +22,17 @@ def owns_course(user, course) -> bool:
     return course.teacher_id == user.id or course.submitted_by_id == user.id
 
 
+def is_payment_reviewer(user) -> bool:
+    """Admins and managers check CCP receipts and approve or reject orders."""
+    return bool(user and user.is_authenticated and user.is_active
+                and (is_admin(user) or user.role == 'manager'))
+
+
+class IsPaymentReviewer(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return is_payment_reviewer(request.user)
+
+
 class IsAdmin(permissions.BasePermission):
     def has_permission(self, request, view):
         return is_admin(request.user)

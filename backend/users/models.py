@@ -4,6 +4,8 @@ from django.db import models
 class CustomUser(AbstractUser):
     ROLE_CHOICES = (
         ('admin', 'Admin'),
+        # Can only review payment orders (approve / reject receipts).
+        ('manager', 'Manager'),
         ('teacher', 'Teacher'),
         ('student', 'Student'),
     )

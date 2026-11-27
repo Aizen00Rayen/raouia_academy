@@ -86,6 +86,14 @@ const Navbar = () => {
                   </Button>
                 </Link>
               )}
+              {role === "manager" && (
+                <Link to="/orders">
+                  <Button variant="ghost" size="sm" className="gap-2">
+                    <LayoutDashboard size={16} />
+                    {t("nav.orders")}
+                  </Button>
+                </Link>
+              )}
               {role === "student" && (
                 <Link to="/student-dashboard">
                   <Button variant="ghost" size="sm" className="gap-2">
@@ -148,6 +156,13 @@ const Navbar = () => {
                   <Link to="/admin-dashboard" className="w-full" onClick={() => setOpen(false)}>
                     <Button variant="ghost" size="sm" className="w-full justify-start gap-2">
                       <LayoutDashboard size={16} /> {t("nav.adminDashboard")}
+                    </Button>
+                  </Link>
+                )}
+                {role === "manager" && (
+                  <Link to="/orders" className="w-full" onClick={() => setOpen(false)}>
+                    <Button variant="ghost" size="sm" className="w-full justify-start gap-2">
+                      <LayoutDashboard size={16} /> {t("nav.orders")}
                     </Button>
                   </Link>
                 )}

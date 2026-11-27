@@ -20,7 +20,7 @@
 
 **theBequer** is a comprehensive educational platform designed to sell and stream video courses, distribute digital books (PDFs), manage student-teacher communications, and automate certificate issuance upon course completion. 
 
-The application is tailored for Algerian and international students, supporting payments in Algerian Dinars (DZD) via **Paypart**, Google OAuth2 authentication, and localized experiences in both **French** and **Arabic** (RTL).
+The application is tailored for Algerian and international students, supporting payments in Algerian Dinars (DZD) by **CCP / BaridiMob transfer with receipt review** (card payment via Chargily planned), Google OAuth2 authentication, and localized experiences in both **French** and **Arabic** (RTL).
 
 ---
 
@@ -59,7 +59,7 @@ The application is tailored for Algerian and international students, supporting 
   * View real-time platform statistics and revenue metrics.
 
 ### 💳 Payments & Checkout
-* **Paypart Gateway Integration**: Direct payment processing in DZD.
+* **CCP / BaridiMob orders**: the buyer uploads the transfer receipt; an admin or manager approves it and access opens automatically.
 * Webhook & redirection handling for instant course enrollment and book unlocking.
 * Support for global and item-specific discount coupons.
 
@@ -154,8 +154,7 @@ SECRET_KEY=your_django_secret_key_here
 DEBUG=False
 FRONTEND_URL=https://thebequer.tech
 
-# Payment Gateway (Paypart)
-PAYPART_TOKEN=your_paypart_api_token
+# Payments: CCP / BaridiMob details are set from the admin dashboard (no secret needed)
 
 # Google OAuth2 Credentials
 GOOGLE_OAUTH_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
@@ -256,7 +255,8 @@ The script automatically:
 | `GET` | `/api/video-lessons/<id>/stream/` | Stream course video chunked | Enrolled / Teacher / Admin |
 | `GET` | `/api/books/` | List available books | Public |
 | `GET` | `/api/books/<id>/download/` | Download purchased book PDF | Buyer / Admin |
-| `POST` | `/api/payment/initiate/` | Initiate Paypart checkout | Authenticated |
+| `POST` | `/api/payment/orders/` | Create an order with its CCP receipt | Authenticated |
+| `POST` | `/api/payment/orders/<id>/approve/` | Approve an order, open access | Admin / Manager |
 | `POST` | `/api/users/google-auth/` | Google OAuth sign-in & sign-up | Public |
 | `GET` | `/api/courses/<id>/certificate/` | Generate completion certificate PDF | Enrolled Student (100% done) |
 

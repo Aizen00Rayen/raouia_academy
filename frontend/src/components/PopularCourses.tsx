@@ -44,7 +44,7 @@ const PopularCourses = () => {
     fetchCourses();
   }, []);
 
-  // Checkout (delivery details, coupon, Paypart redirect) lives on the course page.
+  // Checkout (coupon, CCP / BaridiMob receipt) lives on the course page.
   const handleBuy = (e: React.MouseEvent, courseId: number) => {
     e.stopPropagation();
     if (!localStorage.getItem("access_token")) {

@@ -24,10 +24,6 @@ class PaymentThrottle(_ScopeThrottle):
     scope = 'payment'
 
 
-class PaymentVerifyThrottle(_ScopeThrottle):
-    scope = 'payment_verify'
-
-
 class BrandRequestThrottle(_ScopeThrottle):
     scope = 'brand_request'
     only_unsafe_methods = True

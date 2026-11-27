@@ -16,6 +16,8 @@ export function useAdminDashboard() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
+  // Orders waiting for their CCP receipt to be checked (badge in the sidebar).
+  const [pendingOrders, setPendingOrders] = useState(0);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [complaints, setComplaints] = useState<Complaint[]>([]);
@@ -135,7 +137,7 @@ export function useAdminDashboard() {
               return null;
           };
 
-          const [statsData, usersData, coursesData, catsData, paymentsData, teachersData, couponsData, complaintsData] = await Promise.all([
+          const [statsData, usersData, coursesData, catsData, paymentsData, teachersData, couponsData, ordersData, complaintsData] = await Promise.all([
               getRes("/api/stats/"),
               getRes("/api/users/"),
               getRes("/api/courses/"),
@@ -143,6 +145,7 @@ export function useAdminDashboard() {
               getRes("/api/payment/admin-payments/"),
               getRes("/api/teachers/"),
               getRes("/api/payment/coupons/"),
+              getRes("/api/payment/orders/review/"),
               getRes("/api/complaints/"),
           ]);
 
@@ -152,6 +155,7 @@ export function useAdminDashboard() {
           if (catsData) setCategories(Array.isArray(catsData) ? catsData : catsData.results || []);
           if (paymentsData) setPayments(Array.isArray(paymentsData) ? paymentsData : paymentsData.results || []);
           if (teachersData) setTeachers(Array.isArray(teachersData) ? teachersData : teachersData.results || []);
+          if (Array.isArray(ordersData)) setPendingOrders(ordersData.length);
           if (couponsData) setCoupons(Array.isArray(couponsData) ? couponsData : couponsData.results || []);
           if (complaintsData) setComplaints(Array.isArray(complaintsData) ? complaintsData : complaintsData.results || []);
           fetchComments();
@@ -824,6 +828,8 @@ export function useAdminDashboard() {
     setCategories,
     teachers,
     setTeachers,
+    pendingOrders,
+    setPendingOrders,
     payments,
     setPayments,
     coupons,

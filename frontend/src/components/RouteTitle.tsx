@@ -13,12 +13,12 @@ const TITLES: [RegExp, string][] = [
   [/^\/about/, "titles.about"],
   [/^\/contact/, "titles.contact"],
   [/^\/faq/, "titles.faq"],
+  [/^\/orders/, "titles.orders"],
   [/^\/login/, "titles.login"],
   [/^\/register/, "titles.register"],
   [/^\/admin-login/, "titles.adminLogin"],
   [/^\/student-dashboard/, "titles.studentDashboard"],
   [/^\/admin-dashboard/, "titles.adminDashboard"],
-  [/^\/payment/, "titles.payment"],
 ];
 
 const RouteTitle = () => {
