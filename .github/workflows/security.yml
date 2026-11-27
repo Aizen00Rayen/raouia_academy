@@ -1,0 +1,56 @@
+name: Security & tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies (hash-verified)
+        run: pip install --require-hashes -r requirements.txt
+      - name: Security regression tests
+        env:
+          DEBUG: "True"
+        run: python manage.py test
+      - name: Dependency vulnerabilities (pip-audit)
+        run: pip install pip-audit && pip-audit -r requirements.txt
+      - name: Static analysis (bandit, medium+)
+        run: pip install bandit && bandit -q -r . -ll -x ./courses/tests.py,./courses/tests_phase2.py,./users/tests.py,./brand/tests.py
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - name: Dependency vulnerabilities (production, high+)
+        run: npm audit --omit=dev --audit-level=high || echo "::warning::npm audit reported high-severity issues"
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan for committed secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

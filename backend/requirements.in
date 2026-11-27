@@ -1,0 +1,18 @@
+# Direct runtime dependencies. Regenerate the pinned, hashed lockfile with:
+#   pip-compile --generate-hashes --allow-unsafe --strip-extras -o requirements.txt requirements.in
+Django>=5.2.19,<5.3            # LTS
+djangorestframework>=3.18.2,<3.19
+djangorestframework-simplejwt>=5.5.1,<6
+django-cors-headers>=4.9,<5
+django-axes>=8,<10
+dj-database-url>=3.1,<4
+psycopg2-binary>=2.9.11,<3
+gunicorn>=23,<26
+argon2-cffi>=25,<26
+google-auth>=2.40,<3
+requests>=2.32.5,<3
+openpyxl>=3.1.5,<4
+reportlab>=4.2,<5
+pillow>=13.0,<14
+arabic-reshaper>=3.0,<4
+python-bidi>=0.6,<1

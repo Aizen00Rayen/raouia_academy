@@ -1,0 +1,87 @@
+services:
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: ${DB_NAME:-bequer_db}
+      POSTGRES_USER: ${DB_USER:-bequer_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # Internal network only: the database is never reachable from the shared
+    # Dokploy/Traefik network.
+    networks:
+      - default
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgres://${DB_USER:-bequer_user}:${DB_PASSWORD:?DB_PASSWORD must be set}@db:5432/${DB_NAME:-bequer_db}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set (50+ random chars)}
+      - DEBUG=False
+      - FRONTEND_URL=https://thebequer.tech
+      - PAYPART_TOKEN=${PAYPART_TOKEN:-}
+      - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID:-}
+      - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      - USE_X_ACCEL_REDIRECT=True
+      - PAYPART_STRICT_VERIFICATION=${PAYPART_STRICT_VERIFICATION:-True}
+      - NUM_PROXIES=1
+      - ALLOWED_HOSTS=thebequer.tech,www.thebequer.tech,localhost,127.0.0.1,backend
+      - DJANGO_ADMIN_URL=${DJANGO_ADMIN_URL:-admin/}
+    volumes:
+      - media_volume:/app/media
+      - static_volume:/app/staticfiles
+    expose:
+      - "8000"
+    security_opt:
+      - no-new-privileges:true
+    # Only nginx (frontend) talks to the backend, over the internal network.
+    networks:
+      - default
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+    restart: always
+    depends_on:
+      - backend
+    expose:
+      - "80"
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - static_volume:/usr/share/nginx/html/static:ro
+      - media_volume:/usr/share/nginx/html/media:ro
+    networks:
+      - default
+      - dokploy-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dokploy-network"
+      - "traefik.http.routers.thebequer-fe.rule=Host(`thebequer.tech`) || Host(`www.thebequer.tech`)"
+      - "traefik.http.routers.thebequer-fe.entrypoints=websecure"
+      - "traefik.http.routers.thebequer-fe.tls.certresolver=letsencrypt"
+      - "traefik.http.services.thebequer-fe.loadbalancer.server.port=80"
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:
+
+networks:
+  dokploy-network:
+    external: true

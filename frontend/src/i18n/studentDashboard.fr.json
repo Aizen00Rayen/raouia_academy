@@ -1,0 +1,114 @@
+{
+  "studentDashboard": {
+    "header": {
+      "titlePrefix": "Espace",
+      "titleHighlight": "Étudiant",
+      "greeting": "Bonjour {{name}} 👋 — Gérez vos formations et explorez le catalogue."
+    },
+    "tabs": {
+      "courses": "Mes Formations",
+      "books": "Mes Livres",
+      "catalogue": "Catalogue",
+      "profile": "Mon Profil",
+      "messages": "Mes Messages"
+    },
+    "courses": {
+      "emptyTitle": "Aucune formation inscrite.",
+      "emptyDesc": "Explorez le catalogue pour trouver votre prochaine formation.",
+      "viewCatalogue": "Voir le catalogue",
+      "pending": "En attente",
+      "completed": "Terminé",
+      "pendingApproval": "En attente d'approbation",
+      "modulesCount": "{{count}} modules",
+      "teacherLabel": "Formateur :",
+      "contact": "Contacter",
+      "certificate": "Certificat",
+      "continue": "Continuer",
+      "start": "Commencer"
+    },
+    "books": {
+      "emptyTitle": "Aucun livre acheté.",
+      "emptyDesc": "Explorez notre catalogue de livres.",
+      "viewBooks": "Voir les livres",
+      "byAuthor": "par {{author}}",
+      "readBook": "Lire le livre"
+    },
+    "catalogue": {
+      "searchPlaceholder": "Rechercher une formation...",
+      "resultsCount": "{{count}} formation(s)",
+      "emptyTitle": "Vous êtes inscrit à toutes nos formations !",
+      "emptyDesc": "Revenez bientôt pour de nouvelles formations.",
+      "buy": "Acheter"
+    },
+    "messages": {
+      "heading": "Messages",
+      "conversationCount_one": "{{count}} conversation",
+      "conversationCount_other": "{{count}} conversations",
+      "emptyTitle": "Aucun message",
+      "emptyDesc": "Vous n'avez pas encore contacté de formateur. Posez vos questions depuis la page du profil formateur dans chaque formation.",
+      "selectConversation": "Sélectionnez une conversation",
+      "selectConversationDesc": "Choisissez une conversation dans le panneau de gauche pour commencer à discuter avec votre formateur.",
+      "teacherRole": "Formateur",
+      "report": "Signaler",
+      "expired": "Expirée",
+      "daysRemaining_one": "{{count}} jour restant",
+      "daysRemaining_other": "{{count}} jours restants",
+      "conversationStart": "Début de la conversation avec {{name}}",
+      "encryptedNotice": "Les messages sont chiffrés et sécurisés.",
+      "accessEndedTitle": "Accès gratuit terminé",
+      "accessEndedDesc": "Votre période d'essai de messagerie de 30 jours est arrivée à expiration. Veuillez la renouveler.",
+      "extendAccess": "Prolonger l'accès pour 10 000 DZD",
+      "inputPlaceholder": "Écrivez votre message à votre formateur...",
+      "inputHint": "Appuyez sur Entrée pour envoyer, Maj+Entrée pour passer à la ligne.",
+      "complaintTitle": "Signaler ce formateur",
+      "complaintSubtitle": "L'administration examinera votre réclamation.",
+      "complaintLabel": "Que s'est-il passé ?",
+      "complaintPlaceholder": "Décrivez le problème (ex: le formateur ne répond pas depuis plusieurs jours...)",
+      "cancel": "Annuler",
+      "send": "Envoyer"
+    },
+    "profile": {
+      "title": "Informations Personnelles",
+      "fullNameLabel": "Nom complet",
+      "fullNamePlaceholder": "Votre nom complet",
+      "usernameLabel": "Nom d'utilisateur",
+      "usernameHint": "Le nom d'utilisateur ne peut pas être modifié.",
+      "emailLabel": "Adresse Email",
+      "emailPlaceholder": "votre@email.com",
+      "phoneLabel": "Téléphone",
+      "phonePlaceholder": "+213 ...",
+      "certificateNameLabel": "Nom sur le certificat",
+      "certificateNamePlaceholder": "Nom complet à afficher sur vos certificats",
+      "certificateNameHint": "C'est ce nom qui apparaîtra sur les certificats de vos formations terminées.",
+      "save": "Enregistrer les modifications"
+    },
+    "player": {
+      "back": "Mes Formations",
+      "certificate": "Certificat",
+      "markComplete": "Marquer comme terminé",
+      "completed": "Terminé",
+      "discussionsTitle": "Discussions & Questions",
+      "commentPlaceholder": "Posez une question ou partagez une remarque...",
+      "post": "Publier",
+      "noComments": "Soyez le premier à commenter.",
+      "modulesProgress": "Modules · {{done}}/{{total}}",
+      "watermarkBrand": "Bequer Academy • {{username}}"
+    },
+    "toast": {
+      "errorTitle": "Erreur",
+      "progressUpdateError": "Impossible de mettre à jour la progression.",
+      "certificateDownloadedTitle": "Certificat téléchargé !",
+      "certificateDownloadedDesc": "Félicitations pour avoir terminé cette formation.",
+      "certificateGenerationError": "Impossible de générer le certificat.",
+      "networkErrorPeriod": "Erreur réseau.",
+      "profileUpdated": "Profil mis à jour.",
+      "profileUpdateGenericError": "Impossible de mettre à jour.",
+      "networkErrorTitle": "Erreur réseau",
+      "checkConnection": "Vérifiez votre connexion.",
+      "paymentInitError": "Impossible d'initier le paiement.",
+      "complaintSentTitle": "Réclamation envoyée",
+      "complaintSentDesc": "L'administration va examiner votre signalement.",
+      "complaintSendError": "Impossible d'envoyer la réclamation."
+    }
+  }
+}

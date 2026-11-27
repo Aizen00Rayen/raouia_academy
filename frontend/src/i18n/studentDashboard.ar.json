@@ -1,0 +1,114 @@
+{
+  "studentDashboard": {
+    "header": {
+      "titlePrefix": "فضاء",
+      "titleHighlight": "الطالبة",
+      "greeting": "مرحبًا {{name}} 👋 — أديري تكويناتك واستكشفي الكتالوج."
+    },
+    "tabs": {
+      "courses": "تكويناتي",
+      "books": "كتبي",
+      "catalogue": "الكتالوج",
+      "profile": "ملفي الشخصي",
+      "messages": "رسائلي"
+    },
+    "courses": {
+      "emptyTitle": "لا توجد أي تكوينات مسجّلة.",
+      "emptyDesc": "استكشفي الكتالوج لإيجاد تكوينك القادم.",
+      "viewCatalogue": "عرض الكتالوج",
+      "pending": "قيد الانتظار",
+      "completed": "مكتمل",
+      "pendingApproval": "في انتظار الموافقة",
+      "modulesCount": "{{count}} وحدات",
+      "teacherLabel": "المكوّن:",
+      "contact": "تواصل",
+      "certificate": "الشهادة",
+      "continue": "متابعة",
+      "start": "بدء"
+    },
+    "books": {
+      "emptyTitle": "لا يوجد أي كتاب مُشترى.",
+      "emptyDesc": "استكشفي كتالوج كتبنا.",
+      "viewBooks": "عرض الكتب",
+      "byAuthor": "بقلم {{author}}",
+      "readBook": "قراءة الكتاب"
+    },
+    "catalogue": {
+      "searchPlaceholder": "ابحثي عن تكوين...",
+      "resultsCount": "{{count}} تكوينات",
+      "emptyTitle": "أنتِ مسجّلة في جميع تكويناتنا!",
+      "emptyDesc": "عودي قريبًا لاكتشاف تكوينات جديدة.",
+      "buy": "شراء"
+    },
+    "messages": {
+      "heading": "الرسائل",
+      "conversationCount_one": "{{count}} محادثة",
+      "conversationCount_other": "{{count}} محادثات",
+      "emptyTitle": "لا توجد رسائل",
+      "emptyDesc": "لم تتواصلي بعد مع أي مكوّن. اطرحي أسئلتك من صفحة الملف الشخصي للمكوّن في كل تكوين.",
+      "selectConversation": "اختاري محادثة",
+      "selectConversationDesc": "اختاري محادثة من القائمة لبدء الدردشة مع مكوّنك.",
+      "teacherRole": "مكوّن",
+      "report": "إبلاغ",
+      "expired": "منتهية",
+      "daysRemaining_one": "{{count}} يوم متبقٍ",
+      "daysRemaining_other": "{{count}} أيام متبقية",
+      "conversationStart": "بداية المحادثة مع {{name}}",
+      "encryptedNotice": "الرسائل مشفّرة وآمنة.",
+      "accessEndedTitle": "انتهت فترة الوصول المجاني",
+      "accessEndedDesc": "انتهت فترة تجربة المراسلة المجانية لمدة 30 يومًا. يُرجى تجديدها.",
+      "extendAccess": "تمديد الوصول مقابل 10 000 دج",
+      "inputPlaceholder": "اكتبي رسالتك إلى مكوّنك...",
+      "inputHint": "اضغطي على Enter للإرسال، وShift+Enter للانتقال إلى سطر جديد.",
+      "complaintTitle": "الإبلاغ عن هذا المكوّن",
+      "complaintSubtitle": "ستقوم الإدارة بمراجعة بلاغك.",
+      "complaintLabel": "ماذا حدث؟",
+      "complaintPlaceholder": "صفي المشكلة (مثال: المكوّن لا يردّ منذ عدة أيام...)",
+      "cancel": "إلغاء",
+      "send": "إرسال"
+    },
+    "profile": {
+      "title": "المعلومات الشخصية",
+      "fullNameLabel": "الاسم الكامل",
+      "fullNamePlaceholder": "اسمك الكامل",
+      "usernameLabel": "اسم المستخدم",
+      "usernameHint": "لا يمكن تعديل اسم المستخدم.",
+      "emailLabel": "البريد الإلكتروني",
+      "emailPlaceholder": "votre@email.com",
+      "phoneLabel": "الهاتف",
+      "phonePlaceholder": "+213 ...",
+      "certificateNameLabel": "الاسم على الشهادة",
+      "certificateNamePlaceholder": "الاسم الكامل الذي سيظهر على شهاداتك",
+      "certificateNameHint": "هذا هو الاسم الذي سيظهر على شهادات تكويناتك المكتملة.",
+      "save": "حفظ التعديلات"
+    },
+    "player": {
+      "back": "تكويناتي",
+      "certificate": "الشهادة",
+      "markComplete": "تحديد كمكتمل",
+      "completed": "مكتمل",
+      "discussionsTitle": "نقاشات وأسئلة",
+      "commentPlaceholder": "اطرحي سؤالاً أو شاركي ملاحظة...",
+      "post": "نشر",
+      "noComments": "كوني أول من يعلّق.",
+      "modulesProgress": "الوحدات · {{done}}/{{total}}",
+      "watermarkBrand": "Bequer Academy • {{username}}"
+    },
+    "toast": {
+      "errorTitle": "خطأ",
+      "progressUpdateError": "تعذر تحديث التقدم.",
+      "certificateDownloadedTitle": "تم تحميل الشهادة!",
+      "certificateDownloadedDesc": "تهانينا على إتمام هذا التكوين.",
+      "certificateGenerationError": "تعذر إنشاء الشهادة.",
+      "networkErrorPeriod": "خطأ في الشبكة.",
+      "profileUpdated": "تم تحديث الملف الشخصي.",
+      "profileUpdateGenericError": "تعذر التحديث.",
+      "networkErrorTitle": "خطأ في الشبكة",
+      "checkConnection": "تحققي من اتصالك.",
+      "paymentInitError": "تعذر بدء عملية الدفع.",
+      "complaintSentTitle": "تم إرسال البلاغ",
+      "complaintSentDesc": "ستقوم الإدارة بمراجعة بلاغك.",
+      "complaintSendError": "تعذر إرسال البلاغ."
+    }
+  }
+}
