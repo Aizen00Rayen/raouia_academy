@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { BRAND } from "@/config/brand";
 
 const CTASection = () => {
   const navigate = useNavigate();
@@ -39,12 +40,14 @@ const CTASection = () => {
                 <ArrowRight className="ms-2 h-5 w-5 rtl:-scale-x-100" />
               </Button>
               <Button
+                asChild
                 size="lg"
                 variant="outline"
-                onClick={() => navigate("/brand")}
                 className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 text-base font-semibold px-10 h-14 rounded-xl bg-transparent"
               >
-                {t("home.cta.ctaConsult")}
+                <a href={BRAND.social.instagram} target="_blank" rel="noopener noreferrer">
+                  {t("home.cta.ctaInstagram")}
+                </a>
               </Button>
             </div>
           </div>

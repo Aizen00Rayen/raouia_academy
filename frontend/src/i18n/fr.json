@@ -3,13 +3,10 @@
     "skipToContent": "Aller au contenu",
     "home": "Accueil",
     "courses": "Formations",
-    "books": "Livres",
-    "brand": "Créer ta Marque",
     "about": "À propos",
     "login": "Connexion",
     "start": "Commencer",
     "adminDashboard": "Dashboard Admin",
-    "teacherDashboard": "Espace Formateur",
     "studentDashboard": "Tableau de Bord Étudiant",
     "logout": "Se déconnecter",
     "menu": "Menu"
@@ -25,14 +22,13 @@
     "trainingsHeading": "Formations",
     "trainingFace": "Soins Visage",
     "trainingHair": "Cosmétique Capillaire",
-    "trainingBrand": "Lancer sa Marque",
-    "servicesHeading": "Services",
-    "serviceBrandBuilder": "Brand Builder",
-    "serviceConsultation": "Consultation",
-    "serviceSupport": "Accompagnement",
     "contactHeading": "Contact",
     "instagram": "Instagram: @raouia_makeup",
-    "rights": "Tous droits réservés."
+    "rights": "Tous droits réservés.",
+    "academyHeading": "L'académie",
+    "academyAbout": "Qui est Raouia",
+    "academyCourses": "Les formations",
+    "academyStudentSpace": "Espace élève"
   },
   "home": {
     "hero": {
@@ -41,22 +37,33 @@
       "title2": "Lance ta marque.",
       "desc": "Apprends la formulation cosmétique, crée tes produits et lance ta marque de beauté avec l'accompagnement d'experts scientifiques.",
       "ctaLearn": "Commencer à Apprendre",
-      "ctaBrand": "Lancer ma Marque",
       "statStudents": "Étudiantes",
       "statRating": "Note moyenne",
       "statBrands": "Marques lancées",
       "statCourses": "Formations",
-      "statTeachers": "Formateurs experts"
+      "ctaAbout": "Découvrir Raouia"
     },
     "why": {
       "eyebrow": "Pourquoi The Bequer",
       "titlePrefix": "La science au service de ta",
       "titleHighlight": "beauté",
       "features": {
-        "formulation": { "title": "Formulation Scientifique", "desc": "Apprends les bases chimiques et crée des formules stables, efficaces et conformes aux normes." },
-        "method": { "title": "Méthodologie Éprouvée", "desc": "Un parcours structuré étape par étape, de la théorie à la commercialisation." },
-        "launch": { "title": "Lancement de Marque", "desc": "Accompagnement complet pour passer de la formule au produit vendu en ligne." },
-        "compliance": { "title": "Conformité Réglementaire", "desc": "Maîtrise les réglementations cosmétiques pour vendre en toute légalité." }
+        "formulation": {
+          "title": "Formulation Scientifique",
+          "desc": "Apprends les bases chimiques et crée des formules stables, efficaces et conformes aux normes."
+        },
+        "method": {
+          "title": "Méthodologie Éprouvée",
+          "desc": "Un parcours structuré étape par étape, de la théorie à la commercialisation."
+        },
+        "launch": {
+          "title": "Lancement de Marque",
+          "desc": "Accompagnement complet pour passer de la formule au produit vendu en ligne."
+        },
+        "compliance": {
+          "title": "Conformité Réglementaire",
+          "desc": "Maîtrise les réglementations cosmétiques pour vendre en toute légalité."
+        }
       }
     },
     "courses": {
@@ -82,9 +89,18 @@
       "titlePrefix": "Elles ont transformé leur passion en",
       "titleHighlight": "business",
       "testimonials": {
-        "t1": { "role": "Fondatrice, Glow Naturals", "text": "Grâce à The Bequer, j'ai pu formuler mes propres soins et lancer ma marque en 6 mois. L'accompagnement est exceptionnel." },
-        "t2": { "role": "Créatrice, Belle Essence", "text": "La formation est complète et scientifiquement rigoureuse. J'ai enfin confiance en mes formulations cosmétiques." },
-        "t3": { "role": "Entrepreneuse Beauté", "text": "Le programme Brand Builder m'a donné toutes les clés pour passer de l'idée à un business rentable. Merci The Bequer !" }
+        "t1": {
+          "role": "Fondatrice, Glow Naturals",
+          "text": "Grâce à The Bequer, j'ai pu formuler mes propres soins et lancer ma marque en 6 mois. L'accompagnement est exceptionnel."
+        },
+        "t2": {
+          "role": "Créatrice, Belle Essence",
+          "text": "La formation est complète et scientifiquement rigoureuse. J'ai enfin confiance en mes formulations cosmétiques."
+        },
+        "t3": {
+          "role": "Entrepreneuse Beauté",
+          "text": "Le programme Brand Builder m'a donné toutes les clés pour passer de l'idée à un business rentable. Merci The Bequer !"
+        }
       }
     },
     "cta": {
@@ -92,7 +108,7 @@
       "title2": "cosmétique ?",
       "desc": "Rejoins une communauté de femmes qui transforment leur passion pour la beauté en un business florissant.",
       "ctaStart": "Démarrer Maintenant",
-      "ctaConsult": "Réserver une Consultation"
+      "ctaInstagram": "Suivre Raouia sur Instagram"
     }
   },
   "coursesPage": {
@@ -115,11 +131,6 @@
       "priceLabel": "Prix",
       "program": "Programme",
       "buy": "Acheter"
-    },
-    "promo": {
-      "title": "Prête à lancer votre propre marque ?",
-      "desc": "Rejoignez notre programme d'accompagnement exclusif et transformez votre passion en business.",
-      "cta": "Découvrir l'accompagnement premium"
     }
   },
   "courseDetail": {
@@ -154,153 +165,6 @@
     "unlockAllTitle": "Débloquez tous les modules",
     "unlockAllDesc": "Achetez la formation pour accéder à l'ensemble du contenu.",
     "buyWithPrice": "Acheter – {{price}} DZD"
-  },
-  "booksPage": {
-    "hero": {
-      "badge": "📚 Bibliothèque",
-      "titlePrefix": "Notre",
-      "titleHighlight": "Librairie",
-      "desc": "Découvrez notre sélection de livres soigneusement choisis pour développer vos compétences et alimenter votre passion."
-    },
-    "grid": {
-      "loading": "Chargement des livres...",
-      "emptyTitle": "Aucun livre trouvé",
-      "emptyDesc": "Veuillez sélectionner une autre catégorie.",
-      "general": "Général",
-      "viewBook": "Voir le livre",
-      "priceLabel": "Prix",
-      "view": "Voir",
-      "buy": "Acheter"
-    }
-  },
-  "bookDetail": {
-    "back": "Tous les livres",
-    "by": "Par",
-    "featureAccess": "Accès illimité au livre numérique",
-    "featurePdf": "Téléchargement PDF disponible",
-    "featureAnyDevice": "Accès depuis n'importe quel appareil",
-    "discountBadge": "de réduction",
-    "couponApplied": "Coupon appliqué",
-    "savings": "Économie",
-    "unlimitedAccess": "Accès illimité à vie",
-    "couponPlaceholder": "Code promo",
-    "apply": "Appliquer",
-    "readBook": "Lire le livre",
-    "buyNow": "Acheter maintenant",
-    "redirecting": "Redirection...",
-    "highQualityPdf": "Fichier PDF haute qualité",
-    "securePayment": "Paiement sécurisé Paypart",
-    "loginRequiredTitle": "Connexion requise",
-    "loginRequiredDesc": "Veuillez vous connecter pour acheter ce livre.",
-    "errorTitle": "Erreur",
-    "errorDesc": "Impossible de créer le paiement.",
-    "networkErrorTitle": "Erreur réseau",
-    "networkErrorDesc": "Vérifiez votre connexion.",
-    "couponInvalid": "Code invalide.",
-    "couponNetworkError": "Erreur réseau.",
-    "ctaTitle": "Prêt à lire ce livre ?",
-    "ctaDesc": "Achetez-le maintenant et accédez-y instantanément depuis votre tableau de bord.",
-    "buyWithPrice": "Acheter – {{price}} DZD"
-  },
-  "brand": {
-    "badge": "Une collaboration, une équipe, votre marque",
-    "titlePrefix": "The Bequer & Spectra :",
-    "titleMid": "Nous créons votre",
-    "titleHighlight": "marque cosmétique",
-    "titleSuffix": "ensemble",
-    "desc": "The Bequer et Spectra collaborent et travaillent ensemble en tant qu'équipe pour vous accompagner de la première formulation jusqu'au lancement digital de votre marque.",
-    "tags": { "tag1": "Formulation", "tag2": "Branding", "tag3": "Web & App", "tag4": "Marketing", "tag5": "Social Media" },
-    "collab": {
-      "title": "🤝 Une collaboration fusionnelle",
-      "desc": "The Bequer et Spectra travaillent main dans la main en tant qu'équipe pour transformer votre idée en marque à succès.",
-      "premium": "Partenariat premium & exclusif"
-    },
-    "roadmap": {
-      "badge": "Notre parcours ensemble",
-      "titlePrefix": "De la première idée au",
-      "titleHighlight": "lancement officiel",
-      "desc": "Voici comment nous vous accompagnons, étape par étape, pour transformer votre vision en une marque cosmétique professionnelle.",
-      "stepLabel": "Étape",
-      "phases": {
-        "bequer": "The Bequer",
-        "spectra": "Spectra",
-        "partners": "Nos Partenaires",
-        "bigDay": "Le Grand Jour"
-      },
-      "steps": {
-        "s01": { "title": "Réunion de lancement (Meeting)", "desc": "Tout commence par une conversation. Nous prenons le temps de comprendre votre vision, votre marché cible et vos ambitions pour poser ensemble les fondations de votre future marque." },
-        "s02": { "title": "Choix du produit", "desc": "Nos experts vous guident vers les produits les plus stratégiques pour votre gamme, en croisant tendances du marché, faisabilité technique et potentiel commercial." },
-        "s03": { "title": "Formulation", "desc": "Nos formulateurs cosmétiques donnent vie à votre produit : de la sélection des actifs à la mise au point de la texture parfaite, chaque formule est pensée sur mesure." },
-        "s04": { "title": "Validation", "desc": "Tests, ajustements, évaluation sensorielle : nous validons ensemble chaque détail du produit final avant de passer à l'étape suivante. Rien n'est laissé au hasard." },
-        "s05": { "title": "Dépôt de la marque & administration", "desc": "Nos partenaires juridiques prennent en charge le dépôt de votre marque et toutes les démarches administratives et réglementaires, pour un lancement en toute conformité." },
-        "s06": { "title": "Identité visuelle & branding", "desc": "L'agence Spectra façonne l'âme visuelle de votre marque : logo, packaging, charte graphique — une identité forte et cohérente qui vous démarque instantanément." },
-        "s07": { "title": "Production & contrôle qualité", "desc": "Nos partenaires industriels lancent la production à l'échelle, avec des analyses rigoureuses de contrôle qualité à chaque étape pour garantir un produit irréprochable." },
-        "s08": { "title": "Présence digitale", "desc": "Spectra construit votre vitrine digitale : site e-commerce, réseaux sociaux et supports de vente, prêts à accueillir vos premiers clients." },
-        "s09": { "title": "Lancement officiel 🚀", "desc": "Votre marque prend son envol. Nous sommes à vos côtés pour ce moment décisif où tout le travail accompli rencontre enfin son public." },
-        "s10": { "title": "UGC, gestion de compte & marketing", "desc": "Nos partenaires marketing prennent le relais avec la production de contenu UGC, la gestion continue de vos comptes et des campagnes qui font durablement grandir votre marque." }
-      }
-    },
-    "contact": {
-      "title": "Démarrez votre projet avec nous",
-      "desc": "Remplissez le formulaire et notre équipe vous recontactera sous 24h pour une consultation gratuite et sans engagement.",
-      "why1": "Collaboration unique The Bequer × Spectra",
-      "why2": "Expertise cosmétique et digitale combinée",
-      "why3": "Accompagnement de A à Z par une seule équipe",
-      "why4": "Solutions sur mesure adaptées à votre budget",
-      "why5": "Délais respectés, résultats garantis",
-      "directTitle": "Contactez-nous directement",
-      "whatsappLabel": "WhatsApp",
-      "whatsappResponse": "Répondons généralement en moins d'une heure",
-      "emailLabel": "Email",
-      "emailResponse": "Réponse sous 24h ouvrées"
-    },
-    "form": {
-      "successTitle": "Demande Reçue !",
-      "successDesc": "Merci pour votre confiance. Notre équipe vous contactera dans les 24 heures pour discuter de votre projet.",
-      "whatsappBtn": "WhatsApp",
-      "newProject": "Nouveau projet",
-      "heading": "Parlez-nous de votre projet",
-      "subheading": "Consultation gratuite et sans engagement.",
-      "fullName": "Nom Complet *",
-      "fullNamePlaceholder": "Votre nom",
-      "email": "Email *",
-      "emailPlaceholder": "vous@exemple.com",
-      "phone": "Téléphone *",
-      "phonePlaceholder": "0550 00 00 00",
-      "brandName": "Nom de la marque (Optionnel)",
-      "brandNamePlaceholder": "Ex: Mon Projet",
-      "projectType": "Type de projet *",
-      "projectTypePlaceholder": "Que souhaitez-vous créer ?",
-      "opt1": "Produits de soins du visage",
-      "opt2": "Produits de soins du corps",
-      "opt3": "Produits de soins capillaires",
-      "opt4": "Parfums",
-      "opt5": "Produits de maquillage",
-      "opt6": "Produits détergents",
-      "opt7": "Une gamme diversifiée de produits",
-      "opt8": "Production à grande échelle",
-      "opt9": "Services de marketing et de développement web",
-      "opt10": "Autres produits et services connexes",
-      "description": "Décrivez votre vision *",
-      "descriptionPlaceholder": "Parlez-nous de votre projet, vos objectifs et ce que vous souhaitez accomplir...",
-      "submitting": "Envoi en cours...",
-      "submit": "Soumettre mon projet",
-      "consent": "En soumettant ce formulaire, vous acceptez d'être contacté par notre équipe."
-    },
-    "validation": {
-      "nameMin": "Le nom doit comporter au moins 2 caractères.",
-      "emailInvalid": "Veuillez entrer une adresse email valide.",
-      "phoneInvalid": "Veuillez entrer un numéro de téléphone valide.",
-      "categoryRequired": "Veuillez sélectionner une catégorie.",
-      "descriptionMin": "Veuillez décrire votre vision (min. 20 caractères)."
-    },
-    "toast": {
-      "sendError": "Erreur lors de l'envoi de la demande",
-      "successTitle": "Demande envoyée avec succès !",
-      "successDesc": "Notre équipe vous contactera très prochainement.",
-      "errorTitle": "Erreur",
-      "genericError": "Impossible de contacter le serveur."
-    }
   },
   "about": {
     "badge": "Notre Histoire",
@@ -345,12 +209,6 @@
       "usernamePlaceholder": "Identifiant",
       "usernameLength": "3 à 30 caractères",
       "usernameFormat": "Lettres, chiffres, '_' et '.' uniquement",
-      "role": "Vous êtes",
-      "rolePlaceholder": "Sélectionnez un rôle",
-      "roleRequired": "Veuillez sélectionner un rôle",
-      "roleStudent": "Étudiant / Visionnaire",
-      "roleTeacher": "Formateur / Expert",
-      "teacherNotice": "Les comptes formateur sont soumis à une validation par un administrateur avant l'accès au tableau de bord.",
       "creating": "Création...",
       "submit": "S'inscrire avec Google",
       "haveAccount": "Déjà un compte ?",
@@ -415,14 +273,11 @@
   "titles": {
     "home": "Académie de Formulation Cosmétique",
     "courses": "Formations",
-    "books": "Livres",
-    "brand": "Créer ta marque",
     "about": "À propos",
     "login": "Connexion",
     "register": "Inscription",
     "adminLogin": "Administration",
     "studentDashboard": "Espace étudiant",
-    "teacherDashboard": "Espace formateur",
     "adminDashboard": "Tableau de bord admin",
     "payment": "Paiement"
   },

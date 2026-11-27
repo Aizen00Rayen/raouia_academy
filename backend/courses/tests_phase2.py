@@ -69,6 +69,7 @@ class AuthHardeningTests(TestCase):
         self.assertIn(r.status_code, (200, 406))
         self.assertNotIn(b"<html", r.content.lower())
 
+    @override_settings(ENABLE_BRAND_REQUESTS=True)
     def test_brand_request_spam_is_throttled(self):
         payload = {"full_name": "A", "email": "a@example.com", "phone": "0555123456",
                    "product_category": "x", "description": "hello"}

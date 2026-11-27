@@ -17,8 +17,10 @@ import { Course, VideoLesson } from "./Courses";
 import { currentUserId } from "@/lib/auth";
 import { useUrlTab } from "@/lib/useUrlTab";
 
-const STUDENT_TABS = ["courses", "books", "catalogue", "messages", "profile"] as const;
-import { Book } from "./Books";
+import { BRAND } from "@/config/brand";
+const STUDENT_TABS = BRAND.features.inAppMessages
+    ? (["courses", "catalogue", "messages", "profile"] as const)
+    : (["courses", "catalogue", "profile"] as const);
 
 /* ─────────────────────── Types ─────────────────────── */
 interface Enrollment {
@@ -262,7 +264,6 @@ const StudentDashboard = () => {
     const [catalogueSearch, setCatalogueSearch] = useState("");
     const [comments, setComments] = useState<any[]>([]);
     const [newComment, setNewComment] = useState("");
-    const [purchasedBooks, setPurchasedBooks] = useState<Book[]>([]);
 
     // Messenger State
     const [conversations, setConversations] = useState<any[]>([]);
@@ -299,7 +300,7 @@ const StudentDashboard = () => {
     }, []);
 
     const loadAll = async () => {
-        await Promise.all([fetchProfile(), fetchEnrollments(), fetchVideoProgress(), fetchAllCourses(), fetchConversations(), fetchPurchasedBooks()]);
+        await Promise.all([fetchProfile(), fetchEnrollments(), fetchVideoProgress(), fetchAllCourses(), ...(BRAND.features.inAppMessages ? [fetchConversations()] : [])]);
     };
 
     const fetchProfile = async () => {
@@ -357,13 +358,6 @@ const StudentDashboard = () => {
                 fetchConversations();
             }
         } catch { console.error("Messages fetch failed"); }
-    };
-
-    const fetchPurchasedBooks = async () => {
-        try {
-            const res = await fetch("/api/payment/my-books/", { headers: authHeaders });
-            if (res.ok) setPurchasedBooks(await res.json());
-        } catch { console.error("Purchased books fetch failed"); }
     };
 
     const fetchComments = async (courseId: number) => {
@@ -736,24 +730,20 @@ const StudentDashboard = () => {
                                 <Badge className="ml-1 h-5 px-1.5 text-xs">{enrollments.filter(e => e.is_approved).length}</Badge>
                             )}
                         </TabsTrigger>
-                        <TabsTrigger value="books" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5">
-                            <ShoppingBag className="w-4 h-4" /> {t("studentDashboard.tabs.books")}
-                            {purchasedBooks.length > 0 && (
-                                <Badge className="ml-1 h-5 px-1.5 text-xs">{purchasedBooks.length}</Badge>
-                            )}
-                        </TabsTrigger>
                         <TabsTrigger value="catalogue" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5">
                             <ShoppingBag className="w-4 h-4" /> {t("studentDashboard.tabs.catalogue")}
                         </TabsTrigger>
                         <TabsTrigger value="profile" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5">
                             <UserCircle className="w-4 h-4" /> {t("studentDashboard.tabs.profile")}
                         </TabsTrigger>
+                        {BRAND.features.inAppMessages && (
                         <TabsTrigger value="messages" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5">
                             <MessageCircle className="w-4 h-4" /> {t("studentDashboard.tabs.messages")}
                             {unreadTotal > 0 && (
                                 <Badge className="ml-1 h-5 px-1.5 text-xs bg-primary text-white">{unreadTotal}</Badge>
                             )}
                         </TabsTrigger>
+                        )}
                     </TabsList>
 
                     {/* ── MY COURSES TAB ── */}
@@ -823,13 +813,10 @@ const StudentDashboard = () => {
                                                             <GraduationCap className="w-3.5 h-3.5 text-accent" />
                                                         </div>
                                                         <span className="text-xs text-muted-foreground">{t("studentDashboard.courses.teacherLabel")}</span>
-                                                        <button
-                                                            className="text-xs font-semibold text-primary hover:underline"
-                                                            onClick={() => navigate(`/teachers/${course.teacher}`)}
-                                                        >
+                                                        <span className="text-xs font-semibold text-foreground">
                                                             {course.teacher_details.name}
-                                                        </button>
-                                                        <button
+                                                        </span>
+                                                        {BRAND.features.inAppMessages && <button
                                                             className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary rounded-full px-2 py-0.5 transition-colors"
                                                             onClick={async () => {
                                                                 if (course.teacher) {
@@ -838,7 +825,7 @@ const StudentDashboard = () => {
                                                             }}
                                                         >
                                                             <MessageCircle className="w-3 h-3" /> {t("studentDashboard.courses.contact")}
-                                                        </button>
+                                                        </button>}
                                                     </div>
                                                 )}
                                             </div>
@@ -881,51 +868,6 @@ const StudentDashboard = () => {
                                     </div>
                                 );
                             })
-                        )}
-                    </TabsContent>
-
-                    {/* ── MY BOOKS TAB ── */}
-                    <TabsContent value="books" className="animate-in fade-in-50 duration-300 space-y-4">
-                        {purchasedBooks.length === 0 ? (
-                            <div className="text-center py-20 bg-card rounded-2xl border border-border">
-                                <BookOpen className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-                                <p className="text-xl font-medium mb-2">{t("studentDashboard.books.emptyTitle")}</p>
-                                <p className="text-sm text-muted-foreground mb-6">{t("studentDashboard.books.emptyDesc")}</p>
-                                <Button onClick={() => navigate("/books")}>{t("studentDashboard.books.viewBooks")}</Button>
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {purchasedBooks.map((book) => (
-                                    <div key={book.id} className="bg-card rounded-2xl border border-border overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col">
-                                        <div className="h-48 bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center overflow-hidden">
-                                            {book.cover_image ? (
-                                                <img
-                                                    src={book.cover_image.startsWith("http") ? book.cover_image : `${book.cover_image}`}
-                                                    alt={book.title}
-                                                    className="w-full h-full object-cover"
-                                                />
-                                            ) : (
-                                                <BookOpen className="w-16 h-16 text-primary/30" />
-                                            )}
-                                        </div>
-                                        <div className="p-5 flex-1 flex flex-col">
-                                            <h3 className="font-bold text-base mb-1 line-clamp-2">{book.title}</h3>
-                                            {book.author && <p className="text-sm text-muted-foreground mb-2">{t("studentDashboard.books.byAuthor", { author: book.author })}</p>}
-                                            {book.description && <p className="text-sm text-muted-foreground line-clamp-3 flex-1 mb-4">{book.description}</p>}
-                                            {book.book_file && (
-                                                <a
-                                                    href={book.book_file /* signed, short-lived URL from the API */}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="mt-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg gradient-primary text-white text-sm font-medium"
-                                                >
-                                                    <BookOpen className="h-4 w-4" /> {t("studentDashboard.books.readBook")}
-                                                </a>
-                                            )}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
                         )}
                     </TabsContent>
 
@@ -990,6 +932,7 @@ const StudentDashboard = () => {
                     </TabsContent>
 
                     {/* ── MESSAGES TAB (Messenger UI) ── */}
+                    {BRAND.features.inAppMessages && (
                     <TabsContent value="messages" className="animate-in fade-in-50 duration-300">
                         <div className="h-[calc(100vh-280px)] flex gap-0 bg-card border border-border rounded-2xl overflow-hidden mt-6 shadow-sm">
                             {/* Left: Conversations list */}
@@ -1176,6 +1119,7 @@ const StudentDashboard = () => {
                             </div>
                         </div>
                     </TabsContent>
+                    )}
 
                     {/* ── PROFILE TAB ── */}
                     <TabsContent value="profile" className="animate-in fade-in-50 duration-300">

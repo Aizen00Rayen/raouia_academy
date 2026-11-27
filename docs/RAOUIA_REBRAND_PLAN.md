@@ -152,13 +152,23 @@ Each phase is one PR into `raouia-academy`, with the backend tests and a browser
 | # | Phase | Contents | Est. |
 |---|---|---|---|
 | 0 | **Foundations** ✅ | This branch: identity, tokens, assets, brand config, Arabic default, env-driven domain | done |
-| 1 | **Scope cut** | Hide `/books`, `/brand`, `/teachers/:id`, teacher dashboard and registration; nav/footer links; admin tabs (approvals, brand, books, validations); remove dead i18n keys; keep backend models | 0.5 d |
+| 1 | **Scope cut** ✅ | Hide `/books`, `/brand`, `/teachers/:id`, teacher dashboard and registration; nav/footer links; admin tabs (approvals, brand, books, validations); remove dead i18n keys; keep backend models | done |
 | 2 | **Public content** | Home (all sections in §4), course sales page, About, Contact, FAQ, legal, 404, payment pages; AR copy from the old site + IG, FR translation; JSON-LD, sitemap | 2 d |
 | 3 | **Learning space** | Modules, attachments (PDF guide), purchase history, certificate template, student dashboard restyle, player polish | 1.5 d |
 | 4 | **Payments** | Single price, CCP/BaridiMob receipts + admin queue, Paypart live check, (optional) activation codes | 1.5 d |
 | 5 | **Accounts & protection** | Email/password signup, forgot password, session limit, admin restyle | 1 d |
 | 6 | **Launch** | Algerian VPS via Dokploy, `.env` with new secrets, Raouia instructor + admin accounts, upload the 8 lessons, redirects from old Shopify URLs, Meta Pixel, OWASP checklist, handover to Raouia | 1 d |
 | 7 | **Cleanup (optional)** | Rename `bequer_backend` package and containers, README rewrite | 0.5 d |
+
+### Phase 1 notes (done)
+- Removed pages: Brand, Books, BookDetail, TeacherProfile, TeacherDashboard, the courses promo banner; admin tabs Approvals, Validations, Books, Brand; teacher i18n files and dead keys.
+- Nav: Home · Courses · About. Footer "Services" column became "Academy" (About, Courses, Student space). Hero and CTA secondary buttons now go to About and Instagram.
+- Register no longer offers a teacher role. Backend: `ALLOW_TEACHER_SIGNUP=False` makes every Google sign-up a student; `ENABLE_BRAND_REQUESTS=False` closes `POST /api/brand/requests/` (404). Both are env switches, the tables stay.
+- Admin uploads are published immediately (teacher uploads would still wait for review).
+- Student space: Books tab removed. In-app messages are hidden behind `BRAND.features.inAppMessages` (off) until Raouia picks her support channel (§6.3); there is no reply side without the teacher space.
+- Admin overview cards: students, courses, confirmed sales, open complaints.
+- Raouia must be the course's instructor: create her a `teacher` account in the admin and pick her in the course form (certificate and course page show this name).
+- Known local-dev issue (not new): without `VITE_GOOGLE_CLIENT_ID` the Login/Register pages crash on Google's hook. Phase 5 replaces Google-only auth anyway.
 
 ## 8. Definition of done
 

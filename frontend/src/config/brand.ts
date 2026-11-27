@@ -32,6 +32,12 @@ export const BRAND = {
   },
 
   defaultLanguage: "ar" as const,
+
+  features: {
+    // Student <-> instructor chat. Off until Raouia picks her support channel
+    // (in-app or WhatsApp); with no teacher space nobody could answer it.
+    inAppMessages: false as boolean,
+  },
 } as const;
 
 export type Brand = typeof BRAND;

@@ -10,21 +10,17 @@ import AdminSidebar from "@/components/admin/AdminSidebar";
 import { Course } from "./admin/shared";
 import { AdminContext, useAdminDashboard } from "./admin/useAdminDashboard";
 import OverviewTab from "./admin/tabs/OverviewTab";
-import ApprovalsTab from "./admin/tabs/ApprovalsTab";
-import ValidationsTab from "./admin/tabs/ValidationsTab";
 import UsersTab from "./admin/tabs/UsersTab";
 import PaymentsTab from "./admin/tabs/PaymentsTab";
 import StatsSection from "./admin/tabs/StatsSection";
 import CoursesTab from "./admin/tabs/CoursesTab";
-import BooksTab from "./admin/tabs/BooksTab";
 import CouponsTab from "./admin/tabs/CouponsTab";
-import BrandTab from "./admin/tabs/BrandTab";
 import ComplaintsTab from "./admin/tabs/ComplaintsTab";
 import CommentsTab from "./admin/tabs/CommentsTab";
 
 const AdminDashboard = () => {
     const admin = useAdminDashboard();
-    const { activeTab, setActiveTab, stats, courses, brandRequests, payments, complaints, loading, selectedUserId, setSelectedUserId, userDetail, setUserDetail, userDetailLoading, courseComments, sidebarCollapsed, setSidebarCollapsed, collapsedSections, setCollapsedSections, grantCourseId, setGrantCourseId, isGranting, t, grantCourseAccess, pendingUsers } = admin;
+    const { activeTab, setActiveTab, stats, courses, payments, complaints, loading, selectedUserId, setSelectedUserId, userDetail, setUserDetail, userDetailLoading, courseComments, sidebarCollapsed, setSidebarCollapsed, collapsedSections, setCollapsedSections, grantCourseId, setGrantCourseId, isGranting, t, grantCourseAccess, pendingUsers } = admin;
 
     return (
         <AdminContext.Provider value={admin}>
@@ -47,9 +43,6 @@ const AdminDashboard = () => {
                                 collapsedSections={collapsedSections}
                                 onToggleSection={(key) => setCollapsedSections(prev => ({ ...prev, [key]: !prev[key] }))}
                                 counts={{
-                                    pendingUsers: stats?.pending_users || 0,
-                                    validations: courses.filter(c => c.status === 'pending').length + courses.reduce((sum, c) => sum + (c.videos?.filter(v => v.status === 'pending').length || 0), 0),
-                                    brand: brandRequests.length,
                                     complaints: complaints.filter(c => !c.is_resolved).length,
                                     comments: courseComments.filter(c => !c.is_read || c.replies.some(r => !r.is_read)).length,
                                     paidPayments: payments.filter(p => p.status === 'paid').length,
@@ -64,12 +57,6 @@ const AdminDashboard = () => {
                                     {/* TAB: OVERVIEW */}
                                     <OverviewTab />
 
-                                    {/* TAB: APPROVALS */}
-                                    <ApprovalsTab />
-
-                                    {/* TAB: VALIDATIONS */}
-                                    <ValidationsTab />
-
                                     {/* TAB: USERS */}
 
                                     <UsersTab />
@@ -83,14 +70,8 @@ const AdminDashboard = () => {
                                     {/* TAB: COURSES AND CATEGORIES */}
                                     <CoursesTab />
 
-                                    {/* TAB: BOOKS */}
-                                    <BooksTab />
-
                                     {/* TAB: COUPONS */}
                                     <CouponsTab />
-
-                                    {/* TAB: BRAND REQUESTS */}
-                                    <BrandTab />
 
                                     {/* TAB: COMPLAINTS */}
                                     <ComplaintsTab />

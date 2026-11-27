@@ -4,7 +4,6 @@ import Footer from "@/components/Footer";
 import CoursesHero from "@/components/courses/CoursesHero";
 import CoursesFilters from "@/components/courses/CoursesFilters";
 import CoursesGrid from "@/components/courses/CoursesGrid";
-import CoursesPromoBanner from "@/components/courses/CoursesPromoBanner";
 
 export interface Category {
   id: number;
@@ -97,7 +96,6 @@ const Courses = () => {
             </div>
           </div>
         </section>
-        <CoursesPromoBanner />
       </main>
       <Footer />
     </div>

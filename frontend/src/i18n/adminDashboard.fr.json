@@ -104,9 +104,9 @@
     "overview": {
       "heading": "Statistiques Globales",
       "totalUsers": "Membres Inscrits",
-      "pendingTeachers": "Formateurs en attente",
       "activeCourses": "Formations Actives",
-      "brandRequests": "Demandes de Marque"
+      "paidSales": "Ventes confirmées",
+      "openComplaints": "Réclamations ouvertes"
     },
     "approvals": {
       "heading": "Formateurs en attente de vérification",

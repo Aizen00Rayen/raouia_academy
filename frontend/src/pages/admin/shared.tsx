@@ -1,7 +1,7 @@
 // Types and helpers shared by the admin dashboard modules (extracted from AdminDashboard.tsx).
 import { Trash2, Tags } from "lucide-react";
 
-export const ADMIN_TABS = ["overview", "approvals", "validations", "users", "payments", "stats", "courses", "books", "coupons", "brand", "complaints", "comments"] as const;
+export const ADMIN_TABS = ["overview", "users", "payments", "stats", "courses", "coupons", "complaints", "comments"] as const;
 import type { DetailedStats } from "@/components/admin/StatsTab";
 
 export interface User {

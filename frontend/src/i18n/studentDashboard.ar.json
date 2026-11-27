@@ -7,7 +7,6 @@
     },
     "tabs": {
       "courses": "تكويناتي",
-      "books": "كتبي",
       "catalogue": "الكتالوج",
       "profile": "ملفي الشخصي",
       "messages": "رسائلي"
@@ -25,13 +24,6 @@
       "certificate": "الشهادة",
       "continue": "متابعة",
       "start": "بدء"
-    },
-    "books": {
-      "emptyTitle": "لا يوجد أي كتاب مُشترى.",
-      "emptyDesc": "استكشفي كتالوج كتبنا.",
-      "viewBooks": "عرض الكتب",
-      "byAuthor": "بقلم {{author}}",
-      "readBook": "قراءة الكتاب"
     },
     "catalogue": {
       "searchPlaceholder": "ابحثي عن تكوين...",

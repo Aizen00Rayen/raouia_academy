@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { clearSession } from "@/lib/auth";
 import { useUrlTab } from "@/lib/useUrlTab";
 import type { DetailedStats } from "@/components/admin/StatsTab";
-import { ADMIN_TABS, Book, BrandRequest, Category, Complaint, Coupon, Course, CourseComment, Payment, Stats, Teacher, User, UserDetail } from "./shared";
+import { ADMIN_TABS, Category, Complaint, Coupon, Course, CourseComment, Payment, Stats, Teacher, User, UserDetail } from "./shared";
 
 /** All admin dashboard state and actions, shared with the tab modules via context. */
 export function useAdminDashboard() {
@@ -16,9 +16,7 @@ export function useAdminDashboard() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
-  const [brandRequests, setBrandRequests] = useState<BrandRequest[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
-  const [books, setBooks] = useState<Book[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,15 +35,6 @@ export function useAdminDashboard() {
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [newCategoryParentId, setNewCategoryParentId] = useState<string>("");
-
-  const [isAddingBook, setIsAddingBook] = useState(false);
-  const [newBook, setNewBook] = useState({ title: "", price: "", category: "", author: "", description: "" });
-  const [bookCoverFile, setBookCoverFile] = useState<File | null>(null);
-  const [bookPdfFile, setBookPdfFile] = useState<File | null>(null);
-  const [editingBookId, setEditingBookId] = useState<number | null>(null);
-  const [editBookData, setEditBookData] = useState({ title: "", price: "", category: "", author: "", description: "", discount: "0", admin_discount: "0" });
-  const [editBookCoverFile, setEditBookCoverFile] = useState<File | null>(null);
-  const [editBookPdfFile, setEditBookPdfFile] = useState<File | null>(null);
 
   const [editingCourseId, setEditingCourseId] = useState<number | null>(null);
   const [editCourseData, setEditCourseData] = useState({ title: "", price: "", category: "", teacher: "", discount: "0", admin_discount: "0", certificate_title: "" });
@@ -146,15 +135,13 @@ export function useAdminDashboard() {
               return null;
           };
 
-          const [statsData, usersData, coursesData, catsData, brandData, paymentsData, teachersData, booksData, couponsData, complaintsData] = await Promise.all([
+          const [statsData, usersData, coursesData, catsData, paymentsData, teachersData, couponsData, complaintsData] = await Promise.all([
               getRes("/api/stats/"),
               getRes("/api/users/"),
               getRes("/api/courses/"),
               getRes("/api/categories/"),
-              getRes("/api/admin/brand-requests/"),
               getRes("/api/payment/admin-payments/"),
               getRes("/api/teachers/"),
-              getRes("/api/books/"),
               getRes("/api/payment/coupons/"),
               getRes("/api/complaints/"),
           ]);
@@ -163,10 +150,8 @@ export function useAdminDashboard() {
           if (usersData) setUsers(Array.isArray(usersData) ? usersData : usersData.results || []);
           if (coursesData) setCourses(Array.isArray(coursesData) ? coursesData : coursesData.results || []);
           if (catsData) setCategories(Array.isArray(catsData) ? catsData : catsData.results || []);
-          if (brandData) setBrandRequests(Array.isArray(brandData) ? brandData : brandData.results || []);
           if (paymentsData) setPayments(Array.isArray(paymentsData) ? paymentsData : paymentsData.results || []);
           if (teachersData) setTeachers(Array.isArray(teachersData) ? teachersData : teachersData.results || []);
-          if (booksData) setBooks(Array.isArray(booksData) ? booksData : booksData.results || []);
           if (couponsData) setCoupons(Array.isArray(couponsData) ? couponsData : couponsData.results || []);
           if (complaintsData) setComplaints(Array.isArray(complaintsData) ? complaintsData : complaintsData.results || []);
           fetchComments();
@@ -749,82 +734,6 @@ export function useAdminDashboard() {
       return t("adminDashboard.courses.durationMinutes", { minutes });
   };
 
-  const handleAddBook = async () => {
-      if (!newBook.title || !newBook.price) return;
-      const formData = new FormData();
-      formData.append("title", newBook.title);
-      formData.append("price_dzd", newBook.price);
-      formData.append("description", newBook.description);
-      formData.append("author", newBook.author);
-      if (newBook.category) formData.append("category", newBook.category);
-      if (bookCoverFile) formData.append("cover_image", bookCoverFile);
-      if (bookPdfFile) formData.append("book_file", bookPdfFile);
-      try {
-          const response = await fetch("/api/books/", {
-              method: "POST",
-              headers: { "Authorization": `Bearer ${localStorage.getItem("access_token")}` },
-              body: formData
-          });
-          if (handleAuthError(response)) return;
-          if (response.ok) {
-              setBooks([await response.json(), ...books]);
-              toast({ title: t("adminDashboard.common.success"), description: t("adminDashboard.toasts.bookAddedDesc") });
-              setNewBook({ title: "", price: "", category: "", author: "", description: "" });
-              setBookCoverFile(null); setBookPdfFile(null); setIsAddingBook(false);
-          } else {
-              const err = await response.json();
-              toast({ variant: "destructive", title: t("adminDashboard.common.error"), description: t("adminDashboard.common.dataCheckError", { error: JSON.stringify(err) }) });
-          }
-      } catch { toast({ variant: "destructive", title: t("adminDashboard.common.error"), description: t("adminDashboard.common.networkError") }); }
-  };
-
-  const handleUpdateBook = async () => {
-      if (!editingBookId || !editBookData.title || !editBookData.price) return;
-      const formData = new FormData();
-      formData.append("title", editBookData.title);
-      formData.append("price_dzd", editBookData.price);
-      formData.append("discount_percent", editBookData.discount || "0");
-      formData.append("admin_discount_percent", editBookData.admin_discount || "0");
-      formData.append("description", editBookData.description);
-      formData.append("author", editBookData.author);
-      if (editBookData.category) formData.append("category", editBookData.category);
-      else formData.append("category", "");
-      if (editBookCoverFile) formData.append("cover_image", editBookCoverFile);
-      if (editBookPdfFile) formData.append("book_file", editBookPdfFile);
-      try {
-          const response = await fetch(`/api/books/${editingBookId}/`, {
-              method: "PATCH",
-              headers: { "Authorization": `Bearer ${localStorage.getItem("access_token")}` },
-              body: formData
-          });
-          if (handleAuthError(response)) return;
-          if (response.ok) {
-              const updated = await response.json();
-              setBooks(books.map(b => b.id === editingBookId ? { ...b, ...updated } : b));
-              toast({ title: t("adminDashboard.common.success"), description: t("adminDashboard.toasts.bookUpdatedDesc") });
-              setEditingBookId(null);
-          } else {
-              toast({ variant: "destructive", title: t("adminDashboard.common.error"), description: t("adminDashboard.toasts.bookUpdateErrorDesc") });
-          }
-      } catch { toast({ variant: "destructive", title: t("adminDashboard.common.error"), description: t("adminDashboard.common.networkError") }); }
-  };
-
-  const deleteBook = async (id: number) => {
-      try {
-          const response = await fetch(`/api/books/${id}/`, {
-              method: "DELETE",
-              headers: getHeaders()
-          });
-          if (handleAuthError(response)) return;
-          if (response.ok) {
-              setBooks(books.filter(b => b.id !== id));
-              toast({ title: t("adminDashboard.common.success"), description: t("adminDashboard.toasts.bookDeletedDesc") });
-          } else {
-              toast({ variant: "destructive", title: t("adminDashboard.common.error"), description: t("adminDashboard.toasts.bookDeleteErrorDesc") });
-          }
-      } catch { toast({ variant: "destructive", title: t("adminDashboard.common.error"), description: t("adminDashboard.common.networkError") }); }
-  };
-
   const pendingUsers = users.filter(u => !u.is_approved);
   const approvedUsers = users.filter(u => u.is_approved);
   const totalRevenue = payments.filter(p => p.status === 'paid').reduce((sum, p) => sum + parseFloat(p.amount || '0'), 0);
@@ -915,12 +824,8 @@ export function useAdminDashboard() {
     setCategories,
     teachers,
     setTeachers,
-    brandRequests,
-    setBrandRequests,
     payments,
     setPayments,
-    books,
-    setBooks,
     coupons,
     setCoupons,
     complaints,
@@ -951,22 +856,6 @@ export function useAdminDashboard() {
     setNewCategoryName,
     newCategoryParentId,
     setNewCategoryParentId,
-    isAddingBook,
-    setIsAddingBook,
-    newBook,
-    setNewBook,
-    bookCoverFile,
-    setBookCoverFile,
-    bookPdfFile,
-    setBookPdfFile,
-    editingBookId,
-    setEditingBookId,
-    editBookData,
-    setEditBookData,
-    editBookCoverFile,
-    setEditBookCoverFile,
-    editBookPdfFile,
-    setEditBookPdfFile,
     editingCourseId,
     setEditingCourseId,
     editCourseData,
@@ -1028,9 +917,6 @@ export function useAdminDashboard() {
     setPreviewVideo,
     handleVideoDrop,
     formatDuration,
-    handleAddBook,
-    handleUpdateBook,
-    deleteBook,
     pendingUsers,
     approvedUsers,
     totalRevenue,

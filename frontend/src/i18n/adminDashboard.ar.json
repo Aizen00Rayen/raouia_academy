@@ -104,9 +104,9 @@
     "overview": {
       "heading": "الإحصائيات العامة",
       "totalUsers": "الأعضاء المسجلون",
-      "pendingTeachers": "مدرّبون في انتظار الموافقة",
       "activeCourses": "الدورات النشطة",
-      "brandRequests": "طلبات العلامة التجارية"
+      "paidSales": "مبيعات مؤكدة",
+      "openComplaints": "شكاوى مفتوحة"
     },
     "approvals": {
       "heading": "مدرّبون في انتظار التحقق",

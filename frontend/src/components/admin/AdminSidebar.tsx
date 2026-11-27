@@ -1,6 +1,6 @@
 import {
-    CheckCircle, Clock, Users, BookOpen, MessageSquare, LayoutDashboard,
-    CreditCard, TrendingUp, Ticket, AlertTriangle, Building2, Library,
+    Users, BookOpen, MessageSquare, LayoutDashboard,
+    CreditCard, TrendingUp, Ticket, AlertTriangle,
     ChevronDown, PanelLeftClose, PanelLeftOpen, LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -21,9 +21,6 @@ interface SidebarSectionDef {
 }
 
 export interface AdminSidebarCounts {
-    pendingUsers: number;
-    validations: number;
-    brand: number;
     complaints: number;
     comments: number;
     paidPayments: number;
@@ -87,16 +84,12 @@ const AdminSidebar = ({ sidebarCollapsed, onToggleCollapse, collapsedSections, o
             { value: "overview", icon: LayoutDashboard, labelKey: "adminDashboard.sidebar.overview" },
         ] },
         { key: "toProcess", labelKey: "adminDashboard.sidebar.sectionToProcess", items: [
-            { value: "approvals", icon: Clock, labelKey: "adminDashboard.sidebar.approvals", count: counts.pendingUsers },
-            { value: "validations", icon: CheckCircle, labelKey: "adminDashboard.sidebar.validations", count: counts.validations },
-            { value: "brand", icon: Building2, labelKey: "adminDashboard.sidebar.brand", count: counts.brand, tone: "neutral" },
             { value: "complaints", icon: AlertTriangle, labelKey: "adminDashboard.sidebar.complaints", count: counts.complaints },
             { value: "comments", icon: MessageSquare, labelKey: "adminDashboard.sidebar.comments", count: counts.comments },
         ] },
         { key: "management", labelKey: "adminDashboard.sidebar.sectionManagement", items: [
             { value: "users", icon: Users, labelKey: "adminDashboard.sidebar.users" },
             { value: "courses", icon: BookOpen, labelKey: "adminDashboard.sidebar.courses" },
-            { value: "books", icon: Library, labelKey: "adminDashboard.sidebar.books" },
             { value: "coupons", icon: Ticket, labelKey: "adminDashboard.sidebar.coupons" },
         ] },
         { key: "finance", labelKey: "adminDashboard.sidebar.sectionFinance", items: [

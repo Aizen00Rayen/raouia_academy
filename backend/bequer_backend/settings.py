@@ -48,6 +48,11 @@ def _env_list(name, default):
 BRAND_NAME = os.environ.get('BRAND_NAME', 'Raouia Academy')
 SITE_DOMAIN = os.environ.get('SITE_DOMAIN', 'academy.raouia.makeup')
 
+# Raouia Academy has a single instructor, so these multi-tenant theBequer
+# features are off. The code and tables stay, so they can be re-enabled.
+ALLOW_TEACHER_SIGNUP = os.environ.get('ALLOW_TEACHER_SIGNUP', 'False') == 'True'
+ENABLE_BRAND_REQUESTS = os.environ.get('ENABLE_BRAND_REQUESTS', 'False') == 'True'
+
 ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', [SITE_DOMAIN, f"www.{SITE_DOMAIN}", "localhost", "127.0.0.1"])
 
 

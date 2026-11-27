@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Course } from "@/pages/Courses";
 import { priceInfo } from "@/lib/price";
 import CourseFaq from "@/components/courses/CourseFaq";
+import { BRAND } from "@/config/brand";
 import { useTranslation } from "react-i18next";
 
 const WILAYAS = [
@@ -58,7 +59,7 @@ const CourseDetail = () => {
     } | null>(null);
     const [couponLoading, setCouponLoading] = useState(false);
 
-    useEffect(() => { if (course) document.title = `${course.title} — The Bequer`; }, [course]);
+    useEffect(() => { if (course) document.title = `${course.title} — ${BRAND.name}`; }, [course]);
 
     // Show a compact buy bar once the purchase card has scrolled out of view.
     const [buyCardEl, setBuyCardEl] = useState<HTMLDivElement | null>(null);

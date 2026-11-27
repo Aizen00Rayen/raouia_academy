@@ -216,6 +216,8 @@ class GoogleAuthView(APIView):
         username = str(request.data.get('username') or '').strip()
         full_name = str(request.data.get('full_name') or '').strip()[:255]
         requested_role = request.data.get('role') if request.data.get('role') in ('student', 'teacher') else None
+        if requested_role == 'teacher' and not settings.ALLOW_TEACHER_SIGNUP:
+            requested_role = None  # single-instructor academy: everyone signs up as a student
         is_registration_attempt = bool(username or full_name)
 
         user = CustomUser.objects.filter(google_sub=google_sub).first()

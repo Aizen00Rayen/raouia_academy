@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { LEGAL } from "@/lib/legal";
+import { BRAND } from "@/config/brand";
 import { LEGAL_DOCS, type LegalDocKey } from "@/lib/legalContent";
 
 const LINKS: { key: LegalDocKey; to: string }[] = [
@@ -17,7 +18,7 @@ const Legal = ({ doc }: { doc: LegalDocKey }) => {
   const content = LEGAL_DOCS[doc];
 
   useEffect(() => {
-    document.title = `${content.title} — The Bequer`;
+    document.title = `${content.title} — ${BRAND.name}`;
     window.scrollTo(0, 0);
   }, [content.title]);
 

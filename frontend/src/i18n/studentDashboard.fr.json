@@ -7,7 +7,6 @@
     },
     "tabs": {
       "courses": "Mes Formations",
-      "books": "Mes Livres",
       "catalogue": "Catalogue",
       "profile": "Mon Profil",
       "messages": "Mes Messages"
@@ -25,13 +24,6 @@
       "certificate": "Certificat",
       "continue": "Continuer",
       "start": "Commencer"
-    },
-    "books": {
-      "emptyTitle": "Aucun livre acheté.",
-      "emptyDesc": "Explorez notre catalogue de livres.",
-      "viewBooks": "Voir les livres",
-      "byAuthor": "par {{author}}",
-      "readBook": "Lire le livre"
     },
     "catalogue": {
       "searchPlaceholder": "Rechercher une formation...",

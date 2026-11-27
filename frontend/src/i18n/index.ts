@@ -4,8 +4,6 @@ import fr from "./fr.json";
 import ar from "./ar.json";
 import studentDashboardFr from "./studentDashboard.fr.json";
 import studentDashboardAr from "./studentDashboard.ar.json";
-import teacherDashboardFr from "./teacherDashboard.fr.json";
-import teacherDashboardAr from "./teacherDashboard.ar.json";
 import adminDashboardFr from "./adminDashboard.fr.json";
 import adminDashboardAr from "./adminDashboard.ar.json";
 import { BRAND } from "@/config/brand";
@@ -16,8 +14,8 @@ const savedLang = (typeof window !== "undefined" && localStorage.getItem(STORAGE
 
 i18n.use(initReactI18next).init({
   resources: {
-    fr: { translation: { ...fr, ...studentDashboardFr, ...teacherDashboardFr, ...adminDashboardFr } },
-    ar: { translation: { ...ar, ...studentDashboardAr, ...teacherDashboardAr, ...adminDashboardAr } },
+    fr: { translation: { ...fr, ...studentDashboardFr, ...adminDashboardFr } },
+    ar: { translation: { ...ar, ...studentDashboardAr, ...adminDashboardAr } },
   },
   lng: savedLang,
   fallbackLng: BRAND.defaultLanguage,

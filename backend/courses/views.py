@@ -98,6 +98,13 @@ class VideoLessonViewSet(viewsets.ModelViewSet):
             return [permissions.AllowAny()]
         return [IsAdminOrApprovedTeacher(), IsVideoCourseOwnerOrAdmin()]
 
+    def perform_create(self, serializer):
+        # The academy's own uploads go live at once; only teacher uploads wait for review.
+        if is_admin(self.request.user):
+            serializer.save(status='approved')
+        else:
+            serializer.save()
+
     def perform_destroy(self, instance):
         audit(self.request, 'video.delete', instance, title=instance.title, course_id=instance.course_id)
         instance.delete()

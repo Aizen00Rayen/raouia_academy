@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Users, BookOpen, GraduationCap, ArrowRight } from "lucide-react";
+import { Users, BookOpen, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -26,7 +26,6 @@ const HeroSection = () => {
     ? [
         { icon: Users, label: t("home.hero.statStudents"), value: fmt(counts.students) },
         { icon: BookOpen, label: t("home.hero.statCourses"), value: fmt(counts.courses) },
-        { icon: GraduationCap, label: t("home.hero.statTeachers"), value: fmt(counts.teachers) },
       ].filter((s) => s.value !== "0")
     : [];
 
@@ -71,10 +70,10 @@ const HeroSection = () => {
               <Button
                 size="lg"
                 variant="outline"
-                onClick={() => navigate("/brand")}
+                onClick={() => navigate("/about")}
                 className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 text-base font-semibold px-8 h-12 rounded-xl bg-transparent"
               >
-                {t("home.hero.ctaBrand")}
+                {t("home.hero.ctaAbout")}
               </Button>
             </div>
           </motion.div>
