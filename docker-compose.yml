@@ -1,3 +1,7 @@
+# Project name: containers are raouia-academy-db-1, -backend-1, -frontend-1.
+# (Dokploy passes its own -p name, which takes priority.)
+name: raouia-academy
+
 services:
   db:
     image: postgres:15-alpine

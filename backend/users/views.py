@@ -39,7 +39,7 @@ def _user_payload(user):
     }
 
 
-REFRESH_COOKIE = 'bq_refresh'
+REFRESH_COOKIE = 'ra_refresh'
 
 
 def set_refresh_cookie(response, refresh_token):

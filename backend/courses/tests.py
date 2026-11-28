@@ -22,7 +22,7 @@ from courses.models import (
 )
 from courses import payment_views
 
-MEDIA = tempfile.mkdtemp(prefix="bequer-test-media-")
+MEDIA = tempfile.mkdtemp(prefix="raouia-test-media-")
 MP4_BYTES = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 64
 
 

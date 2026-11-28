@@ -23,29 +23,29 @@ class RefreshCookieTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn("access", r.data)
         self.assertNotIn("refresh", r.data)  # never exposed to JavaScript
-        cookie = r.cookies["bq_refresh"]
+        cookie = r.cookies["ra_refresh"]
         self.assertTrue(cookie["httponly"])
         self.assertEqual(cookie["samesite"], "Strict")
         self.assertEqual(cookie["path"], "/api/auth/")
 
     def test_refresh_with_cookie_rotates_and_blacklists(self):
         self.login()
-        old = self.c.cookies["bq_refresh"].value
+        old = self.c.cookies["ra_refresh"].value
         r = self.c.post("/api/auth/refresh/", {}, format="json")
         self.assertEqual(r.status_code, 200)
         self.assertIn("access", r.data)
         self.assertNotIn("refresh", r.data)
-        self.assertNotEqual(self.c.cookies["bq_refresh"].value, old)
+        self.assertNotEqual(self.c.cookies["ra_refresh"].value, old)
         # The previous refresh token is dead.
         r = APIClient().post("/api/auth/refresh/", {"refresh": old}, format="json")
         self.assertEqual(r.status_code, 401)
 
     def test_logout_revokes_cookie_token(self):
         self.login()
-        token = self.c.cookies["bq_refresh"].value
+        token = self.c.cookies["ra_refresh"].value
         r = self.c.post("/api/auth/logout/", {}, format="json")
         self.assertEqual(r.status_code, 205)
-        self.assertEqual(r.cookies["bq_refresh"].value, "")
+        self.assertEqual(r.cookies["ra_refresh"].value, "")
         self.assertEqual(APIClient().post("/api/auth/refresh/", {"refresh": token}, format="json").status_code, 401)
 
     def test_no_cookie_means_401(self):

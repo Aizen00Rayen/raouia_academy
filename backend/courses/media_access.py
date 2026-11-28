@@ -21,7 +21,7 @@ from django.http import HttpResponse, StreamingHttpResponse
 
 from .permissions import is_admin, owns_course
 
-MEDIA_SIGNING_SALT = 'thebequer.protected-media.v1'
+MEDIA_SIGNING_SALT = 'raouia-academy.protected-media.v1'
 MEDIA_URL_MAX_AGE = getattr(settings, 'PROTECTED_MEDIA_URL_MAX_AGE', 6 * 60 * 60)
 
 _RANGE_RE = re.compile(r'^bytes=(\d*)-(\d*)$', re.I)

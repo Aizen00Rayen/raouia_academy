@@ -158,7 +158,7 @@ Each phase is one PR into `raouia-academy`, with the backend tests and a browser
 | 4 | **Payments** ✅ | Paypart removed; CCP/BaridiMob orders with receipt upload, admin/manager review, manager role. Chargily (card) later | done |
 | 5 | **Accounts & protection** ✅ | Email/password signup, forgot password, session limit, sign-out everywhere | done |
 | 6 | **Launch** | Algerian VPS via Dokploy, `.env` with new secrets, Raouia instructor + admin accounts, upload the 8 lessons, redirects from old Shopify URLs, Meta Pixel, OWASP checklist, handover to Raouia | 1 d |
-| 7 | **Cleanup (optional)** | Rename `bequer_backend` package and containers, README rewrite | 0.5 d |
+| 7 | **Cleanup** ✅ | Django package renamed `raouia_academy`, compose project `raouia-academy`, internal names (`ra_refresh` cookie, signing salt, resume key), README rewritten | done |
 
 ### Phase 1 notes (done)
 - Removed pages: Brand, Books, BookDetail, TeacherProfile, TeacherDashboard, the courses promo banner; admin tabs Approvals, Validations, Books, Brand; teacher i18n files and dead keys.

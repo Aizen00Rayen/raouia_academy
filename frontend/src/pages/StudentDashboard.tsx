@@ -61,7 +61,7 @@ const SecureVideoPlayer = ({
     const almostDoneSent = useRef(false);
     const lastSave = useRef(0);
     // Resume position, remembered per user and per video in this browser.
-    const resumeKey = `bq_resume_${username}_${video.id}`;
+    const resumeKey = `ra_resume_${username}_${video.id}`;
 
     const handleLoadedMetadata = (e: React.SyntheticEvent<HTMLVideoElement>) => {
         almostDoneSent.current = false;

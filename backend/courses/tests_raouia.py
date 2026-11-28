@@ -195,7 +195,7 @@ class AccountTests(_TestCase):
         self.assertEqual(r.status_code, 201, r.data)
         self.assertIn("access", r.data)
         self.assertNotIn("refresh", r.data)  # refresh token only in the HttpOnly cookie
-        self.assertIn("bq_refresh", r.cookies)
+        self.assertIn("ra_refresh", r.cookies)
         user = CustomUser.objects.get(email="sara@example.test")
         self.assertEqual((user.role, user.is_approved, user.username), ("student", True, "sara"))
 
@@ -223,13 +223,13 @@ class AccountTests(_TestCase):
     def test_only_two_devices_stay_signed_in(self):
         self.register()
         user = CustomUser.objects.get(email="sara@example.test")
-        first = self.login("sara").cookies["bq_refresh"].value
+        first = self.login("sara").cookies["ra_refresh"].value
         self.login("sara")
         self.login("sara")
         self.assertEqual(active_sessions(user).count(), 2)
         # The oldest device can no longer refresh.
         c = APIClient()
-        c.cookies["bq_refresh"] = first
+        c.cookies["ra_refresh"] = first
         self.assertEqual(c.post("/api/auth/refresh/").status_code, 401)
 
     def test_admin_is_not_limited(self):

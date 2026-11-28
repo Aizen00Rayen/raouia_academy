@@ -45,10 +45,10 @@ class AuthHardeningTests(TestCase):
     def test_refresh_rotation_and_logout_blacklist(self):
         r = self.login("Correct-Horse-Battery-9")
         self.assertEqual(r.status_code, 200, r.content)
-        refresh = r.cookies["bq_refresh"].value   # HttpOnly cookie since Phase 4
+        refresh = r.cookies["ra_refresh"].value   # HttpOnly cookie since Phase 4
         r2 = APIClient().post("/api/auth/refresh/", {"refresh": refresh}, format="json")
         self.assertEqual(r2.status_code, 200)
-        new_refresh = r2.cookies["bq_refresh"].value
+        new_refresh = r2.cookies["ra_refresh"].value
         # The old refresh token is blacklisted after rotation.
         self.assertEqual(APIClient().post("/api/auth/refresh/", {"refresh": refresh}, format="json").status_code, 401)
         # Logout revokes the current one.
