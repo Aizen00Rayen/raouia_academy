@@ -41,7 +41,7 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
 
-from .models import Training, Book, Payment, PaymentSettings, BookPurchase, Enrollment, Coupon, Conversation
+from .models import Training, Payment, PaymentSettings, Enrollment, Coupon, Conversation
 from .audit import audit
 from .pricing import compute_price
 from .permissions import IsAdmin, IsPaymentReviewer, is_admin, is_payment_reviewer
@@ -49,7 +49,7 @@ from .throttles import CouponThrottle, PaymentThrottle
 from .media_access import resolve_media_user, serve_protected_file, signed_media_url
 from .upload_validation import validate_receipt
 from rest_framework.exceptions import ValidationError as DRFValidationError
-from .serializers import BookSerializer, CouponSerializer
+from .serializers import CouponSerializer
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -74,15 +74,11 @@ def _resolve_item(item_type, item_id):
         return None
     if item_type == "course":
         return Training.objects.filter(id=item_id, status=Training.STATUS_APPROVED).first()
-    if item_type == "book":
-        return Book.objects.filter(id=item_id).first()
     return None
 
 
 def _already_owned(user, item_type, item) -> bool:
-    if item_type == "course":
-        return Enrollment.objects.filter(student=user, course=item, is_approved=True).exists()
-    return BookPurchase.objects.filter(user=user, book=item).exists()
+    return Enrollment.objects.filter(student=user, course=item, is_approved=True).exists()
 
 
 def _clean(value, max_len):
@@ -298,7 +294,7 @@ def reject_order(request, pk):
 
 
 def _grant_access(payment: Payment):
-    """Grant course enrollment or book access based on a PAID payment record.
+    """Grant course enrollment based on a PAID payment record.
     Runs inside approve_order's transaction: any error rolls the payment back to pending."""
     user = payment.user
     if payment.item_type == Payment.TYPE_COURSE:
@@ -307,19 +303,6 @@ def _grant_access(payment: Payment):
         teacher_id = Training.objects.filter(id=payment.item_id).values_list("teacher_id", flat=True).first()
         if teacher_id and teacher_id != user.id:
             Conversation.objects.get_or_create(student=user, teacher_id=teacher_id)
-    elif payment.item_type == Payment.TYPE_BOOK:
-        BookPurchase.objects.get_or_create(user=user, book_id=payment.item_id)
-        logger.info("Book purchase recorded: user=%s book=%s payment=%s", user.id, payment.item_id, payment.id)
-
-
-# ─── My Purchased Books ────────────────────────────────────────────────────────
-@api_view(["GET"])
-@permission_classes([permissions.IsAuthenticated])
-def my_purchased_books(request):
-    """Returns all books purchased by the authenticated user."""
-    purchases = BookPurchase.objects.filter(user=request.user).select_related("book")
-    books = [p.book for p in purchases]
-    return Response(BookSerializer(books, many=True, context={"request": request}).data)
 
 
 @api_view(["GET"])
@@ -385,15 +368,11 @@ def _resolve_item_titles(payments):
     Payment.item_id is a plain IntegerField (not a FK), so titles can't be select_related.
     """
     course_ids = [p.item_id for p in payments if p.item_type == Payment.TYPE_COURSE]
-    book_ids = [p.item_id for p in payments if p.item_type == Payment.TYPE_BOOK]
     courses = dict(Training.objects.filter(id__in=course_ids).values_list("id", "title"))
-    books = dict(Book.objects.filter(id__in=book_ids).values_list("id", "title"))
 
     def title_for(p):
         if p.item_type == Payment.TYPE_COURSE:
             return courses.get(p.item_id, f"Formation #{p.item_id}")
-        if p.item_type == Payment.TYPE_BOOK:
-            return books.get(p.item_id, f"Livre #{p.item_id}")
         return f"#{p.item_id}"
 
     return title_for
@@ -546,22 +525,6 @@ def admin_detailed_stats(request):
     for c in course_sales:
         c["revenue"] = course_revenue_map.get(c["id"], 0.0)
 
-    # Top-selling books: purchase count + revenue
-    book_sales = list(
-        Book.objects.annotate(sales_count=Count("purchases"))
-        .order_by("-sales_count")[:10]
-        .values("id", "title", "sales_count")
-    )
-    book_ids = [b["id"] for b in book_sales]
-    book_revenue_map = {
-        r["item_id"]: float(r["revenue"])
-        for r in Payment.objects.filter(
-            status=Payment.PAID, item_type=Payment.TYPE_BOOK, item_id__in=book_ids
-        ).values("item_id").annotate(revenue=Sum("amount"))
-    }
-    for b in book_sales:
-        b["revenue"] = book_revenue_map.get(b["id"], 0.0)
-
     # Top students by total paid spend
     top_students_rows = (
         Payment.objects.filter(status=Payment.PAID)
@@ -579,10 +542,9 @@ def admin_detailed_stats(request):
         for r in top_students_rows
     ]
 
-    # Revenue split by item type (course vs book)
+    # Revenue split by item type
     revenue_by_type = list(
         Payment.objects.filter(status=Payment.PAID)
-        .exclude(item_type=Payment.TYPE_CONVERSATION)
         .values("item_type")
         .annotate(total=Sum("amount"))
     )
@@ -610,38 +572,16 @@ def admin_detailed_stats(request):
         if signups_last_month else None
     )
 
-    # Top-earning teachers (Payment.item_id isn't a FK, so join via a two-step lookup)
-    paid_course_payments = (
-        Payment.objects.filter(status=Payment.PAID, item_type=Payment.TYPE_COURSE)
-        .values("item_id").annotate(revenue=Sum("amount"))
-    )
-    course_teacher_map = dict(Training.objects.values_list("id", "teacher_id"))
-    teacher_revenue = {}
-    for row in paid_course_payments:
-        tid = course_teacher_map.get(row["item_id"])
-        if tid:
-            teacher_revenue[tid] = teacher_revenue.get(tid, 0.0) + float(row["revenue"])
-    teacher_names = dict(User.objects.filter(id__in=teacher_revenue.keys()).values_list("id", "full_name"))
-    top_teachers = sorted(
-        [
-            {"teacher_id": tid, "name": teacher_names.get(tid) or f"#{tid}", "revenue": rev}
-            for tid, rev in teacher_revenue.items()
-        ],
-        key=lambda x: -x["revenue"],
-    )[:10]
-
     return Response({
         "revenue_by_month": [{"month": r["month"].strftime("%Y-%m"), "total": float(r["total"])} for r in revenue_by_month],
         "signups_by_month": [{"month": r["month"].strftime("%Y-%m"), "total": r["total"]} for r in signups_by_month],
         "top_courses": course_sales,
-        "top_books": book_sales,
         "top_students": top_students,
         "revenue_by_type": [{"item_type": r["item_type"], "total": float(r["total"])} for r in revenue_by_type],
         "conversion_rate": conversion_rate,
         "avg_order_value": avg_order_value,
         "signups_this_month": signups_this_month,
         "signup_growth_pct": signup_growth_pct,
-        "top_teachers": top_teachers,
     })
 
 
@@ -651,14 +591,14 @@ def admin_detailed_stats(request):
 @throttle_classes([CouponThrottle])
 def validate_coupon(request):
     """
-    Body: { "coupon_code": "ABC10", "item_type": "course"|"book", "item_id": 12 }
+    Body: { "coupon_code": "ABC10", "item_type": "course", "item_id": 12 }
     Returns coupon details + the final price, computed on the server exactly as
-    initiate_payment will charge it. (`original_price` from the client is ignored
+    an order will charge it. (`original_price` from the client is ignored
     when item_id is given; it is kept only for older clients.)
     """
     code      = _clean(request.data.get("coupon_code"), 50).upper()
     item_type = request.data.get("item_type", "")
-    item_type = item_type if item_type in ("course", "book") else None
+    item_type = item_type if item_type == "course" else None
 
     if not code:
         return Response({"error": "Code requis."}, status=400)

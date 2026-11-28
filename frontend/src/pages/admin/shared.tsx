@@ -27,7 +27,6 @@ export interface UserDetail {
         completed_videos: number;
         progress_percent: number;
     }[];
-    book_purchases: { book_id: number; book_title: string; purchased_at: string }[];
     payments: { id: number; item_type: string; item_id: number; amount: string; status: string; created_at: string }[];
 }
 
@@ -99,21 +98,6 @@ export interface Course {
     certificate_title?: string;
 }
 
-export interface Book {
-    id: number;
-    title: string;
-    price_dzd: string;
-    discounted_price?: number;
-    discount_percent: number;
-    admin_discount_percent?: number;
-    author: string;
-    description: string;
-    category: number | null;
-    category_details: Category | null;
-    cover_image: string | null;
-    book_file: string | null;
-}
-
 export interface Coupon {
     id: number;
     code: string;
@@ -129,33 +113,19 @@ export interface Coupon {
     uses_left: number | null;
 }
 
+/** An account that can be set as a course's instructor. */
 export interface Teacher {
-    id: number;
     user_id: number;
     username: string;
+    full_name: string;
     first_name: string;
     last_name: string;
     email: string;
-    speciality: string;
-}
-
-export interface BrandRequest {
-    id: number;
-    full_name: string;
-    email: string;
-    phone: string;
-    brand_name: string;
-    product_category: string;
-    budget: string;
-    description: string;
-    created_at: string;
 }
 
 export interface Stats {
     total_users: number;
-    pending_users: number;
     total_courses: number;
-    brand_requests: number;
 }
 
 export interface Payment {

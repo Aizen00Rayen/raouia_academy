@@ -48,11 +48,6 @@ def _env_list(name, default):
 BRAND_NAME = os.environ.get('BRAND_NAME', 'Raouia Academy')
 SITE_DOMAIN = os.environ.get('SITE_DOMAIN', 'academy.raouia.makeup')
 
-# Raouia Academy has a single instructor, so these multi-tenant (inherited)
-# features are off. The code and tables stay, so they can be re-enabled.
-ALLOW_TEACHER_SIGNUP = os.environ.get('ALLOW_TEACHER_SIGNUP', 'False') == 'True'
-ENABLE_BRAND_REQUESTS = os.environ.get('ENABLE_BRAND_REQUESTS', 'False') == 'True'
-
 ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', [SITE_DOMAIN, f"www.{SITE_DOMAIN}", "localhost", "127.0.0.1"])
 
 
@@ -72,7 +67,6 @@ INSTALLED_APPS = [
     'axes',
     'users',
     'courses',
-    'brand',
 ]
 
 AUTH_USER_MODEL = 'users.CustomUser'
@@ -102,7 +96,6 @@ REST_FRAMEWORK = {
         'token_refresh': '120/min',
         'coupon': '10/min',
         'payment': '10/hour',
-        'brand_request': '10/hour',
         'write_text': '30/min',
     },
     # Requests reach Django through nginx, which sets X-Forwarded-For to the

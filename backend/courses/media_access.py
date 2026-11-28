@@ -1,4 +1,4 @@
-"""Access control and delivery for protected media (course videos, book PDFs).
+"""Access control and delivery for protected media (course videos, course PDFs, payment receipts).
 
 Protected files are never addressed by their storage path. The API hands out
 short-lived signed URLs bound to (user, resource). The stream/download views
@@ -77,13 +77,6 @@ def can_access_course_content(user, course) -> bool:
     if is_admin(user) or owns_course(user, course):
         return True
     return Enrollment.objects.filter(student=user, course=course, is_approved=True).exists()
-
-
-def can_access_book(user, book) -> bool:
-    from .models import BookPurchase
-    if not (user and user.is_authenticated and user.is_active and user.is_approved):
-        return False
-    return is_admin(user) or BookPurchase.objects.filter(user=user, book=book).exists()
 
 
 def resolve_media_user(request, kind: str, obj_id: int):

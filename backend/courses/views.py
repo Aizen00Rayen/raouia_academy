@@ -11,9 +11,9 @@ from rest_framework.response import Response
 
 from .audit import audit
 from .certificate import format_hours, generate_certificate_pdf
-from .media_access import can_access_book, can_access_course_content, can_access_video, resolve_media_user, serve_protected_file
+from .media_access import can_access_course_content, can_access_video, resolve_media_user, serve_protected_file
 from .models import (
-    Book, BookPurchase, Category, Complaint, Conversation, CourseAttachment, CourseComment, Enrollment,
+    Category, Complaint, Conversation, CourseAttachment, CourseComment, Enrollment,
     Message, Module, Training, VideoLesson, VideoProgress,
 )
 from .permissions import (
@@ -23,7 +23,7 @@ from .permissions import (
 from .throttles import WriteTextThrottle
 from rest_framework.settings import api_settings
 from .serializers import (
-    BookSerializer, CategorySerializer, ComplaintSerializer, ConversationSerializer,
+    CategorySerializer, ComplaintSerializer, ConversationSerializer,
     CourseAttachmentSerializer, CourseCommentSerializer, EnrollmentSerializer, MessageSerializer,
     ModuleSerializer, TrainingSerializer,
     VideoLessonSerializer, VideoProgressSerializer,
@@ -614,33 +614,6 @@ def generate_certificate(request, course_id):
     return response
 
 
-# ─── Books ─────────────────────────────────────────────────────────────────────
-
-class BookViewSet(viewsets.ModelViewSet):
-    serializer_class = BookSerializer
-    permission_classes = [IsAdminOrReadOnly]
-
-    def get_queryset(self):
-        queryset = Book.objects.all()
-        category_id = self.request.query_params.get('category_id')
-        if category_id is not None:
-            ids = _descendant_category_ids(category_id)
-            queryset = queryset.filter(category_id__in=ids) if ids else queryset.none()
-        return queryset
-
-    @action(detail=True, methods=['get'], permission_classes=[permissions.AllowAny])
-    def download(self, request, pk=None):
-        book = self.get_object()
-        user = resolve_media_user(request, 'book', book.id)
-        if user is None:
-            return Response({"error": "Non autorisé. Veuillez vous connecter."}, status=status.HTTP_401_UNAUTHORIZED)
-        if not can_access_book(user, book):
-            return Response({"error": "Accès refusé. Vous devez acheter ce livre pour le télécharger."}, status=status.HTTP_403_FORBIDDEN)
-        if not book.book_file:
-            raise Http404("Aucun fichier PDF associé à ce livre.")
-        return serve_protected_file(request, book.book_file, disposition='inline', content_type='application/pdf')
-
-
 # ─── Public stats (homepage) ───────────────────────────────────────────────────
 
 @api_view(['GET'])
@@ -649,13 +622,12 @@ def public_stats(request):
     """Real platform figures for the homepage (replaces hard-coded marketing numbers).
     Aggregates only, no personal data; cached for 10 minutes."""
     from django.core.cache import cache
-    data = cache.get('public_stats_v1')
+    data = cache.get('public_stats_v2')
     if data is None:
         data = {
             'students': User.objects.filter(role='student', is_active=True).count(),
             'courses': Training.objects.filter(status=Training.STATUS_APPROVED).count(),
             'teachers': User.objects.filter(role='teacher', is_approved=True, is_active=True).count(),
-            'books': Book.objects.count(),
         }
-        cache.set('public_stats_v1', data, 600)
+        cache.set('public_stats_v2', data, 600)
     return Response(data)

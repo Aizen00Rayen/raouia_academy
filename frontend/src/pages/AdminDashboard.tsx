@@ -21,7 +21,7 @@ import CommentsTab from "./admin/tabs/CommentsTab";
 
 const AdminDashboard = () => {
     const admin = useAdminDashboard();
-    const { activeTab, setActiveTab, stats, courses, payments, complaints, loading, selectedUserId, setSelectedUserId, userDetail, setUserDetail, userDetailLoading, courseComments, pendingOrders, sidebarCollapsed, setSidebarCollapsed, collapsedSections, setCollapsedSections, grantCourseId, setGrantCourseId, isGranting, t, grantCourseAccess, pendingUsers } = admin;
+    const { activeTab, setActiveTab, stats, courses, payments, complaints, loading, selectedUserId, setSelectedUserId, userDetail, setUserDetail, userDetailLoading, courseComments, pendingOrders, sidebarCollapsed, setSidebarCollapsed, collapsedSections, setCollapsedSections, grantCourseId, setGrantCourseId, isGranting, t, grantCourseAccess } = admin;
 
     return (
         <AdminContext.Provider value={admin}>
@@ -190,7 +190,7 @@ const AdminDashboard = () => {
                                         {userDetail.payments.map(p => (
                                             <div key={p.id} className="flex items-center justify-between text-sm p-2.5 border-b border-border/50">
                                                 <span>
-                                                    <span className="text-xs px-1.5 py-0.5 rounded bg-secondary/50 mr-2">{p.item_type === 'course' ? t("adminDashboard.userDetail.itemCourse") : p.item_type === 'book' ? t("adminDashboard.userDetail.itemBook") : t("adminDashboard.userDetail.itemOther")}</span>
+                                                    <span className="text-xs px-1.5 py-0.5 rounded bg-secondary/50 mr-2">{p.item_type === 'course' ? t("adminDashboard.userDetail.itemCourse") : t("adminDashboard.userDetail.itemOther")}</span>
                                                     #{p.item_id}
                                                 </span>
                                                 <span className="font-medium">{parseFloat(p.amount).toLocaleString('fr-DZ')} DZD</span>

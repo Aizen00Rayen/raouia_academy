@@ -132,7 +132,7 @@ Add: **CCP/BaridiMob validation queue**, modules editor, session-limit settings,
 | **Limit simultaneous sessions** | no | track active refresh tokens per user; cap (e.g. 2 devices); newest login revokes the oldest; admin can reset |
 | Admin: courses, students, orders, access, stats | yes | trim to scope |
 | Shared admin with funnel (offer 002) | no | same Django admin/users; CRM roles added in the funnel project |
-| VPS in Algeria, SSL, OWASP test | infra ready (Dokploy/Traefik) | deploy + re-run the security checklist from `SECURITY_AND_DESIGN_PLAN.md` |
+| VPS in Algeria, SSL, OWASP test | infra ready (Dokploy/Traefik) | deploy + run the security checks in `LAUNCH_CHECKLIST.md` |
 
 Funnel/CRM (offer 002) is a separate project, but plan its hooks now: a `Lead` model or service, roles `confirmatrice` / `manager` (extend `ROLE_CHOICES`), Meta Pixel + Conversions API (`PageView`, `ViewContent`, `Lead`, `Purchase` sent when a sale is confirmed and access opened), UTM capture on signup.
 

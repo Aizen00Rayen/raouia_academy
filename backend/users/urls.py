@@ -1,8 +1,7 @@
 from django.urls import path
 from .views import (
-    GoogleAuthView, CustomTokenObtainPairView, PendingUsersView,
-    ApproveUserView, AllUsersView, DeleteUserView, StatsView, UserMeView,
-    TeacherProfileView, PublicTeacherProfileView, TeachersListView, AdminUserDetailView,
+    GoogleAuthView, CustomTokenObtainPairView, AllUsersView, DeleteUserView, StatsView, UserMeView,
+    InstructorsListView, AdminUserDetailView,
     ThrottledTokenRefreshView, LogoutView, HealthView, TwoFactorView, UserRoleView,
     RegisterView, ForgotPasswordView, ResetPasswordView, UserLogoutAllView,
 )
@@ -21,8 +20,6 @@ urlpatterns = [
     
     path('users/', AllUsersView.as_view(), name='all_users'),
     path('users/me/', UserMeView.as_view(), name='user_me'),
-    path('users/pending/', PendingUsersView.as_view(), name='pending_users'),
-    path('users/<int:pk>/approve/', ApproveUserView.as_view(), name='approve_user'),
     path('users/<int:pk>/delete/', DeleteUserView.as_view(), name='delete_user'),
     path('users/<int:pk>/role/', UserRoleView.as_view(), name='user_role'),
     path('users/<int:pk>/logout-all/', UserLogoutAllView.as_view(), name='user_logout_all'),
@@ -30,8 +27,6 @@ urlpatterns = [
     
     path('stats/', StatsView.as_view(), name='admin_stats'),
 
-    # Teacher routes
-    path('teacher/profile/', TeacherProfileView.as_view(), name='teacher_profile'),
-    path('teachers/', TeachersListView.as_view(), name='teachers_list'),
-    path('teachers/<int:pk>/', PublicTeacherProfileView.as_view(), name='public_teacher_profile'),
+    # Admin: who can be a course's instructor
+    path('teachers/', InstructorsListView.as_view(), name='instructors_list'),
 ]

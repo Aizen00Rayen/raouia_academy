@@ -1,8 +1,8 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import Training, Category, Module, CourseAttachment, VideoLesson, Enrollment, VideoProgress, CourseComment, Book, BookPurchase, Coupon, Conversation, Message, Complaint
+from .models import Training, Category, Module, CourseAttachment, VideoLesson, Enrollment, VideoProgress, CourseComment, Coupon, Conversation, Message, Complaint
 from .permissions import AdminOnlyFieldsMixin, is_admin, owns_course
-from .media_access import can_access_video, can_access_book, can_access_course_content, signed_media_url
+from .media_access import can_access_video, can_access_course_content, signed_media_url
 from .pricing import MIN_PRICE, compute_price
 from .upload_validation import validate_image, validate_pdf, validate_video
 
@@ -73,6 +73,11 @@ def _validate_owned_course(serializer, course):
     if not (is_admin(user) or owns_course(user, course)):
         raise serializers.ValidationError("Vous ne pouvez modifier que vos propres formations.")
     return course
+
+
+def _display_name(user):
+    """Full name if set (e.g. "Raouia Djendi"), else first + last name, else username."""
+    return (user.full_name or "").strip() or f"{user.first_name} {user.last_name}".strip() or user.username
 
 
 class ModuleSerializer(serializers.ModelSerializer):
@@ -170,7 +175,7 @@ class TrainingSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
         if obj.teacher:
             return {
                 'id': obj.teacher.id,
-                'name': f"{obj.teacher.first_name} {obj.teacher.last_name}".strip() or obj.teacher.username,
+                'name': _display_name(obj.teacher),
                 'username': obj.teacher.username,
             }
         return None
@@ -179,7 +184,7 @@ class TrainingSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
         if obj.submitted_by:
             return {
                 'id': obj.submitted_by.id,
-                'name': f"{obj.submitted_by.first_name} {obj.submitted_by.last_name}".strip() or obj.submitted_by.username,
+                'name': _display_name(obj.submitted_by),
                 'username': obj.submitted_by.username,
             }
         return None
@@ -260,7 +265,7 @@ class MessageSerializer(serializers.ModelSerializer):
         read_only_fields = ['sender', 'sent_at', 'conversation']
 
     def get_sender_name(self, obj):
-        return f"{obj.sender.first_name} {obj.sender.last_name}".strip() or obj.sender.username
+        return _display_name(obj.sender)
 
 
 class ConversationSerializer(serializers.ModelSerializer):
@@ -280,14 +285,14 @@ class ConversationSerializer(serializers.ModelSerializer):
         u = obj.student
         return {
             'id': u.id, 'username': u.username,
-            'name': f"{u.first_name} {u.last_name}".strip() or u.username,
+            'name': _display_name(u),
         }
 
     def get_teacher_details(self, obj):
         u = obj.teacher
         return {
             'id': u.id, 'username': u.username,
-            'name': f"{u.first_name} {u.last_name}".strip() or u.username,
+            'name': _display_name(u),
         }
 
     def get_last_message(self, obj):
@@ -314,71 +319,11 @@ class ComplaintSerializer(serializers.ModelSerializer):
 
     def get_student_details(self, obj):
         u = obj.student
-        return {'id': u.id, 'username': u.username, 'name': f"{u.first_name} {u.last_name}".strip() or u.username}
+        return {'id': u.id, 'username': u.username, 'name': _display_name(u)}
 
     def get_teacher_details(self, obj):
         u = obj.teacher
-        return {'id': u.id, 'username': u.username, 'name': f"{u.first_name} {u.last_name}".strip() or u.username}
-
-
-class BookSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
-    admin_only_fields = ('admin_discount_percent',)
-
-    category_details = CategorySerializer(source='category', read_only=True)
-    discounted_price = serializers.SerializerMethodField()
-
-    class Meta:
-        model = Book
-        fields = ['id', 'title', 'category', 'category_details', 'description', 'author',
-                  'price_dzd', 'discount_percent', 'admin_discount_percent', 'discounted_price', 'cover_image', 'book_file', 'created_at']
-        read_only_fields = ['created_at']
-        extra_kwargs = {
-            'book_file': {'required': False}
-        }
-
-    def get_discounted_price(self, obj):
-        """Exactly what the buyer will be charged (see courses.pricing)."""
-        return float(compute_price(obj))
-
-    def validate_price_dzd(self, value):
-        if value < MIN_PRICE:
-            raise serializers.ValidationError(
-                f"Le prix minimum est de {MIN_PRICE} DZD.")
-        return value
-
-    def validate_discount_percent(self, value):
-        if value > 100:
-            raise serializers.ValidationError("La réduction doit être comprise entre 0 et 100.")
-        return value
-
-    validate_admin_discount_percent = validate_discount_percent
-
-    def validate_cover_image(self, f):
-        return validate_image(f)
-
-    def validate_book_file(self, f):
-        return validate_pdf(f)
-
-    def to_representation(self, instance):
-        data = super().to_representation(instance)
-        if not instance.book_file:
-            data['book_file'] = None
-            return data
-
-        request = self.context.get('request')
-        user = request.user if request and request.user and request.user.is_authenticated else None
-
-        # Only admins or confirmed buyers get a download link, signed for them
-        # and this book only, valid for a few hours.
-        if user and can_access_book(user, instance):
-            data['book_file'] = signed_media_url(
-                request, f"/api/books/{instance.id}/download/", user, 'book', instance.id
-            )
-        else:
-            # Completely conceal the PDF file location from unauthenticated or unpaid users
-            data['book_file'] = None
-
-        return data
+        return {'id': u.id, 'username': u.username, 'name': _display_name(u)}
 
 
 class CouponSerializer(serializers.ModelSerializer):

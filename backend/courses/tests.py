@@ -1,7 +1,8 @@
-"""Security regression tests for Phase 1 of docs/SECURITY_AND_DESIGN_PLAN.md.
+"""Security regression tests: privilege escalation, data leaks, ownership,
+protected media and payment integrity.
 
-Each test replays one of the attack paths that gave paid content away and
-asserts it is now refused. Run: DEBUG=True python manage.py test
+Each test replays an attack path that could give paid content away and
+asserts it is refused. Run: DEBUG=True python manage.py test
 """
 import shutil
 import tempfile
@@ -14,10 +15,10 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from users.models import CustomUser, TeacherProfile
+from users.models import CustomUser
 from courses.media_access import make_media_token
 from courses.models import (
-    Book, BookPurchase, Complaint, Conversation, Coupon, CourseComment, Enrollment,
+    Complaint, Conversation, Coupon, CourseComment, Enrollment,
     Payment, PaymentSettings, Training, VideoLesson, VideoProgress,
 )
 from courses import payment_views
@@ -63,10 +64,6 @@ class SecurityBase(TestCase):
             course=self.course, title="Lesson 1", status="approved",
             video_file=SimpleUploadedFile("lesson.mp4", b"0123456789" * 100, content_type="video/mp4"),
         )
-        self.book = Book.objects.create(
-            title="Paid book", price_dzd=Decimal("3000"),
-            book_file=SimpleUploadedFile("book.pdf", b"%PDF-1.4 secret", content_type="application/pdf"),
-        )
 
     def client_for(self, user=None):
         c = APIClient()
@@ -96,8 +93,8 @@ class PrivilegeEscalationTests(SecurityBase):
 
     def test_admin_only_user_endpoints(self):
         c = self.client_for(self.student)
-        for url in ("/api/users/", "/api/users/pending/", "/api/stats/", f"/api/users/{self.teacher.id}/detail/",
-                    "/api/admin/brand-requests/", "/api/payment/admin-payments/", "/api/payment/coupons/"):
+        for url in ("/api/users/", "/api/stats/", f"/api/users/{self.teacher.id}/detail/", "/api/teachers/",
+                    "/api/payment/admin-payments/", "/api/payment/coupons/"):
             self.assertEqual(c.get(url).status_code, 403, url)
 
     def test_student_cannot_grant_enrollment(self):
@@ -125,11 +122,6 @@ class DataLeakTests(SecurityBase):
         self.assertEqual(r.status_code, 200)
         e.refresh_from_db()
         self.assertTrue(e.is_approved)
-
-    def test_public_teacher_page_shows_only_their_published_courses(self):
-        r = self.client_for().get(f"/api/teachers/{self.other_teacher.id}/")
-        titles = {c["title"] for c in r.data["courses"]}
-        self.assertEqual(titles, {"Other course"})
 
     def test_drafts_not_listed_publicly(self):
         titles = {c["title"] for c in self.client_for().get("/api/courses/").data}
@@ -248,16 +240,6 @@ class ProtectedMediaTests(SecurityBase):
         r = self.client_for(self.admin).get(f"/api/video-lessons/{self.video.id}/stream/")
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r["X-Accel-Redirect"].startswith("/protected-media/course_videos/"))
-
-    def test_book_download_requires_purchase(self):
-        self.assertEqual(self.client_for(self.student).get(f"/api/books/{self.book.id}/download/").status_code, 403)
-        self.assertIsNone(self.client_for(self.student).get(f"/api/books/{self.book.id}/").data["book_file"])
-        BookPurchase.objects.create(user=self.student, book=self.book)
-        url = self.client_for(self.student).get(f"/api/books/{self.book.id}/").data["book_file"]
-        self.assertTrue(url.startswith("/api/") and "?st=" in url, url)
-        r = APIClient().get(url)
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(b"".join(r.streaming_content), b"%PDF-1.4 secret")
 
     def test_progress_requires_enrollment(self):
         r = self.client_for(self.student).post("/api/video-progress/toggle/", {"video_id": self.video.id}, format="json")
@@ -408,10 +390,3 @@ class OwnershipOfUserContentTests(SecurityBase):
         self.assertEqual(c.patch(f"/api/complaints/{complaint.id}/", {"is_resolved": True}, format="json").status_code, 405)
         self.assertEqual(c.post(f"/api/complaints/{complaint.id}/resolve/").status_code, 403)
 
-    def test_teacher_profile_rejects_javascript_links(self):
-        c = self.client_for(self.teacher)
-        r = c.patch("/api/teacher/profile/", {"website": "javascript:alert(document.cookie)"}, format="json")
-        self.assertEqual(r.status_code, 400)
-        r = c.patch("/api/teacher/profile/", {"linkedin": "linkedin.com/in/someone"}, format="json")
-        self.assertEqual(r.status_code, 200, r.data)
-        self.assertEqual(TeacherProfile.objects.get(user=self.teacher).linkedin, "https://linkedin.com/in/someone")

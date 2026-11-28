@@ -13,15 +13,14 @@ from django.http import JsonResponse
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
-from .models import CustomUser, TeacherProfile
-from brand.models import BrandRequest
-from courses.models import Training, Enrollment, VideoProgress, BookPurchase, Payment
+from .models import CustomUser
+from courses.models import Training, Enrollment, VideoProgress, Payment
 from courses.serializers import TrainingSerializer
 from courses.permissions import IsAdmin
 import logging
 
 logger = logging.getLogger(__name__)
-from .serializers import CustomTokenObtainPairSerializer, RegisterSerializer, UserSerializer, TeacherProfileSerializer, username_from_email
+from .serializers import CustomTokenObtainPairSerializer, RegisterSerializer, UserSerializer, username_from_email
 from .sessions import end_all_sessions, enforce_session_limit
 
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -167,7 +166,7 @@ class LogoutView(APIView):
 
 
 class GoogleAuthView(APIView):
-    """Handles both sign-up and sign-in with Google for students and teachers.
+    """Handles both sign-up and sign-in with Google (students).
 
     The frontend obtains a one-time authorization `code` via the popup
     auth-code flow (redirect_uri='postmessage') and posts it here along
@@ -216,10 +215,6 @@ class GoogleAuthView(APIView):
 
         username = str(request.data.get('username') or '').strip()
         full_name = str(request.data.get('full_name') or '').strip()[:255]
-        requested_role = request.data.get('role') if request.data.get('role') in ('student', 'teacher') else None
-        if requested_role == 'teacher' and not settings.ALLOW_TEACHER_SIGNUP:
-            requested_role = None  # single-instructor academy: everyone signs up as a student
-        is_registration_attempt = bool(username or full_name)
 
         user = CustomUser.objects.filter(google_sub=google_sub).first()
         if user is None:
@@ -242,34 +237,18 @@ class GoogleAuthView(APIView):
             else:
                 username = username_from_email(email)
 
-            role = requested_role or 'student'
             user = CustomUser(
                 username=username,
                 email=email,
                 full_name=full_name,
-                role=role,
+                role='student',
                 google_sub=google_sub,
-                # Students get instant access; teachers still require admin approval.
-                is_approved=(role != 'teacher'),
+                is_approved=True,
             )
             user.set_unusable_password()
             user.save()
-        elif is_registration_attempt and requested_role == 'teacher' and user.role != 'teacher':
-            # An existing (e.g. pre-Google-OAuth) account explicitly asking to become a
-            # teacher on the register form. Promote it rather than silently keeping the
-            # old role — it still needs admin approval like any new teacher signup.
-            user.role = 'teacher'
-            user.is_approved = False
-            if full_name:
-                user.full_name = full_name
-            user.save(update_fields=['role', 'is_approved', 'full_name'])
-
-        if not user.is_approved:
-            return Response({
-                'pending_approval': True,
-                'detail': 'Votre compte formateur est en attente de validation par un administrateur.',
-                'user': _user_payload(user),
-            }, status=status.HTTP_200_OK)
+        if not user.is_active:
+            return Response({'detail': 'Ce compte est désactivé.'}, status=status.HTTP_403_FORBIDDEN)
 
         data = _tokens_for(user)
         enforce_session_limit(user, data['refresh'])
@@ -400,27 +379,6 @@ class UserLogoutAllView(APIView):
         audit(request, 'user.logout_all', user, sessions_ended=ended)
         return Response({"sessions_ended": ended})
 
-class PendingUsersView(generics.ListAPIView):
-    permission_classes = (IsAdmin,)
-    serializer_class = UserSerializer
-
-    def get_queryset(self):
-        # Only teachers require admin approval; students get instant access.
-        return CustomUser.objects.filter(is_approved=False, role='teacher')
-
-class ApproveUserView(generics.UpdateAPIView):
-    permission_classes = (IsAdmin,)
-    queryset = CustomUser.objects.all()
-    serializer_class = UserSerializer
-
-    def update(self, request, *args, **kwargs):
-        user = self.get_object()
-        user.is_approved = True
-        user.save(update_fields=['is_approved'])
-        from courses.audit import audit
-        audit(request, 'user.approve', user, role=user.role)
-        return Response({"status": "User approved", "user_id": user.id})
-
 class AllUsersView(generics.ListAPIView):
     permission_classes = (IsAdmin,)
     serializer_class = UserSerializer
@@ -498,15 +456,6 @@ class AdminUserDetailView(APIView):
                 'progress_percent': progress_percent,
             })
 
-        book_purchases_data = [
-            {
-                'book_id': bp.book.id,
-                'book_title': bp.book.title,
-                'purchased_at': bp.purchased_at,
-            }
-            for bp in BookPurchase.objects.filter(user=user).select_related('book')
-        ]
-
         payments_data = [
             {
                 'id': p.id,
@@ -522,7 +471,6 @@ class AdminUserDetailView(APIView):
         return Response({
             'user': UserSerializer(user).data,
             'enrollments': enrollments_data,
-            'book_purchases': book_purchases_data,
             'payments': payments_data,
         })
 
@@ -533,74 +481,23 @@ class StatsView(APIView):
     def get(self, request):
         return Response({
             "total_users": CustomUser.objects.exclude(role='admin').count(),
-            "pending_users": CustomUser.objects.filter(is_approved=False, role='teacher').count(),
             "total_courses": Training.objects.count(),
-            "brand_requests": BrandRequest.objects.count()
         })
 
 
-class TeacherProfileView(APIView):
-    permission_classes = (IsAuthenticated,)
+class InstructorsListView(APIView):
+    """Admin: accounts that can be set as a course's instructor (role teacher)."""
+    permission_classes = (IsAdmin,)
 
     def get(self, request):
-        if request.user.role != 'teacher':
-            return Response({'detail': 'Not a teacher.'}, status=status.HTTP_403_FORBIDDEN)
-        profile, _ = TeacherProfile.objects.get_or_create(user=request.user)
-        serializer = TeacherProfileSerializer(profile, context={'request': request})
-        return Response(serializer.data)
-
-    def patch(self, request):
-        if request.user.role != 'teacher':
-            return Response({'detail': 'Not a teacher.'}, status=status.HTTP_403_FORBIDDEN)
-        profile, _ = TeacherProfile.objects.get_or_create(user=request.user)
-        # first_name/last_name are validated by the serializer before being applied below.
-        serializer = TeacherProfileSerializer(
-            profile, data=request.data,
-            partial=True, context={'request': request}
-        )
-        if serializer.is_valid():
-            serializer.save()
-            # Also update first_name / last_name on the user if provided
-            user = request.user
-            changed = False
-            for field in ('first_name', 'last_name'):
-                if field in serializer.validated_data:
-                    setattr(user, field, serializer.validated_data[field])
-                    changed = True
-            if changed:
-                user.save(update_fields=['first_name', 'last_name'])
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-class PublicTeacherProfileView(APIView):
-    permission_classes = (AllowAny,)
-
-    def get(self, request, pk):
-        try:
-            teacher = CustomUser.objects.get(pk=pk, role='teacher', is_approved=True, is_active=True)
-        except CustomUser.DoesNotExist:
-            return Response({'detail': 'Teacher not found.'}, status=status.HTTP_404_NOT_FOUND)
-        
-        profile, _ = TeacherProfile.objects.get_or_create(user=teacher)
-        profile_data = TeacherProfileSerializer(profile, context={'request': request}).data
-        # Only this teacher's published courses (previously: every course on the platform,
-        # including pending/rejected drafts of other teachers).
-        courses = Training.objects.filter(teacher=teacher, status=Training.STATUS_APPROVED)
-        courses_data = TrainingSerializer(courses, many=True, context={'request': request}).data
-        return Response({
-            'profile': profile_data,
-            'courses': courses_data,
-        })
-
-
-class TeachersListView(APIView):
-    permission_classes = (AllowAny,)
-
-    def get(self, request):
-        teachers = CustomUser.objects.filter(role='teacher', is_approved=True)
-        result = []
-        for t in teachers:
-            profile, _ = TeacherProfile.objects.get_or_create(user=t)
-            result.append(TeacherProfileSerializer(profile, context={'request': request}).data)
-        return Response(result)
+        return Response([
+            {
+                'user_id': u.id,
+                'username': u.username,
+                'full_name': u.full_name,
+                'first_name': u.first_name,
+                'last_name': u.last_name,
+                'email': u.email,
+            }
+            for u in CustomUser.objects.filter(role='teacher', is_active=True).order_by('full_name', 'username')
+        ])

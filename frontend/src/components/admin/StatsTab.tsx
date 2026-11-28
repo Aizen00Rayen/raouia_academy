@@ -8,18 +8,14 @@ import { TrendingUp, Users, Percent, ShoppingCart, Loader2 } from "lucide-react"
 export interface MonthPoint { month: string; total: number }
 export interface SignupMonthPoint { month: string; total: number }
 export interface TopCourse { id: number; title: string; sales_count: number; revenue: number }
-export interface TopBook { id: number; title: string; sales_count: number; revenue: number }
 export interface TopStudent { user_id: number; name: string; total_spent: number; orders: number }
-export interface TopTeacher { teacher_id: number; name: string; revenue: number }
 export interface RevenueByType { item_type: string; total: number }
 
 export interface DetailedStats {
     revenue_by_month: MonthPoint[];
     signups_by_month: SignupMonthPoint[];
     top_courses: TopCourse[];
-    top_books: TopBook[];
     top_students: TopStudent[];
-    top_teachers: TopTeacher[];
     revenue_by_type: RevenueByType[];
     conversion_rate: number;
     avg_order_value: number;
@@ -60,8 +56,8 @@ const StatsTab = ({ detailedStats, loading }: StatsTabProps) => {
     }
 
     const {
-        revenue_by_month, signups_by_month, top_courses, top_books,
-        top_students, top_teachers, revenue_by_type,
+        revenue_by_month, signups_by_month, top_courses,
+        top_students, revenue_by_type,
         conversion_rate, avg_order_value, signups_this_month, signup_growth_pct,
     } = detailedStats;
 
@@ -130,14 +126,7 @@ const StatsTab = ({ detailedStats, loading }: StatsTabProps) => {
                     rows={top_courses.map((c) => ({ title: c.title, sales: c.sales_count, revenue: c.revenue }))}
                     t={t}
                 />
-                <RankedTable
-                    heading={t("adminDashboard.stats.topBooks")}
-                    rows={top_books.map((b) => ({ title: b.title, sales: b.sales_count, revenue: b.revenue }))}
-                    t={t}
-                />
-            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="p-5 border border-border rounded-xl bg-background/50 overflow-x-auto">
                     <h3 className="font-semibold mb-4">{t("adminDashboard.stats.topStudents")}</h3>
                     {top_students.length === 0 ? (
@@ -157,30 +146,6 @@ const StatsTab = ({ detailedStats, loading }: StatsTabProps) => {
                                         <td className="px-2 py-1.5 font-medium">{s.name}</td>
                                         <td className="px-2 py-1.5 text-right">{s.orders}</td>
                                         <td className="px-2 py-1.5 text-right font-semibold">{s.total_spent.toLocaleString("fr-DZ")} DZD</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    )}
-                </div>
-
-                <div className="p-5 border border-border rounded-xl bg-background/50 overflow-x-auto">
-                    <h3 className="font-semibold mb-4">{t("adminDashboard.stats.topTeachers")}</h3>
-                    {top_teachers.length === 0 ? (
-                        <p className="text-sm text-muted-foreground text-center py-6">{t("adminDashboard.stats.empty")}</p>
-                    ) : (
-                        <table className="w-full text-sm">
-                            <thead className="text-muted-foreground">
-                                <tr>
-                                    <th className="text-left px-2 py-1.5 font-medium">{t("adminDashboard.stats.tableName")}</th>
-                                    <th className="text-right px-2 py-1.5 font-medium">{t("adminDashboard.stats.tableRevenue")}</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border">
-                                {top_teachers.map((tt) => (
-                                    <tr key={tt.teacher_id}>
-                                        <td className="px-2 py-1.5 font-medium">{tt.name}</td>
-                                        <td className="px-2 py-1.5 text-right font-semibold">{tt.revenue.toLocaleString("fr-DZ")} DZD</td>
                                     </tr>
                                 ))}
                             </tbody>

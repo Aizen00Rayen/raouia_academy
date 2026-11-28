@@ -3,12 +3,12 @@ from rest_framework.routers import DefaultRouter
 from .views import (
     TrainingViewSet, CategoryViewSet, VideoLessonViewSet,
     stream_video, EnrollmentViewSet, VideoProgressViewSet, CourseCommentViewSet,
-    generate_certificate, ConversationViewSet, BookViewSet, ComplaintViewSet, public_stats,
+    generate_certificate, ConversationViewSet, ComplaintViewSet, public_stats,
     ModuleViewSet, CourseAttachmentViewSet,
 )
 from .payment_views import (
     ccp_details, create_order, order_receipt, review_orders, approve_order, reject_order,
-    my_purchased_books, my_payments,
+    my_payments,
     admin_payments, validate_coupon, coupon_list_create, coupon_detail,
     export_payments_excel, export_payments_pdf, admin_detailed_stats,
 )
@@ -23,7 +23,6 @@ router.register(r'enrollments', EnrollmentViewSet)
 router.register(r'video-progress', VideoProgressViewSet, basename='video-progress')
 router.register(r'comments', CourseCommentViewSet)
 router.register(r'conversations', ConversationViewSet, basename='conversations')
-router.register(r'books', BookViewSet, basename='book')
 router.register(r'complaints', ComplaintViewSet, basename='complaint')
 
 urlpatterns = [
@@ -36,7 +35,6 @@ urlpatterns = [
     path('payment/orders/<int:pk>/receipt/', order_receipt, name='order-receipt'),
     path('payment/orders/<int:pk>/approve/', approve_order, name='order-approve'),
     path('payment/orders/<int:pk>/reject/', reject_order, name='order-reject'),
-    path('payment/my-books/', my_purchased_books, name='my-purchased-books'),
     path('payment/my-payments/', my_payments, name='my-payments'),
     path('payment/admin-payments/', admin_payments, name='admin-payments'),
     path('payment/validate-coupon/', validate_coupon, name='validate-coupon'),

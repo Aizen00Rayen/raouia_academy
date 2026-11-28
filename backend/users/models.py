@@ -22,26 +22,3 @@ class CustomUser(AbstractUser):
 
     def __str__(self):
         return f"{self.username} ({self.get_role_display()})"
-
-
-class TeacherProfile(models.Model):
-    user = models.OneToOneField(
-        CustomUser, on_delete=models.CASCADE,
-        related_name='teacher_profile', verbose_name="Utilisateur"
-    )
-    photo = models.ImageField(
-        upload_to='teacher_photos/', null=True, blank=True,
-        verbose_name="Photo de profil"
-    )
-    bio = models.TextField(blank=True, verbose_name="Biographie")
-    speciality = models.CharField(max_length=255, blank=True, verbose_name="Spécialité")
-    linkedin = models.URLField(blank=True, verbose_name="LinkedIn")
-    website = models.URLField(blank=True, verbose_name="Site web")
-    phone = models.CharField(max_length=30, blank=True, verbose_name="Téléphone")
-
-    class Meta:
-        verbose_name = "Profil Formateur"
-        verbose_name_plural = "Profils Formateurs"
-
-    def __str__(self):
-        return f"Profil de {self.user.username}"

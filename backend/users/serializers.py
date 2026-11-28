@@ -1,12 +1,11 @@
 import re
 
 from rest_framework import serializers
-from .models import CustomUser, TeacherProfile
+from .models import CustomUser
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 
 USERNAME_RE = re.compile(r'^[a-zA-Z0-9_.]{3,30}$')
-URL_SCHEMES = ('http://', 'https://')
 
 
 class RegisterSerializer(serializers.Serializer):
@@ -133,70 +132,3 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             'is_approved': self.user.is_approved
         }
         return data
-
-
-class TeacherProfileSerializer(serializers.ModelSerializer):
-    # Read-only user info — sourced from the related user object
-    username = serializers.CharField(source='user.username', read_only=True)
-    email = serializers.CharField(source='user.email', read_only=True)
-    user_id = serializers.IntegerField(source='user.id', read_only=True)
-
-    # Writable user fields — handled separately in the view but included for
-    # display purposes; we mark allow_blank so they never fail validation.
-    first_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
-    last_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
-
-    # URLFields with lax validation so http:// is not strictly required
-    linkedin = serializers.CharField(required=False, allow_blank=True, default='')
-    website = serializers.CharField(required=False, allow_blank=True, default='')
-
-    class Meta:
-        model = TeacherProfile
-        fields = [
-            'id', 'user_id', 'username', 'email',
-            'first_name', 'last_name',
-            'photo', 'bio', 'speciality',
-            'linkedin', 'website', 'phone'
-        ]
-
-    def _validate_url(self, value):
-        value = (value or '').strip()
-        if not value:
-            return ''
-        if not value.lower().startswith(URL_SCHEMES):
-            value = 'https://' + value
-        # Only http(s) links are allowed: blocks javascript:/data: links (stored XSS).
-        from django.core.validators import URLValidator
-        from django.core.exceptions import ValidationError as DjangoValidationError
-        try:
-            URLValidator(schemes=['http', 'https'])(value)
-        except DjangoValidationError:
-            raise serializers.ValidationError("Lien invalide (http:// ou https:// uniquement).")
-        return value[:500]
-
-    def validate_photo(self, f):
-        from courses.upload_validation import validate_image
-        return validate_image(f)
-
-    def validate_linkedin(self, value):
-        return self._validate_url(value)
-
-    def validate_website(self, value):
-        return self._validate_url(value)
-
-    def to_representation(self, instance):
-        """Inject first_name and last_name from the related User on read."""
-        data = super().to_representation(instance)
-        data['first_name'] = instance.user.first_name
-        data['last_name'] = instance.user.last_name
-        # Return absolute URL for photo
-        request = self.context.get('request')
-        if data.get('photo') and request:
-            data['photo'] = request.build_absolute_uri(instance.photo.url) if instance.photo else None
-        return data
-
-    def update(self, instance, validated_data):
-        # Pop user-level fields so they don't hit TeacherProfile.save()
-        validated_data.pop('first_name', None)
-        validated_data.pop('last_name', None)
-        return super().update(instance, validated_data)

@@ -1,4 +1,4 @@
-"""Raouia Academy scope: single instructor, no brand-building service."""
+"""Raouia Academy scope: single instructor, removed features stay gone, accounts, orders."""
 from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -12,7 +12,7 @@ from users.models import CustomUser
 
 
 class RaouiaScopeTests(SecurityBase):
-    def test_brand_requests_are_closed_by_default(self):
+    def test_brand_request_endpoint_is_gone(self):
         payload = {"full_name": "A", "email": "a@example.com", "phone": "0555123456",
                    "product_category": "x", "description": "hello"}
         r = APIClient().post("/api/brand/requests/", payload, format="json")
@@ -33,12 +33,6 @@ class RaouiaScopeTests(SecurityBase):
         self.assertEqual(r.status_code, 200, r.data)
         user = CustomUser.objects.get(username="newbie")
         self.assertEqual((user.role, user.is_approved), ("student", True))
-
-    @override_settings(ALLOW_TEACHER_SIGNUP=True)
-    def test_teacher_signup_still_works_when_enabled(self):
-        self._google_signup("teacher")
-        user = CustomUser.objects.get(username="newbie")
-        self.assertEqual((user.role, user.is_approved), ("teacher", False))
 
     def test_admin_upload_is_published_immediately(self):
         r = self.client_for(self.admin).post("/api/video-lessons/", {

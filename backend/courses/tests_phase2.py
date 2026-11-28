@@ -71,14 +71,6 @@ class AuthHardeningTests(TestCase):
         self.assertIn(r.status_code, (200, 406))
         self.assertNotIn(b"<html", r.content.lower())
 
-    @override_settings(ENABLE_BRAND_REQUESTS=True)
-    def test_brand_request_spam_is_throttled(self):
-        payload = {"full_name": "A", "email": "a@example.com", "phone": "0555123456",
-                   "product_category": "x", "description": "hello"}
-        codes = [APIClient().post("/api/brand/requests/", payload, format="json", HTTP_X_FORWARDED_FOR="198.51.100.9").status_code
-                 for _ in range(11)]
-        self.assertEqual(codes, [201] * 10 + [429])
-
 
 @override_settings(MEDIA_ROOT=MEDIA)
 class UploadValidationTests(TestCase):
@@ -101,15 +93,6 @@ class UploadValidationTests(TestCase):
         self.assertEqual(self.post_video("evil.html", b"<script>alert(1)</script>").status_code, 400)
         self.assertEqual(self.post_video("fake.mp4", b"<script>alert(1)</script>").status_code, 400)
         self.assertEqual(self.post_video("ok.mp4", MP4_BYTES).status_code, 201)
-
-    def test_book_must_be_a_real_pdf(self):
-        c = self.client_for(self.admin)
-        r = c.post("/api/books/", {"title": "B", "price_dzd": "1000",
-                                   "book_file": SimpleUploadedFile("b.pdf", b"<html>not a pdf</html>")}, format="multipart")
-        self.assertEqual(r.status_code, 400)
-        r = c.post("/api/books/", {"title": "B", "price_dzd": "1000",
-                                   "book_file": SimpleUploadedFile("b.pdf", b"%PDF-1.7\n...")}, format="multipart")
-        self.assertEqual(r.status_code, 201, r.data)
 
     def test_svg_and_polyglot_images_rejected(self):
         c = self.client_for(self.teacher)

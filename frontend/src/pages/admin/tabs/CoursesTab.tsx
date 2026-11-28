@@ -43,9 +43,8 @@ export default function CoursesTab() {
                             <option value="">{t("adminDashboard.courses.teacherDefaultOption")}</option>
                             {teachers.map(t => (
                                 <option key={t.user_id} value={t.user_id}>
-                                    {[t.first_name, t.last_name].filter(Boolean).join(" ") || t.username}
-                                    {t.speciality ? ` — ${t.speciality}` : ""}
-                                </option>
+                                    {t.full_name || [t.first_name, t.last_name].filter(Boolean).join(" ") || t.username}
+                                                                    </option>
                             ))}
                         </select>
                         <div className="space-y-1">
@@ -149,9 +148,8 @@ export default function CoursesTab() {
                                                     <option value="">{t("adminDashboard.courses.noTeacherOption")}</option>
                                                     {teachers.map(t => (
                                                         <option key={t.user_id} value={t.user_id}>
-                                                            {[t.first_name, t.last_name].filter(Boolean).join(" ") || t.username}
-                                                            {t.speciality ? ` — ${t.speciality}` : ""}
-                                                        </option>
+                                                            {t.full_name || [t.first_name, t.last_name].filter(Boolean).join(" ") || t.username}
+                                                                                                                    </option>
                                                     ))}
                                                 </select>
                                             </div>

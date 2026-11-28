@@ -206,36 +206,8 @@ class Message(models.Model):
         return f"{self.sender.username}: {self.body[:40]}"
 
 
-class Book(models.Model):
-    title = models.CharField(max_length=255, verbose_name="Titre")
-    category = models.ForeignKey(
-        Category, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name="books", verbose_name="Catégorie"
-    )
-    description = models.TextField(verbose_name="Description", blank=True)
-    author = models.CharField(max_length=255, blank=True, verbose_name="Auteur")
-    price_dzd = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Prix (DZD)")
-    discount_percent = models.PositiveSmallIntegerField(default=0, verbose_name="Réduction expert (%)")
-    admin_discount_percent = models.PositiveSmallIntegerField(default=0, verbose_name="Réduction admin (%)")
-    cover_image = models.ImageField(
-        upload_to='book_covers/', null=True, blank=True, verbose_name="Image de couverture"
-    )
-    book_file = models.FileField(
-        upload_to='book_files/', null=True, blank=True, verbose_name="Fichier PDF"
-    )
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Date de création")
-
-    class Meta:
-        verbose_name = "Livre"
-        verbose_name_plural = "Livres"
-        ordering = ['-created_at']
-
-    def __str__(self):
-        return f"{self.title} - {self.price_dzd} DZD"
-
-
 class Payment(models.Model):
-    """An order for a course (or book). Today it is paid by CCP / BaridiMob: the
+    """An order for a course. Today it is paid by CCP / BaridiMob: the
     buyer uploads the transfer receipt, an admin or manager checks it and approves
     (access opens) or rejects it with a reason. Older rows may come from Paypart."""
     PENDING = 'pending'
@@ -257,12 +229,8 @@ class Payment(models.Model):
         (METHOD_PAYPART, 'Paypart (ancien)'),
     ]
     TYPE_COURSE = 'course'
-    TYPE_BOOK = 'book'
-    TYPE_CONVERSATION = 'conversation'
     TYPE_CHOICES = [
         (TYPE_COURSE, 'Formation'),
-        (TYPE_BOOK, 'Livre'),
-        (TYPE_CONVERSATION, 'Abonnement Messagerie'),
     ]
 
     user = models.ForeignKey(
@@ -332,37 +300,13 @@ class PaymentSettings(models.Model):
         return "Coordonnées CCP / BaridiMob"
 
 
-class BookPurchase(models.Model):
-    """Tracks confirmed book purchases after successful payment."""
-    user = models.ForeignKey(
-        'users.CustomUser', on_delete=models.CASCADE,
-        related_name='book_purchases', verbose_name="Utilisateur"
-    )
-    book = models.ForeignKey(
-        Book, on_delete=models.CASCADE,
-        related_name='purchases', verbose_name="Livre"
-    )
-    purchased_at = models.DateTimeField(auto_now_add=True, verbose_name="Acheté le")
-
-    class Meta:
-        verbose_name = "Achat de Livre"
-        verbose_name_plural = "Achats de Livres"
-        unique_together = [['user', 'book']]
-        ordering = ['-purchased_at']
-
-    def __str__(self):
-        return f"{self.user.username} - {self.book.title}"
-
-
 class Coupon(models.Model):
     """A discount coupon that can be applied at checkout."""
     SCOPE_ALL    = 'all'
     SCOPE_COURSE = 'course'
-    SCOPE_BOOK   = 'book'
     SCOPE_CHOICES = [
         (SCOPE_ALL,    'Tous'),
         (SCOPE_COURSE, 'Formations uniquement'),
-        (SCOPE_BOOK,   'Livres uniquement'),
     ]
 
     code            = models.CharField(max_length=50, unique=True, verbose_name="Code promo")

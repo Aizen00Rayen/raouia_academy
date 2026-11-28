@@ -167,25 +167,6 @@ export function useAdminDashboard() {
       }
   };
 
-  const approveUser = async (userId: number) => {
-      try {
-          const response = await fetch(`/api/users/${userId}/approve/`, {
-              method: "PATCH",
-              headers: getHeaders()
-          });
-          if (handleAuthError(response)) return;
-          if (response.ok) {
-              setUsers(users.map(u => u.id === userId ? { ...u, is_approved: true } : u));
-              if (stats) setStats({ ...stats, pending_users: stats.pending_users - 1 });
-              toast({ title: t("adminDashboard.toasts.userApprovedTitle"), description: t("adminDashboard.toasts.userApprovedDesc") });
-          } else {
-              toast({ variant: "destructive", title: t("adminDashboard.common.error"), description: t("adminDashboard.toasts.approveErrorDesc") });
-          }
-      } catch (error) {
-          toast({ variant: "destructive", title: t("adminDashboard.common.error"), description: t("adminDashboard.common.networkError") });
-      }
-  };
-
   const deleteUser = async (userId: number) => {
       console.log("Attempting to delete user:", userId);
       try {
@@ -738,7 +719,6 @@ export function useAdminDashboard() {
       return t("adminDashboard.courses.durationMinutes", { minutes });
   };
 
-  const pendingUsers = users.filter(u => !u.is_approved);
   const approvedUsers = users.filter(u => u.is_approved);
   const totalRevenue = payments.filter(p => p.status === 'paid').reduce((sum, p) => sum + parseFloat(p.amount || '0'), 0);
 
@@ -900,7 +880,6 @@ export function useAdminDashboard() {
     getHeaders,
     handleAuthError,
     fetchAllData,
-    approveUser,
     deleteUser,
     openUserDetail,
     grantCourseAccess,
@@ -923,7 +902,6 @@ export function useAdminDashboard() {
     setPreviewVideo,
     handleVideoDrop,
     formatDuration,
-    pendingUsers,
     approvedUsers,
     totalRevenue,
     handleAddCoupon,
