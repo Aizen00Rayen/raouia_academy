@@ -35,4 +35,16 @@ Then, in `/admin-login` → admin dashboard:
 - `pip-audit` and `npm audit --omit=dev`: no known vulnerabilities.
 - `manage.py check --deploy`: only HSTS and the HTTPS redirect are flagged. Both are handled by nginx (HSTS header) and Traefik (redirect).
 - 98 backend tests cover access control, payments, receipts, accounts, sessions and the setup command.
-- Still to do: run a full Docker Compose production smoke test on the server, set up backups (Postgres volume + `media_volume`), and plan the admin dashboard redesign.
+- **Production smoke test (28/11/2026), local Docker Compose with the real images, DEBUG off, gunicorn behind nginx:**
+  - **Boot:** clean first boot from empty volumes (no restart), both containers healthy, `bootstrap_academy` run twice.
+  - **Pages and API:** all pages answer 200; API through nginx; the draft course stays hidden.
+  - **Old Shopify links:** redirect to a relative `/courses`.
+  - **Blocked:** private media paths, dotfiles and the default `/admin/` return 404; a foreign Host header gets 400; all 4 security headers are on every route; the refresh cookie is `HttpOnly; Secure; SameSite=Strict`.
+  - **Full order:** sign-up → login by e-mail → order with a photo receipt → receipt served back through `X-Accel-Redirect` (refused without the signed token) → approval → enrollment.
+- **Fixed by that test:**
+  - A first-boot crash: nginx's mount reset the empty static volume's owner, so `collectstatic` failed once. Fixed by creating the mount points with uid 1000 in the nginx image.
+  - Missing container health checks: OCI image exports drop `HEALTHCHECK`. Now declared in compose, using `backend/healthcheck.py`.
+  - The gunicorn control-socket error: `/app` is now owned by `app`.
+  - The nginx resolver was hard-coded to Docker's `127.0.0.11`. It is now taken from the container's DNS, so it also works on Podman.
+  - Redirects were built as absolute `http://` URLs behind Traefik: `absolute_redirect off`.
+- **Still to do on the server:** backups (Postgres volume + `media_volume`), and the admin dashboard redesign.

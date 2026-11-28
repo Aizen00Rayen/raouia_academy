@@ -51,6 +51,13 @@ services:
       - static_volume:/app/staticfiles
     expose:
       - "8000"
+    # Declared here (not only in the Dockerfile): OCI image exports drop HEALTHCHECK.
+    healthcheck:
+      test: ["CMD", "python", "/app/healthcheck.py"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
     security_opt:
       - no-new-privileges:true
     # Only nginx (frontend) talks to the backend, over the internal network.
@@ -71,6 +78,14 @@ services:
       - "80"
     security_opt:
       - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/index.html"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    # The nginx image creates these mount points owned by uid 1000 (the backend's
+    # `app` user), so a still-empty volume keeps a backend-writable owner whichever
+    # container mounts it first (see frontend/Dockerfile).
     volumes:
       - static_volume:/usr/share/nginx/html/static:ro
       - media_volume:/usr/share/nginx/html/media:ro

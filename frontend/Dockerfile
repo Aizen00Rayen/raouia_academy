@@ -21,8 +21,16 @@ FROM nginx:1.27-alpine
 COPY --from=build /app/dist /usr/share/nginx/html
 
 # Site config + shared security/proxy snippets
-RUN rm /etc/nginx/conf.d/default.conf && mkdir -p /etc/nginx/snippets
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+RUN rm /etc/nginx/conf.d/default.conf && mkdir -p /etc/nginx/snippets \
+    # Volume mount points owned by uid 1000 = the backend's `app` user: when Docker
+    # initialises an empty shared volume from this image, it must stay writable
+    # for the backend (collectstatic, uploads). nginx only reads them.
+    && mkdir -p /usr/share/nginx/html/static /usr/share/nginx/html/media \
+    && chown 1000:1000 /usr/share/nginx/html/static /usr/share/nginx/html/media
+# Rendered to conf.d/default.conf at start; only NGINX_* variables are substituted.
+COPY nginx.conf /etc/nginx/templates/default.conf.template
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1 \
+    NGINX_ENVSUBST_FILTER=^NGINX_
 COPY nginx/security-headers.conf nginx/proxy-backend.conf /etc/nginx/snippets/
 
 EXPOSE 80

@@ -24,13 +24,14 @@ RUN pip install --require-hashes -r requirements.txt
 
 COPY --chown=app:app . /app/
 
-RUN mkdir -p /app/staticfiles /app/media && chown -R app:app /app/staticfiles /app/media \
+# /app itself belongs to `app` too: gunicorn writes its control socket in $HOME (/app).
+RUN mkdir -p /app/staticfiles /app/media && chown app:app /app && chown -R app:app /app/staticfiles /app/media \
     && chmod +x /app/entrypoint.sh
 
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health/', timeout=4).status == 200 else 1)"
+  CMD ["python", "/app/healthcheck.py"]
 
 # The entrypoint starts as root only to fix ownership of pre-existing volumes,
 # then drops to the unprivileged `app` user for everything else.
