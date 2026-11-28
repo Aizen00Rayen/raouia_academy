@@ -105,7 +105,7 @@ sequenceDiagram
     actor R as Admin or manager
     S->>W: Opens the course and taps "سجّلي في الدورة"
     W-->>S: Amount (computed by the server) and the CCP / BaridiMob account
-    S->>S: Transfers the money with CCP or BaridiMob
+    Note over S: Transfers the money by CCP or BaridiMob
     S->>W: Uploads the receipt (photo or PDF)
     W-->>S: Order reference, status "under review"
     W->>R: Order appears in the review list
