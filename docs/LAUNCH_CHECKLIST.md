@@ -34,7 +34,16 @@ Then, in `/admin-login` → admin dashboard:
 ## 6. Security status (27/11/2026)
 - `pip-audit` and `npm audit --omit=dev`: no known vulnerabilities.
 - `manage.py check --deploy`: only HSTS and the HTTPS redirect are flagged. Both are handled by nginx (HSTS header) and Traefik (redirect).
-- 98 backend tests cover access control, payments, receipts, accounts, sessions and the setup command.
+- 102 backend tests cover access control, payments, receipts, accounts, sessions and the setup command.
+- **Hardening pass (01/12/2026):**
+  - DRF denies by default: every public endpoint opts in with `AllowAny`.
+  - API responses are sent with `Cache-Control: no-store`.
+  - Public course data no longer carries account usernames or review fields.
+  - Course comments are readable and writable only by people with access to the course, and show display names.
+  - A draft course's free preview video is private until the course is published.
+  - Pre-registration takeover is closed: when a verified Google account links to an existing password account, that password is removed and every device is signed out.
+  - nginx accepts PDF guide uploads up to 100 MB, on that route only.
+  - No raw SQL, shell, `eval` or HTML-injection sinks were found in the backend or the frontend.
 - **Production smoke test (28/11/2026), local Docker Compose with the real images, DEBUG off, gunicorn behind nginx:**
   - **Boot:** clean first boot from empty volumes (no restart), both containers healthy, `bootstrap_academy` run twice.
   - **Pages and API:** all pages answer 200; API through nginx; the draft course stays hidden.

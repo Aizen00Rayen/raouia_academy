@@ -54,11 +54,18 @@ def signed_media_url(request, path: str, user, kind: str, obj_id: int) -> str:
 
 # ── Access rules ─────────────────────────────────────────────────────────────
 
+def is_public_preview(video) -> bool:
+    """The free preview lesson of a published course: open to every visitor.
+    (A draft course's preview stays private until the course is published.)"""
+    from .models import Training
+    return bool(video.is_free_preview and video.course.status == Training.STATUS_APPROVED)
+
+
 def can_access_video(user, video, allow_preview=True) -> bool:
     """allow_preview=False ignores the free-preview flag (used for progress and
     certificates, which require a real enrollment)."""
     from .models import Enrollment
-    if allow_preview and video.is_free_preview:
+    if allow_preview and is_public_preview(video):
         return True
     if not (user and user.is_authenticated and user.is_active and user.is_approved):
         return False

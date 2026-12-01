@@ -2,7 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from .models import Training, Category, Module, CourseAttachment, VideoLesson, Enrollment, VideoProgress, CourseComment, Coupon, Conversation, Message, Complaint
 from .permissions import AdminOnlyFieldsMixin, is_admin, owns_course
-from .media_access import can_access_video, can_access_course_content, signed_media_url
+from .media_access import can_access_video, can_access_course_content, is_public_preview, signed_media_url
 from .pricing import MIN_PRICE, compute_price
 from .upload_validation import validate_image, validate_pdf, validate_video
 
@@ -58,7 +58,7 @@ class VideoLessonSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
         request = self.context.get('request')
         path = f"/api/video-lessons/{obj.id}/stream/"
         user = getattr(request, 'user', None)
-        if not obj.is_free_preview and user and user.is_authenticated:
+        if not is_public_preview(obj) and user and user.is_authenticated:
             cache = self.context.setdefault('_video_access_cache', {})
             key = (user.id, obj.id)
             if key not in cache:
@@ -193,6 +193,23 @@ class TrainingSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
         """Exactly what the buyer will be charged (see courses.pricing)."""
         return float(compute_price(obj))
 
+    # Review-workflow fields and account usernames are internal: only admins and
+    # the course's owner see them. (The public course page needs the name only;
+    # a username would hand out half of an admin login.)
+    _PRIVATE_FIELDS = ('submitted_by', 'submitted_by_details', 'rejection_reason',
+                       'submitted_at', 'reviewed_at', 'admin_discount_percent')
+
+    def to_representation(self, obj):
+        data = super().to_representation(obj)
+        request = self.context.get('request')
+        user = getattr(request, 'user', None)
+        if not (is_admin(user) or owns_course(user, obj)):
+            for field in self._PRIVATE_FIELDS:
+                data.pop(field, None)
+            if isinstance(data.get('teacher_details'), dict):
+                data['teacher_details'].pop('username', None)
+        return data
+
 class UserSimpleSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
@@ -221,8 +238,12 @@ class VideoProgressSerializer(serializers.ModelSerializer):
         read_only_fields = ['student', 'video', 'is_completed', 'completed_at']
 
 class CourseCommentReplySerializer(serializers.ModelSerializer):
-    user_name = serializers.CharField(source='user.username', read_only=True)
+    # Display name, never the username (it is derived from the e-mail address).
+    user_name = serializers.SerializerMethodField()
     user_role = serializers.CharField(source='user.role', read_only=True)
+
+    def get_user_name(self, obj):
+        return _display_name(obj.user)
 
     class Meta:
         model = CourseComment
@@ -230,8 +251,12 @@ class CourseCommentReplySerializer(serializers.ModelSerializer):
         read_only_fields = ['user', 'created_at']
 
 class CourseCommentSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
-    user_name = serializers.CharField(source='user.username', read_only=True)
+    # Display name, never the username (it is derived from the e-mail address).
+    user_name = serializers.SerializerMethodField()
     user_role = serializers.CharField(source='user.role', read_only=True)
+
+    def get_user_name(self, obj):
+        return _display_name(obj.user)
     course_title = serializers.CharField(source='course.title', read_only=True)
     replies = CourseCommentReplySerializer(many=True, read_only=True)
     content = serializers.CharField(max_length=5000, trim_whitespace=True)

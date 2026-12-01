@@ -218,10 +218,24 @@ class GoogleAuthView(APIView):
 
         user = CustomUser.objects.filter(google_sub=google_sub).first()
         if user is None:
-            user = CustomUser.objects.filter(email=email).exclude(role='admin').first()
+            user = CustomUser.objects.filter(email__iexact=email).exclude(role='admin').first()
             if user is not None:
+                # Sign-up by password never proves the e-mail is yours, Google does.
+                # Someone could have registered this address first and kept the
+                # password: on the first Google link, drop that password and sign
+                # every device out. The owner can set a password again through
+                # "forgot password", which only reaches the real mailbox.
+                fields = ['google_sub']
                 user.google_sub = google_sub
-                user.save(update_fields=['google_sub'])
+                had_password = user.has_usable_password()
+                if had_password:
+                    user.set_unusable_password()
+                    fields.append('password')
+                user.save(update_fields=fields)
+                if had_password:
+                    ended = end_all_sessions(user)
+                    from courses.audit import audit
+                    audit(request, 'user.google_linked', user, password_cleared=True, sessions_ended=ended)
 
         if user is None:
             # First time we see this Google account: create the student account right

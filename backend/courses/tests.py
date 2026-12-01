@@ -368,6 +368,8 @@ class PaymentIntegrityTests(SecurityBase):
 
 class OwnershipOfUserContentTests(SecurityBase):
     def test_cannot_edit_or_delete_others_comments(self):
+        for s in (self.student, self.other_student):
+            Enrollment.objects.create(student=s, course=self.course, is_approved=True)
         comment = CourseComment.objects.create(course=self.course, user=self.student, content="hello")
         c = self.client_for(self.other_student)
         self.assertEqual(c.patch(f"/api/comments/{comment.id}/", {"content": "pwned"}, format="json").status_code, 403)

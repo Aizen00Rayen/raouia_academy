@@ -78,6 +78,8 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
+    # Deny by default: every view that is public says so (AllowAny) explicitly.
+    'DEFAULT_PERMISSION_CLASSES': ('rest_framework.permissions.IsAuthenticated',),
     # Only JSON responses: the browsable API is a convenient attack console.
     'DEFAULT_RENDERER_CLASSES': ('rest_framework.renderers.JSONRenderer',),
     'DEFAULT_THROTTLE_CLASSES': (
@@ -123,6 +125,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'raouia_academy.middleware.ApiNoStoreMiddleware',
     # Must be last: locks out brute-force logins (admin password login + Django admin).
     'axes.middleware.AxesMiddleware',
 ]

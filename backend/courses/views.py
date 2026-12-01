@@ -7,11 +7,14 @@ from django.http import Http404, HttpResponse
 from django.utils import timezone
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 from .audit import audit
 from .certificate import format_hours, generate_certificate_pdf
-from .media_access import can_access_course_content, can_access_video, resolve_media_user, serve_protected_file
+from .media_access import (
+    can_access_course_content, can_access_video, is_public_preview, resolve_media_user, serve_protected_file,
+)
 from .models import (
     Category, Complaint, Conversation, CourseAttachment, CourseComment, Enrollment,
     Message, Module, Training, VideoLesson, VideoProgress,
@@ -65,7 +68,7 @@ def stream_video(request, pk):
     except VideoLesson.DoesNotExist:
         raise Http404
 
-    if not video.is_free_preview:
+    if not is_public_preview(video):
         user = resolve_media_user(request, 'video', video.id)
         if user is None:
             return Response({"error": "Lien expiré ou invalide. Rechargez la page."}, status=401)
@@ -418,15 +421,21 @@ class CourseCommentViewSet(viewsets.ModelViewSet):
     queryset = CourseComment.objects.all()  # router basename only; see get_queryset
     serializer_class = CourseCommentSerializer
     throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, WriteTextThrottle]
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsAuthorOrAdmin]
+    # Course Q&A lives in the student space: only signed-in users read it, and
+    # only people with access to the course (enrolled, owner, admin) see or post.
+    permission_classes = [permissions.IsAuthenticated, IsAuthorOrAdmin]
     http_method_names = ['get', 'post', 'patch', 'delete', 'head', 'options']
 
     def get_queryset(self):
+        user = self.request.user
         queryset = CourseComment.objects.filter(parent__isnull=True)
         if self.action not in ('list',):
             queryset = CourseComment.objects.all()
-        if not is_admin(self.request.user):
-            queryset = queryset.filter(course__status=Training.STATUS_APPROVED)
+        if not is_admin(user):
+            queryset = queryset.filter(course__status=Training.STATUS_APPROVED).filter(
+                models.Q(course__enrollments__student=user, course__enrollments__is_approved=True)
+                | models.Q(course__teacher=user) | models.Q(course__submitted_by=user)
+            ).distinct()
         course_id = self.request.query_params.get('course_id')
         if course_id:
             try:
@@ -436,6 +445,11 @@ class CourseCommentViewSet(viewsets.ModelViewSet):
         return queryset.select_related('user', 'course').prefetch_related('replies__user')
 
     def perform_create(self, serializer):
+        course = serializer.validated_data['course']
+        if course.status != Training.STATUS_APPROVED and not is_admin(self.request.user):
+            raise PermissionDenied("Formation introuvable.")
+        if not can_access_course_content(self.request.user, course):
+            raise PermissionDenied("Réservé aux inscrites de cette formation.")
         serializer.save(user=self.request.user)
 
     @action(detail=True, methods=['post'], permission_classes=[IsAdmin])
