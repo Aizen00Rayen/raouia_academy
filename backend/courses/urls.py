@@ -3,9 +3,11 @@ from rest_framework.routers import DefaultRouter
 from .views import (
     TrainingViewSet, CategoryViewSet, VideoLessonViewSet,
     stream_video, EnrollmentViewSet, VideoProgressViewSet, CourseCommentViewSet,
-    generate_certificate, ConversationViewSet, ComplaintViewSet, public_stats,
+    generate_certificate, public_stats,
     ModuleViewSet, CourseAttachmentViewSet,
 )
+from .inbox_views import admin_inbox, admin_inbox_send, admin_inbox_start, admin_inbox_thread, my_inbox, my_inbox_unread
+from .dashboard_views import admin_dashboard
 from .payment_views import (
     ccp_details, create_order, order_receipt, review_orders, approve_order, reject_order,
     my_payments,
@@ -22,8 +24,6 @@ router.register(r'course-attachments', CourseAttachmentViewSet, basename='course
 router.register(r'enrollments', EnrollmentViewSet)
 router.register(r'video-progress', VideoProgressViewSet, basename='video-progress')
 router.register(r'comments', CourseCommentViewSet)
-router.register(r'conversations', ConversationViewSet, basename='conversations')
-router.register(r'complaints', ComplaintViewSet, basename='complaint')
 
 urlpatterns = [
     path('', include(router.urls)),
@@ -44,5 +44,12 @@ urlpatterns = [
     path('payment/admin-payments/export/pdf/', export_payments_pdf, name='admin-payments-export-pdf'),
     path('admin/stats/detailed/', admin_detailed_stats, name='admin-detailed-stats'),
     path('public-stats/', public_stats, name='public-stats'),
+    path('inbox/', my_inbox, name='my-inbox'),
+    path('inbox/unread/', my_inbox_unread, name='my-inbox-unread'),
+    path('admin/inbox/', admin_inbox, name='admin-inbox'),
+    path('admin/inbox/start/', admin_inbox_start, name='admin-inbox-start'),
+    path('admin/inbox/<int:pk>/', admin_inbox_thread, name='admin-inbox-thread'),
+    path('admin/inbox/<int:pk>/send/', admin_inbox_send, name='admin-inbox-send'),
+    path('admin/dashboard/', admin_dashboard, name='admin-dashboard'),
 ]
 

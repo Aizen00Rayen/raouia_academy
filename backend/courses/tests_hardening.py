@@ -100,6 +100,6 @@ class DefaultsTests(SecurityBase):
     def test_private_endpoints_need_sign_in(self):
         c = APIClient()
         for url in ("/api/users/me/", "/api/enrollments/mine/", "/api/video-progress/", "/api/payment/my-payments/",
-                    "/api/comments/", "/api/conversations/", "/api/complaints/", "/api/users/", "/api/stats/",
+                    "/api/comments/", "/api/inbox/", "/api/admin/inbox/", "/api/admin/dashboard/", "/api/users/", "/api/stats/",
                     "/api/payment/orders/review/", "/api/payment/coupons/", "/api/admin/stats/detailed/"):
             self.assertEqual(c.get(url).status_code, 401, url)

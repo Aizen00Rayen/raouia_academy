@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
     UserCircle, BookOpen, Video, Award, ChevronLeft, ChevronRight,
-    CheckCircle2, Circle, Download, PlayCircle, Search, ShoppingBag, GraduationCap, MessageCircle, Reply,
-    MessageSquare, Send, Loader2, ArrowLeft, AlertTriangle, Maximize, Minimize, Receipt
+    CheckCircle2, Circle, Download, PlayCircle, Search, ShoppingBag, GraduationCap, MessageCircle,
+    Maximize, Minimize, Receipt
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -21,9 +21,8 @@ import { BRAND } from "@/config/brand";
 import LessonList, { orderLessons } from "@/components/student/LessonList";
 import CourseFiles from "@/components/student/CourseFiles";
 import PurchaseHistory from "@/components/student/PurchaseHistory";
-const STUDENT_TABS = BRAND.features.inAppMessages
-    ? (["courses", "catalogue", "purchases", "messages", "profile"] as const)
-    : (["courses", "catalogue", "purchases", "profile"] as const);
+import StudentInbox, { useInboxUnread } from "@/components/student/StudentInbox";
+const STUDENT_TABS = ["courses", "catalogue", "purchases", "messages", "profile"] as const;
 
 /* ─────────────────────── Types ─────────────────────── */
 interface Enrollment {
@@ -268,19 +267,7 @@ const StudentDashboard = () => {
     const [comments, setComments] = useState<any[]>([]);
     const [newComment, setNewComment] = useState("");
 
-    // Messenger State
-    const [conversations, setConversations] = useState<any[]>([]);
-    const [activeConv, setActiveConv] = useState<any>(null);
-    const [messages, setMessages] = useState<any[]>([]);
-    const [msgInput, setMsgInput] = useState("");
-    const [sendingMsg, setSendingMsg] = useState(false);
-    const [unreadTotal, setUnreadTotal] = useState(0);
-    const messagesEndRef = useRef<HTMLDivElement>(null);
-
-    // Complaint State
-    const [complaintOpen, setComplaintOpen] = useState(false);
-    const [complaintReason, setComplaintReason] = useState("");
-    const [submittingComplaint, setSubmittingComplaint] = useState(false);
+    const unreadTotal = useInboxUnread().data?.unread ?? 0;
 
     // Player state
     const [activeEnrollmentId, setActiveEnrollmentId] = useState<number | null>(null);
@@ -288,11 +275,6 @@ const StudentDashboard = () => {
     const [sidebarOpen, setSidebarOpen] = useState(true);
 
     const authHeaders = { Authorization: `Bearer ${token}` };
-
-    // Auto-scroll messages
-    useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages]);
 
     /* ─── Auth ─── */
     useEffect(() => {
@@ -304,7 +286,7 @@ const StudentDashboard = () => {
     }, []);
 
     const loadAll = async () => {
-        await Promise.all([fetchProfile(), fetchEnrollments(), fetchVideoProgress(), fetchAllCourses(), ...(BRAND.features.inAppMessages ? [fetchConversations()] : [])]);
+        await Promise.all([fetchProfile(), fetchEnrollments(), fetchVideoProgress(), fetchAllCourses()]);
     };
 
     const fetchProfile = async () => {
@@ -340,28 +322,6 @@ const StudentDashboard = () => {
             const res = await fetch("/api/courses/");
             if (res.ok) setAllCourses(await res.json());
         } catch { console.error("Courses fetch failed"); }
-    };
-
-    const fetchConversations = async () => {
-        try {
-            const res = await fetch("/api/conversations/", { headers: authHeaders });
-            if (res.ok) {
-                const data = await res.json();
-                setConversations(data);
-                setUnreadTotal(data.reduce((sum: number, c: any) => sum + (c.unread_count || 0), 0));
-            }
-        } catch { console.error("Conversations fetch failed"); }
-    };
-
-    const fetchMessages = async (convId: number) => {
-        try {
-            const res = await fetch(`/api/conversations/${convId}/messages/`, { headers: authHeaders });
-            if (res.ok) {
-                const data = await res.json();
-                setMessages(data);
-                fetchConversations();
-            }
-        } catch { console.error("Messages fetch failed"); }
     };
 
     const fetchComments = async (courseId: number) => {
@@ -437,78 +397,6 @@ const StudentDashboard = () => {
                 await toastApiError(res);
             }
         } catch { toast({ variant: "destructive", title: t("studentDashboard.toast.networkErrorPeriod") }); }
-    };
-
-    const startConversation = async (teacherId: number) => {
-        try {
-            const res = await fetch("/api/conversations/", {
-                method: "POST",
-                headers: { ...authHeaders, "Content-Type": "application/json" },
-                body: JSON.stringify({ teacher_id: teacherId })
-            });
-            if (res.ok) {
-                const conv = await res.json();
-                await fetchConversations();
-                setActiveTab("messages");
-                openConversation(conv);
-            }
-        } catch (e) { console.error("Could not start conversation", e); }
-    };
-
-    const openConversation = (conv: any) => {
-        setActiveConv(conv);
-        fetchMessages(conv.id);
-    };
-
-    const sendMessage = async () => {
-        if (!msgInput.trim() || !activeConv || sendingMsg) return;
-        setSendingMsg(true);
-        try {
-            const res = await fetch(`/api/conversations/${activeConv.id}/send/`, {
-                method: "POST",
-                headers: { ...authHeaders, "Content-Type": "application/json" },
-                body: JSON.stringify({ body: msgInput.trim() }),
-            });
-            if (res.ok) {
-                const msg = await res.json();
-                setMessages(prev => [...prev, msg]);
-                setMsgInput("");
-                fetchConversations();
-            } else {
-                await toastApiError(res);
-            }
-        } catch { toast({ variant: "destructive", title: t("studentDashboard.toast.networkErrorPeriod") }); }
-        setSendingMsg(false);
-    };
-
-    const handleSubmitComplaint = async () => {
-        if (!activeConv || !complaintReason.trim()) return;
-        setSubmittingComplaint(true);
-        try {
-            const res = await fetch("/api/complaints/", {
-                method: "POST",
-                headers: { ...authHeaders, "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    teacher_id: getOtherParty(activeConv)?.id,
-                    reason: complaintReason.trim()
-                })
-            });
-            if (res.ok) {
-                toast({ title: t("studentDashboard.toast.complaintSentTitle"), description: t("studentDashboard.toast.complaintSentDesc") });
-                setComplaintOpen(false);
-                setComplaintReason("");
-            } else {
-                toast({ variant: "destructive", title: t("studentDashboard.toast.errorTitle"), description: t("studentDashboard.toast.complaintSendError") });
-            }
-        } catch {
-            toast({ variant: "destructive", title: t("studentDashboard.toast.networkErrorTitle"), description: t("studentDashboard.toast.checkConnection") });
-        } finally {
-            setSubmittingComplaint(false);
-        }
-    };
-
-    const getOtherParty = (conv: any) => {
-        return conv.teacher_details;
     };
 
     /* ─── Helpers ─── */
@@ -739,14 +627,12 @@ const StudentDashboard = () => {
                         <TabsTrigger value="profile" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5">
                             <UserCircle className="w-4 h-4" /> {t("studentDashboard.tabs.profile")}
                         </TabsTrigger>
-                        {BRAND.features.inAppMessages && (
                         <TabsTrigger value="messages" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm gap-2 py-2.5">
                             <MessageCircle className="w-4 h-4" /> {t("studentDashboard.tabs.messages")}
                             {unreadTotal > 0 && (
-                                <Badge className="ml-1 h-5 px-1.5 text-xs bg-primary text-white">{unreadTotal}</Badge>
+                                <Badge className="ms-1 h-5 px-1.5 text-xs bg-primary text-white">{unreadTotal}</Badge>
                             )}
                         </TabsTrigger>
-                        )}
                     </TabsList>
 
                     {/* ── MY COURSES TAB ── */}
@@ -819,16 +705,12 @@ const StudentDashboard = () => {
                                                         <span className="text-xs font-semibold text-foreground">
                                                             {course.teacher_details.name}
                                                         </span>
-                                                        {BRAND.features.inAppMessages && <button
-                                                            className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary rounded-full px-2 py-0.5 transition-colors"
-                                                            onClick={async () => {
-                                                                if (course.teacher) {
-                                                                    await startConversation(course.teacher);
-                                                                }
-                                                            }}
+                                                        <button
+                                                            className="ms-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary rounded-full px-2 py-0.5 transition-colors"
+                                                            onClick={() => setActiveTab("messages")}
                                                         >
                                                             <MessageCircle className="w-3 h-3" /> {t("studentDashboard.courses.contact")}
-                                                        </button>}
+                                                        </button>
                                                     </div>
                                                 )}
                                             </div>
@@ -939,195 +821,10 @@ const StudentDashboard = () => {
                         )}
                     </TabsContent>
 
-                    {/* ── MESSAGES TAB (Messenger UI) ── */}
-                    {BRAND.features.inAppMessages && (
+                    {/* ── MESSAGES TAB: private conversation with Raouia ── */}
                     <TabsContent value="messages" className="animate-in fade-in-50 duration-300">
-                        <div className="h-[calc(100vh-280px)] flex gap-0 bg-card border border-border rounded-2xl overflow-hidden mt-6 shadow-sm">
-                            {/* Left: Conversations list */}
-                            <div className={`w-full sm:w-80 border-r border-border flex flex-col shrink-0 ${activeConv ? "hidden sm:flex" : "flex"}`}>
-                                <div className="px-5 py-5 border-b border-border bg-muted/20">
-                                    <h2 className="font-bold text-lg text-foreground flex items-center gap-2">
-                                        <MessageSquare className="w-5 h-5 text-primary" /> {t("studentDashboard.messages.heading")}
-                                    </h2>
-                                    <p className="text-xs text-muted-foreground mt-1">{t("studentDashboard.messages.conversationCount", { count: conversations.length })}</p>
-                                </div>
-                                <div className="flex-1 overflow-y-auto">
-                                    {conversations.length === 0 ? (
-                                        <div className="text-center py-16 px-6">
-                                            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                                                <MessageSquare className="h-8 w-8 text-primary/40" />
-                                            </div>
-                                            <p className="font-medium text-foreground">{t("studentDashboard.messages.emptyTitle")}</p>
-                                            <p className="text-sm text-muted-foreground mt-1">{t("studentDashboard.messages.emptyDesc")}</p>
-                                        </div>
-                                    ) : conversations.map(conv => {
-                                        const other = getOtherParty(conv);
-                                        const isActive = activeConv?.id === conv.id;
-                                        const initials = (other?.name || "?").slice(0, 2).toUpperCase();
-                                        return (
-                                            <button
-                                                key={conv.id}
-                                                onClick={() => openConversation(conv)}
-                                                className={`w-full flex items-center gap-3 px-5 py-4 hover:bg-secondary/40 transition-colors text-left border-b border-border/50 ${isActive ? "bg-primary/5 border-l-4 border-l-primary px-[1.125rem]" : "border-l-4 border-l-transparent"}`}
-                                            >
-                                                <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-sm font-bold ${isActive ? "gradient-primary text-white ring-2 ring-primary/20 ring-offset-2 ring-offset-background" : "bg-primary/10 text-primary"}`}>
-                                                    {initials}
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="flex items-center justify-between mb-0.5">
-                                                        <p className={`text-sm font-semibold truncate ${isActive ? "text-primary" : "text-foreground"}`}>{other?.name}</p>
-                                                        {conv.unread_count > 0 && (
-                                                            <span className="text-xs bg-primary text-white px-2 py-0.5 rounded-full font-bold shadow-sm">
-                                                                {conv.unread_count}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    {conv.last_message && (
-                                                        <p className="text-xs text-muted-foreground truncate">{conv.last_message.body}</p>
-                                                    )}
-                                                </div>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-
-                            {/* Right: Chat window */}
-                            <div className={`flex-1 flex flex-col bg-background/50 ${activeConv ? "flex" : "hidden sm:flex"}`}>
-                                {!activeConv ? (
-                                    <div className="flex flex-col items-center justify-center h-full text-center p-8 bg-muted/10">
-                                        <MessageSquare className="h-16 w-16 text-primary/10 mb-5" />
-                                        <p className="text-xl font-semibold text-foreground mb-2">{t("studentDashboard.messages.selectConversation")}</p>
-                                        <p className="text-sm text-muted-foreground max-w-sm mx-auto">{t("studentDashboard.messages.selectConversationDesc")}</p>
-                                    </div>
-                                ) : (
-                                    <>
-                                        {/* Chat header */}
-                                        <div className="px-6 py-4 border-b border-border flex items-center gap-4 bg-card shadow-sm z-10">
-                                            <button className="sm:hidden -ml-2 p-2 hover:bg-muted rounded-full transition-colors" onClick={() => setActiveConv(null)}>
-                                                <ArrowLeft size={20} className="text-foreground" />
-                                            </button>
-                                            <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center text-white text-sm font-bold shadow-sm">
-                                                {(getOtherParty(activeConv)?.name || "?").slice(0, 2).toUpperCase()}
-                                            </div>
-                                            <div>
-                                                <p className="font-bold text-foreground text-sm">{getOtherParty(activeConv)?.name}</p>
-                                                <p className="text-xs text-accent font-medium">{t("studentDashboard.messages.teacherRole")}</p>
-                                            </div>
-                                            <div className="ml-auto flex items-center gap-3">
-                                                <Button variant="ghost" size="sm" onClick={() => setComplaintOpen(true)} className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 gap-1.5 h-8 px-2 transition-colors">
-                                                    <AlertTriangle size={14} /> <span className="hidden sm:inline">{t("studentDashboard.messages.report")}</span>
-                                                </Button>
-                                            </div>
-                                        </div>
-
-                                        {/* Complaint Modal */}
-                                        {complaintOpen && (
-                                            <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
-                                                <div className="bg-background rounded-2xl shadow-xl border border-border w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-                                                    <div className="p-5 border-b border-border bg-muted/20 flex gap-3 items-center">
-                                                        <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center shrink-0">
-                                                            <AlertTriangle className="text-destructive w-5 h-5" />
-                                                        </div>
-                                                        <div>
-                                                            <h3 className="font-bold text-foreground">{t("studentDashboard.messages.complaintTitle")}</h3>
-                                                            <p className="text-xs text-muted-foreground">{t("studentDashboard.messages.complaintSubtitle")}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="p-5 space-y-4">
-                                                        <div>
-                                                            <label className="text-sm font-medium mb-1.5 block">{t("studentDashboard.messages.complaintLabel")}</label>
-                                                            <textarea
-                                                                value={complaintReason}
-                                                                onChange={(e) => setComplaintReason(e.target.value)}
-                                                                className="w-full min-h-[100px] p-3 text-sm bg-background border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none transition-all placeholder:text-muted-foreground/60"
-                                                                placeholder={t("studentDashboard.messages.complaintPlaceholder")}
-                                                            />
-                                                        </div>
-                                                        <div className="flex justify-end gap-3 pt-2">
-                                                            <Button variant="outline" onClick={() => setComplaintOpen(false)} disabled={submittingComplaint}>{t("studentDashboard.messages.cancel")}</Button>
-                                                            <Button variant="destructive" onClick={handleSubmitComplaint} disabled={!complaintReason.trim() || submittingComplaint}>
-                                                                {submittingComplaint ? <Loader2 size={16} className="animate-spin mr-2" /> : <AlertTriangle size={16} className="mr-2" />}
-                                                                {t("studentDashboard.messages.send")}
-                                                            </Button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        {/* Messages */}
-                                        <div className="flex-1 overflow-y-auto px-6 py-6 space-y-4">
-                                            {messages.length === 0 && (
-                                                <div className="text-center py-10 bg-muted/30 rounded-xl mb-6 border border-dashed border-border">
-                                                    <p className="text-sm text-muted-foreground font-medium">{t("studentDashboard.messages.conversationStart", { name: getOtherParty(activeConv)?.name })}</p>
-                                                    <p className="text-xs text-muted-foreground mt-1">{t("studentDashboard.messages.encryptedNotice")}</p>
-                                                </div>
-                                            )}
-                                            {messages.map((msg) => {
-                                                // msg.sender is the sender's user id; compare with ours from the token.
-                                                const iSentIt = myUserId != null
-                                                    ? msg.sender === myUserId
-                                                    : msg.sender !== getOtherParty(activeConv)?.id;
-
-                                                return (
-                                                    <div key={msg.id} className={`flex ${iSentIt ? "justify-end" : "justify-start"}`}>
-                                                        {!iSentIt && (
-                                                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary mr-3 shrink-0 shadow-sm self-end mb-1">
-                                                                {(msg.sender_name || getOtherParty(activeConv)?.name || "?").slice(0, 2).toUpperCase()}
-                                                            </div>
-                                                        )}
-                                                        <div className={`max-w-[75%] px-5 py-3 rounded-2xl text-sm leading-relaxed shadow-sm relative group ${iSentIt
-                                                            ? "gradient-primary text-white rounded-br-sm"
-                                                            : "bg-card border border-border text-foreground rounded-bl-sm"
-                                                            }`}>
-                                                            <p style={{ wordBreak: 'break-word' }}>{msg.body}</p>
-                                                            <div className={`text-[10px] mt-1.5 flex items-center gap-1 opacity-70 ${iSentIt ? "text-white justify-end" : "text-muted-foreground"}`}>
-                                                                {new Date(msg.sent_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
-                                                                {iSentIt && <CheckCircle2 size={10} className="ml-0.5" />}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                            <div ref={messagesEndRef} className="h-1" />
-                                        </div>
-
-                                        {/* Input */}
-                                        <div className="p-4 bg-card border-t border-border mt-auto">
-                                            <div className="flex gap-2 items-end bg-background border border-border p-1.5 rounded-2xl shadow-sm focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all">
-                                                <textarea
-                                                    className="flex-1 min-h-[44px] max-h-32 rounded-xl bg-transparent px-4 py-3 text-sm focus:outline-none resize-none hide-scrollbar placeholder:text-muted-foreground/70"
-                                                    placeholder={t("studentDashboard.messages.inputPlaceholder")}
-                                                    value={msgInput}
-                                                    onChange={e => setMsgInput(e.target.value)}
-                                                    onKeyDown={e => {
-                                                        if (e.key === "Enter" && !e.shiftKey) {
-                                                            e.preventDefault();
-                                                            sendMessage();
-                                                        }
-                                                    }}
-                                                    rows={1}
-                                                />
-                                                <Button
-                                                    size="icon"
-                                                    className="h-11 w-11 gradient-primary text-white border-0 rounded-xl shrink-0 shadow-sm hover:opacity-90 transition-opacity disabled:opacity-50"
-                                                    onClick={sendMessage}
-                                                    disabled={!msgInput.trim() || sendingMsg}
-                                                >
-                                                    {sendingMsg ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} className="ml-1" />}
-                                                </Button>
-                                            </div>
-                                            <div className="text-center mt-2">
-                                                <p className="text-[10px] text-muted-foreground">{t("studentDashboard.messages.inputHint")}</p>
-                                            </div>
-                                        </div>
-                                    </>
-                                )}
-                            </div>
-                        </div>
+                        <StudentInbox />
                     </TabsContent>
-                    )}
 
                     {/* ── PROFILE TAB ── */}
                     <TabsContent value="profile" className="animate-in fade-in-50 duration-300">

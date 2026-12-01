@@ -67,7 +67,7 @@ class ModuleTests(SecurityBase):
         payload = {"course": self.course.id, "title": "x"}
         self.assertEqual(self.client_for(self.student).post("/api/modules/", payload, format="json").status_code, 403)
         r = self.client_for(self.other_teacher).post("/api/modules/", payload, format="json")
-        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.status_code, 403)
         m = Module.objects.create(course=self.course, title="Mine")
         r = self.client_for(self.other_teacher).patch(f"/api/modules/{m.id}/", {"title": "hacked"}, format="json")
         self.assertEqual(r.status_code, 403)
@@ -296,8 +296,10 @@ class BootstrapCommandTests(_TestCase):
         admin = CustomUser.objects.get(username="admin")
         self.assertEqual((admin.role, admin.is_superuser), ("admin", True))
         self.assertTrue(admin.check_password("Setup-Pass-2026"))
-        self.assertEqual(CustomUser.objects.get(username="raouia").role, "teacher")
+        self.assertEqual(admin.full_name, "Raouia Djendi")
+        self.assertFalse(CustomUser.objects.filter(username="raouia").exists())  # one account: the admin is Raouia
         course = Training.objects.get()
+        self.assertEqual(course.teacher, admin)
         self.assertEqual((course.status, course.price_dzd), (Training.STATUS_DRAFT, 20000))
         self.assertEqual(Module.objects.filter(course=course).count(), 3)
         self.assertEqual(PaymentSettings.objects.count(), 1)

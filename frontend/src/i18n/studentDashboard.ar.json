@@ -33,27 +33,6 @@
       "emptyDesc": "عودي قريبًا لاكتشاف دورات جديدة.",
       "buy": "شراء"
     },
-    "messages": {
-      "heading": "الرسائل",
-      "conversationCount_one": "{{count}} محادثة",
-      "conversationCount_other": "{{count}} محادثات",
-      "emptyTitle": "لا توجد رسائل",
-      "emptyDesc": "لم تتواصلي بعد مع أي مكوّن. اطرحي أسئلتك من صفحة الملف الشخصي للمكوّن في كل دورة.",
-      "selectConversation": "اختاري محادثة",
-      "selectConversationDesc": "اختاري محادثة من القائمة لبدء الدردشة مع مكوّنك.",
-      "teacherRole": "مكوّن",
-      "report": "إبلاغ",
-      "conversationStart": "بداية المحادثة مع {{name}}",
-      "encryptedNotice": "الرسائل مشفّرة وآمنة.",
-      "inputPlaceholder": "اكتبي رسالتك إلى مكوّنك...",
-      "inputHint": "اضغطي على Enter للإرسال، وShift+Enter للانتقال إلى سطر جديد.",
-      "complaintTitle": "الإبلاغ عن هذا المكوّن",
-      "complaintSubtitle": "ستقوم الإدارة بمراجعة بلاغك.",
-      "complaintLabel": "ماذا حدث؟",
-      "complaintPlaceholder": "صفي المشكلة (مثال: المكوّن لا يردّ منذ عدة أيام...)",
-      "cancel": "إلغاء",
-      "send": "إرسال"
-    },
     "profile": {
       "title": "المعلومات الشخصية",
       "fullNameLabel": "الاسم الكامل",
@@ -95,12 +74,7 @@
       "certificateGenerationError": "تعذر إنشاء الشهادة.",
       "networkErrorPeriod": "خطأ في الشبكة.",
       "profileUpdated": "تم تحديث الملف الشخصي.",
-      "profileUpdateGenericError": "تعذر التحديث.",
-      "networkErrorTitle": "خطأ في الشبكة",
-      "checkConnection": "تحققي من اتصالك.",
-      "complaintSentTitle": "تم إرسال البلاغ",
-      "complaintSentDesc": "ستقوم الإدارة بمراجعة بلاغك.",
-      "complaintSendError": "تعذر إرسال البلاغ."
+      "profileUpdateGenericError": "تعذر التحديث."
     },
     "purchases": {
       "loading": "جاري التحميل…",
@@ -122,6 +96,15 @@
       },
       "viewReceipt": "شوفي الوصل",
       "rejectedHint": "تقدري تعاودي تطلبي من صفحة الدورة."
+    },
+    "inbox": {
+      "subtitle": "تجاوبك راوية في أقرب وقت",
+      "emptyTitle": "اكتبي لـ {{name}}",
+      "emptyText": "سؤال على درس، مشكل في الدفع ولا أي حاجة أخرى: رسالتك توصل راوية مباشرة.",
+      "placeholder": "اكتبي لـ {{name}}…",
+      "label": "رسالة إلى {{name}}",
+      "send": "إرسال",
+      "notSent": "ما تبعثتش الرسالة"
     }
   }
 }

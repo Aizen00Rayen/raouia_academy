@@ -41,7 +41,7 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
 
-from .models import Training, Payment, PaymentSettings, Enrollment, Coupon, Conversation
+from .models import Training, Payment, PaymentSettings, Enrollment, Coupon
 from .audit import audit
 from .pricing import compute_price
 from .permissions import IsAdmin, IsPaymentReviewer, is_admin, is_payment_reviewer
@@ -300,9 +300,6 @@ def _grant_access(payment: Payment):
     if payment.item_type == Payment.TYPE_COURSE:
         Enrollment.objects.update_or_create(student=user, course_id=payment.item_id, defaults={"is_approved": True})
         logger.info("Enrollment approved: user=%s course=%s payment=%s", user.id, payment.item_id, payment.id)
-        teacher_id = Training.objects.filter(id=payment.item_id).values_list("teacher_id", flat=True).first()
-        if teacher_id and teacher_id != user.id:
-            Conversation.objects.get_or_create(student=user, teacher_id=teacher_id)
 
 
 @api_view(["GET"])

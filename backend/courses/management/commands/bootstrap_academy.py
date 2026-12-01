@@ -3,9 +3,9 @@
     python manage.py bootstrap_academy --admin-email you@example.com
 
 Creates or updates:
-  * the admin account (password asked at a hidden prompt, or read from the
-    DJANGO_ADMIN_PASSWORD environment variable with --no-input);
-  * Raouia's instructor account (no password: she works through the admin);
+  * the admin account, which is Raouia's (password asked at a hidden prompt,
+    or read from the DJANGO_ADMIN_PASSWORD environment variable with --no-input).
+    She is the academy's only instructor and answers every message from it;
   * the flagship course as a DRAFT (not public) with its three modules, unless
     a course with the same title exists. Lessons are added from the admin
     dashboard because each one needs its video file;
@@ -33,12 +33,12 @@ MODULES = ["تجهيز البشرة والفونديشن", "لوكات العي�
 
 
 class Command(BaseCommand):
-    help = "Create the admin, Raouia's instructor account and the draft flagship course."
+    help = "Create Raouia's admin account and the draft flagship course."
 
     def add_arguments(self, parser):
         parser.add_argument("--admin-username", default="admin")
         parser.add_argument("--admin-email", required=True)
-        parser.add_argument("--raouia-email", default="contact@raouia.makeup")
+        parser.add_argument("--admin-name", default="Raouia Djendi", help="Name shown in the dashboard.")
         parser.add_argument("--price", type=Decimal, default=None,
                             help="Course price in DZD (min 1000). Can also be set later in the admin.")
         parser.add_argument("--no-input", action="store_true",
@@ -67,6 +67,7 @@ class Command(BaseCommand):
         if admin is None:
             admin = CustomUser(username=options["admin_username"])
         admin.email = options["admin_email"]
+        admin.full_name = admin.full_name or options["admin_name"]
         admin.role = "admin"
         admin.is_approved = True
         admin.is_staff = True
@@ -77,16 +78,6 @@ class Command(BaseCommand):
         self.stdout.write(f"Admin {'created' if created_admin else 'updated'}: {admin.username}"
                           + ("" if created_admin else " (password unchanged)"))
 
-        # Raouia, the instructor shown on the course page and certificate
-        raouia, created = CustomUser.objects.get_or_create(
-            username="raouia",
-            defaults=dict(email=options["raouia_email"], role="teacher", is_approved=True, full_name="Raouia Djendi"),
-        )
-        if created:
-            raouia.set_unusable_password()
-            raouia.save()
-        self.stdout.write(f"Instructor {'created' if created else 'already there'}: {raouia.full_name or raouia.username}")
-
         # Flagship course, as a draft until its lessons and price are ready
         course = Training.objects.filter(title=COURSE_TITLE).first()
         if course is None:
@@ -95,7 +86,7 @@ class Command(BaseCommand):
                 raise CommandError("The price must be at least 1000 DZD.")
             course = Training.objects.create(
                 title=COURSE_TITLE, description=COURSE_DESCRIPTION, price_dzd=price,
-                teacher=raouia, submitted_by=admin, status=Training.STATUS_DRAFT,
+                teacher=admin, submitted_by=admin, status=Training.STATUS_DRAFT,
                 duration="7 h", certificate_title=COURSE_TITLE,
             )
             for i, title in enumerate(MODULES, 1):

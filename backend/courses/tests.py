@@ -18,7 +18,7 @@ from rest_framework.test import APIClient
 from users.models import CustomUser
 from courses.media_access import make_media_token
 from courses.models import (
-    Complaint, Conversation, Coupon, CourseComment, Enrollment,
+    Coupon, CourseComment, Enrollment,
     Payment, PaymentSettings, Training, VideoLesson, VideoProgress,
 )
 from courses import payment_views
@@ -43,8 +43,9 @@ class SecurityBase(TestCase):
 
     def setUp(self):
         self.admin = make_user("admin1", "admin")
-        self.teacher = make_user("teacher1", "teacher")
-        self.other_teacher = make_user("teacher2", "teacher")
+        # Former instructor accounts: the teacher role is gone, they are plain members now.
+        self.teacher = make_user("teacher1")
+        self.other_teacher = make_user("teacher2")
         self.student = make_user("student1")
         self.other_student = make_user("student2")
 
@@ -93,7 +94,7 @@ class PrivilegeEscalationTests(SecurityBase):
 
     def test_admin_only_user_endpoints(self):
         c = self.client_for(self.student)
-        for url in ("/api/users/", "/api/stats/", f"/api/users/{self.teacher.id}/detail/", "/api/teachers/",
+        for url in ("/api/users/", "/api/stats/", f"/api/users/{self.teacher.id}/detail/",
                     "/api/payment/admin-payments/", "/api/payment/coupons/"):
             self.assertEqual(c.get(url).status_code, 403, url)
 
@@ -129,58 +130,37 @@ class DataLeakTests(SecurityBase):
         self.assertEqual(self.client_for().get("/api/courses/?status=pending").data, [])
 
 
-class TeacherOwnershipTests(SecurityBase):
-    def test_teacher_cannot_edit_other_teachers_course(self):
-        r = self.client_for(self.teacher).patch(f"/api/courses/{self.other_course.id}/", {"price_dzd": "0"}, format="json")
-        self.assertEqual(r.status_code, 403)
+class CourseWriteTests(SecurityBase):
+    """One instructor, Raouia, working through the admin account: only admins
+    create or change courses and lessons, even a course's former teacher."""
 
-    def test_teacher_cannot_self_approve_or_reassign(self):
-        r = self.client_for(self.teacher).post(
-            "/api/courses/", {"title": "New", "description": "d", "price_dzd": "5000", "status": "approved",
-                              "teacher": self.other_teacher.id}, format="json")
-        self.assertEqual(r.status_code, 201, r.data)
-        course = Training.objects.get(title="New")
-        self.assertEqual(course.status, Training.STATUS_PENDING)
-        self.assertEqual(course.teacher_id, self.teacher.id)
-
-        r = self.client_for(self.teacher).patch(
-            f"/api/courses/{course.id}/", {"status": "approved", "admin_discount_percent": 90}, format="json")
-        self.assertEqual(r.status_code, 200)
-        course.refresh_from_db()
-        self.assertEqual(course.status, Training.STATUS_PENDING)
-        self.assertEqual(course.admin_discount_percent, 0)
-
-    def test_teacher_can_edit_own_course(self):
-        r = self.client_for(self.teacher).patch(f"/api/courses/{self.course.id}/", {"title": "Renamed"}, format="json")
-        self.assertEqual(r.status_code, 200)
-
-    def test_teacher_cannot_make_videos_free_preview(self):
-        r = self.client_for(self.teacher).patch(f"/api/video-lessons/{self.video.id}/", {"is_free_preview": True}, format="json")
-        self.assertEqual(r.status_code, 200)
-        self.video.refresh_from_db()
-        self.assertFalse(self.video.is_free_preview)
-        r = self.client_for(self.teacher).post(f"/api/video-lessons/{self.video.id}/set_preview/")
-        self.assertEqual(r.status_code, 403)
-
-    def test_teacher_cannot_touch_other_teachers_videos(self):
-        c = self.client_for(self.other_teacher)
+    def test_former_course_teacher_cannot_write(self):
+        c = self.client_for(self.teacher)
+        self.assertEqual(c.patch(f"/api/courses/{self.course.id}/", {"title": "Renamed"}, format="json").status_code, 403)
+        self.assertEqual(c.post("/api/courses/", {"title": "New", "description": "d", "price_dzd": "5000"}, format="json").status_code, 403)
+        self.assertEqual(c.patch(f"/api/video-lessons/{self.video.id}/", {"is_free_preview": True}, format="json").status_code, 403)
         self.assertEqual(c.delete(f"/api/video-lessons/{self.video.id}/").status_code, 403)
         r = c.post("/api/video-lessons/reorder/", {"updates": [{"id": self.video.id, "order": 9}]}, format="json")
         self.assertEqual(r.status_code, 403)
-        r = c.post("/api/video-lessons/", {"course": self.course.id, "title": "x",
-                                           "video_file": SimpleUploadedFile("x.mp4", b"x")}, format="multipart")
-        self.assertEqual(r.status_code, 400)
+        self.assertEqual(c.post(f"/api/video-lessons/{self.video.id}/set_preview/").status_code, 403)
 
-    def test_teacher_multipart_upload_cannot_set_admin_fields(self):
-        r = self.client_for(self.teacher).post("/api/video-lessons/", {
-            "course": self.course.id, "title": "Upload", "is_free_preview": "true", "status": "approved",
+    def test_admin_creates_course_as_its_instructor(self):
+        r = self.client_for(self.admin).post(
+            "/api/courses/", {"title": "New", "description": "d", "price_dzd": "5000"}, format="json")
+        self.assertEqual(r.status_code, 201, r.data)
+        course = Training.objects.get(title="New")
+        self.assertEqual((course.teacher_id, course.status), (self.admin.id, Training.STATUS_APPROVED))
+
+    def test_admin_upload_is_stored_under_a_random_name(self):
+        r = self.client_for(self.admin).post("/api/video-lessons/", {
+            "course": self.course.id, "title": "Upload",
             "video_file": SimpleUploadedFile("up.mp4", MP4_BYTES, content_type="video/mp4"),
         }, format="multipart")
         self.assertEqual(r.status_code, 201, r.data)
         v = VideoLesson.objects.get(title="Upload")
-        self.assertEqual((v.is_free_preview, v.status), (False, "pending"))
+        self.assertEqual(v.status, "approved")
         self.assertEqual(v.video_file.read(), MP4_BYTES)
-        self.assertNotIn("up", v.video_file.name)  # random server-side name
+        self.assertNotIn("up", v.video_file.name)
 
     def test_student_cannot_write_courses_or_videos(self):
         c = self.client_for(self.student)
@@ -378,17 +358,3 @@ class OwnershipOfUserContentTests(SecurityBase):
         self.assertEqual(r.status_code, 200)
         comment.refresh_from_db()
         self.assertEqual((comment.content, comment.is_read), ("edited", False))
-
-    def test_conversation_participants_cannot_be_reassigned(self):
-        conv = Conversation.objects.create(student=self.student, teacher=self.teacher)
-        c = self.client_for(self.student)
-        self.assertEqual(c.patch(f"/api/conversations/{conv.id}/", {"teacher": self.other_teacher.id}, format="json").status_code, 405)
-        self.assertEqual(c.delete(f"/api/conversations/{conv.id}/").status_code, 405)
-        self.assertEqual(self.client_for(self.other_student).get(f"/api/conversations/{conv.id}/messages/").status_code, 404)
-
-    def test_student_cannot_resolve_own_complaint(self):
-        complaint = Complaint.objects.create(student=self.student, teacher=self.teacher, reason="r")
-        c = self.client_for(self.student)
-        self.assertEqual(c.patch(f"/api/complaints/{complaint.id}/", {"is_resolved": True}, format="json").status_code, 405)
-        self.assertEqual(c.post(f"/api/complaints/{complaint.id}/resolve/").status_code, 403)
-

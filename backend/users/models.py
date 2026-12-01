@@ -6,7 +6,6 @@ class CustomUser(AbstractUser):
         ('admin', 'Admin'),
         # Can only review payment orders (approve / reject receipts).
         ('manager', 'Manager'),
-        ('teacher', 'Teacher'),
         ('student', 'Student'),
     )
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='student')

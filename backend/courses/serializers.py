@@ -1,6 +1,7 @@
+from django.conf import settings
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import Training, Category, Module, CourseAttachment, VideoLesson, Enrollment, VideoProgress, CourseComment, Coupon, Conversation, Message, Complaint
+from .models import Training, Category, Module, CourseAttachment, VideoLesson, Enrollment, VideoProgress, CourseComment, Coupon
 from .permissions import AdminOnlyFieldsMixin, is_admin, owns_course
 from .media_access import can_access_video, can_access_course_content, is_public_preview, signed_media_url
 from .pricing import MIN_PRICE, compute_price
@@ -172,13 +173,11 @@ class TrainingSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
 
 
     def get_teacher_details(self, obj):
+        """The academy has one instructor, Raouia (settings.INSTRUCTOR_NAME)."""
+        details = {'id': obj.teacher_id, 'name': settings.INSTRUCTOR_NAME}
         if obj.teacher:
-            return {
-                'id': obj.teacher.id,
-                'name': _display_name(obj.teacher),
-                'username': obj.teacher.username,
-            }
-        return None
+            details['username'] = obj.teacher.username
+        return details
 
     def get_submitted_by_details(self, obj):
         if obj.submitted_by:
@@ -278,77 +277,6 @@ class CourseCommentSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer)
         if parent is not None and course is not None and parent.course_id != course.id:
             raise serializers.ValidationError("La réponse doit appartenir à la même formation.")
         return attrs
-
-
-class MessageSerializer(serializers.ModelSerializer):
-    sender_name = serializers.SerializerMethodField()
-    sender_username = serializers.CharField(source='sender.username', read_only=True)
-
-    class Meta:
-        model = Message
-        fields = ['id', 'conversation', 'sender', 'sender_name', 'sender_username', 'body', 'sent_at', 'is_read']
-        read_only_fields = ['sender', 'sent_at', 'conversation']
-
-    def get_sender_name(self, obj):
-        return _display_name(obj.sender)
-
-
-class ConversationSerializer(serializers.ModelSerializer):
-    student_details = serializers.SerializerMethodField()
-    teacher_details = serializers.SerializerMethodField()
-    last_message = serializers.SerializerMethodField()
-    unread_count = serializers.SerializerMethodField()
-
-    class Meta:
-        model = Conversation
-        fields = ['id', 'student', 'teacher', 'student_details', 'teacher_details',
-                  'last_message', 'unread_count', 'access_expires_at', 'created_at', 'updated_at']
-        # Participants are fixed at creation (see ConversationViewSet.create).
-        read_only_fields = ['student', 'teacher', 'access_expires_at', 'created_at', 'updated_at']
-
-    def get_student_details(self, obj):
-        u = obj.student
-        return {
-            'id': u.id, 'username': u.username,
-            'name': _display_name(u),
-        }
-
-    def get_teacher_details(self, obj):
-        u = obj.teacher
-        return {
-            'id': u.id, 'username': u.username,
-            'name': _display_name(u),
-        }
-
-    def get_last_message(self, obj):
-        msg = obj.messages.order_by('-sent_at').first()
-        if msg:
-            return {'body': msg.body, 'sent_at': msg.sent_at, 'sender_id': msg.sender_id}
-        return None
-
-    def get_unread_count(self, obj):
-        request = self.context.get('request')
-        if request and request.user.is_authenticated:
-            return obj.messages.filter(is_read=False).exclude(sender=request.user).count()
-        return 0
-
-
-class ComplaintSerializer(serializers.ModelSerializer):
-    student_details = serializers.SerializerMethodField()
-    teacher_details = serializers.SerializerMethodField()
-
-    class Meta:
-        model = Complaint
-        fields = ['id', 'student', 'teacher', 'student_details', 'teacher_details', 'reason', 'created_at', 'is_resolved']
-        read_only_fields = ['student', 'teacher', 'created_at', 'is_resolved']
-
-    def get_student_details(self, obj):
-        u = obj.student
-        return {'id': u.id, 'username': u.username, 'name': _display_name(u)}
-
-    def get_teacher_details(self, obj):
-        u = obj.teacher
-        return {'id': u.id, 'username': u.username, 'name': _display_name(u)}
 
 
 class CouponSerializer(serializers.ModelSerializer):

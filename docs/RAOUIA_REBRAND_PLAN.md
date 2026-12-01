@@ -206,7 +206,14 @@ Decision (27/11/2026): **Paypart is removed.** For now buyers pay by CCP / Barid
 - **Session limit:** at each sign-in (password, Google, sign-up) only `MAX_ACTIVE_SESSIONS` (default 2) devices stay signed in: the newest plus the most recently used; older refresh tokens are blacklisted, so that device is signed out within 15 minutes (access-token lifetime). Admins are not limited. Admin can sign a user out of every device from the Users tab (`POST /api/users/<id>/logout-all/`).
 - **Frontend:** new Login, Register, Forgot and Reset pages on a shared frame, password field with show/hide, return to the course after signing in (`?next=`).
 - Tests: 96 backend tests. Browser run: sign-up → wrong password → login by e-mail → forgot → e-mailed link → reset → login with the new password → three devices: the oldest is refused, the two newest work.
-- Not done: the larger admin restyle (the admin already uses the brand tokens; left for the launch polish).
+- Not done: the larger admin restyle (the admin already uses the brand tokens; left for the launch polish). Done since, see below.
+
+### Admin redesign and academy inbox (done)
+- **One instructor:** the `teacher` role is gone (migration `users.0013` turns any teacher into a student). Raouia works through the admin account; `INSTRUCTOR_NAME` (default "Raouia Djendi") is shown on courses, certificates and as the sender of every message. Course and lesson writes are admin-only. Removed: `/api/teachers/`, `my_courses`, `my_students`.
+- **Complaints removed** (model, API, admin tab, student button): `courses.0026`.
+- **Academy inbox:** one private thread per member (student or manager) with the academy. Members use `/api/inbox/`; admins list, search, start and answer every thread at `/api/admin/inbox/`. Students see one voice (the instructor's name), never which admin account answered. Messages are rate-limited on sending only.
+- **New admin app** (`frontend/src/admin/`): full-screen layout with a bordeaux side panel; sections Overview, Orders, Messages, Lesson questions, Students, Course, Coupons, Revenue, Settings. The overview opens on a palette of four "pans" (month revenue, students, completion, total revenue), a daily revenue chart, a to-do list, the lesson-by-lesson progress of students, new students and recent orders, all from one call (`/api/admin/dashboard/`). Students open in a side card with progress, orders, "write to her", grant access, manager role, sign-out-everywhere and delete. The course studio uploads lessons with a progress bar and reorders them with buttons.
+- Tests: 104 backend tests (inbox and dashboard added).
 
 ## 8. Definition of done
 

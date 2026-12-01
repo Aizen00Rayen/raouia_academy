@@ -160,39 +160,36 @@ class CourseComment(models.Model):
 
 
 class Conversation(models.Model):
-    """A chat thread between a student and a teacher."""
-    student = models.ForeignKey(
+    """The private thread between one member (student or manager) and the
+    academy. Raouia (any admin) reads and answers every thread; each member
+    has at most one."""
+    member = models.OneToOneField(
         'users.CustomUser', on_delete=models.CASCADE,
-        related_name='student_conversations', verbose_name="Étudiant"
+        related_name='academy_conversation', verbose_name="Membre"
     )
-    teacher = models.ForeignKey(
-        'users.CustomUser', on_delete=models.CASCADE,
-        related_name='teacher_conversations', verbose_name="Formateur"
-    )
-    access_expires_at = models.DateTimeField(null=True, blank=True, verbose_name="Accès expire le")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = "Conversation"
         verbose_name_plural = "Conversations"
-        unique_together = [['student', 'teacher']]
         ordering = ['-updated_at']
 
     def __str__(self):
-        return f"{self.student.username} ↔ {self.teacher.username}"
+        return f"{self.member.username} ↔ académie"
 
 
 class Message(models.Model):
-    """A single message in a Conversation."""
+    """One message in a Conversation, written by the member or by the academy."""
     conversation = models.ForeignKey(
         Conversation, on_delete=models.CASCADE,
         related_name='messages', verbose_name="Conversation"
     )
     sender = models.ForeignKey(
-        'users.CustomUser', on_delete=models.CASCADE,
+        'users.CustomUser', on_delete=models.SET_NULL, null=True,
         related_name='chat_messages', verbose_name="Expéditeur"
     )
+    from_academy = models.BooleanField(default=False, verbose_name="Envoyé par l'académie")
     body = models.TextField(verbose_name="Message")
     sent_at = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
@@ -200,10 +197,10 @@ class Message(models.Model):
     class Meta:
         verbose_name = "Message"
         verbose_name_plural = "Messages"
-        ordering = ['sent_at']
+        ordering = ['sent_at', 'id']
 
     def __str__(self):
-        return f"{self.sender.username}: {self.body[:40]}"
+        return f"Message #{self.pk}"
 
 
 class Payment(models.Model):
@@ -348,29 +345,6 @@ class Coupon(models.Model):
             if self.scope != item_type:
                 return False, f"Ce coupon n'est pas applicable à ce type d'article."
         return True, ""
-
-
-class Complaint(models.Model):
-    """A complaint filed by a student against a teacher."""
-    student = models.ForeignKey(
-        'users.CustomUser', on_delete=models.CASCADE,
-        related_name='filed_complaints', verbose_name="Étudiant"
-    )
-    teacher = models.ForeignKey(
-        'users.CustomUser', on_delete=models.CASCADE,
-        related_name='complaints_received', verbose_name="Formateur"
-    )
-    reason = models.TextField(verbose_name="Raison de la réclamation")
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Créée le")
-    is_resolved = models.BooleanField(default=False, verbose_name="Résolue")
-
-    class Meta:
-        verbose_name = "Réclamation"
-        verbose_name_plural = "Réclamations"
-        ordering = ['-created_at']
-
-    def __str__(self):
-        return f"Réclamation de {self.student.username} contre {self.teacher.username}"
 
 
 class AuditLog(models.Model):

@@ -6,7 +6,7 @@ import { FileText, FolderPlus, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import type { Course } from "@/pages/admin/shared";
+import type { Course } from "@/admin/types";
 
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("access_token")}` });
 

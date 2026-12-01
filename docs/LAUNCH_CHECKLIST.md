@@ -19,7 +19,8 @@ Then, in `/admin-login` → admin dashboard:
 2. In the Orders tab, enter Raouia's CCP / BaridiMob details.
 3. In the Courses tab, open the draft course, upload the 8 lessons (assign their modules), upload the PDF guide, check the price, then publish.
 4. Optionally make one or more managers in the Users tab.
-5. Copy Raouia's stamp to `backend/courses/certificate_assets/stamp.png` and redeploy.
+5. Messages are on: students write to Raouia from their space ("رسائلي"), and she answers from the dashboard's Messages section.
+6. Copy Raouia's stamp to `backend/courses/certificate_assets/stamp.png` and redeploy.
 
 ## 4. Domain cut-over from Shopify
 - Point DNS for `academy.raouia.makeup` (and `www`) to the server and wait for HTTPS.
@@ -34,7 +35,7 @@ Then, in `/admin-login` → admin dashboard:
 ## 6. Security status (27/11/2026)
 - `pip-audit` and `npm audit --omit=dev`: no known vulnerabilities.
 - `manage.py check --deploy`: only HSTS and the HTTPS redirect are flagged. Both are handled by nginx (HSTS header) and Traefik (redirect).
-- 102 backend tests cover access control, payments, receipts, accounts, sessions and the setup command.
+- 104 backend tests cover access control, payments, receipts, accounts, sessions, the inbox, the dashboard and the setup command.
 - **Hardening pass (01/12/2026):**
   - DRF denies by default: every public endpoint opts in with `AllowAny`.
   - API responses are sent with `Cache-Control: no-store`.
@@ -56,4 +57,4 @@ Then, in `/admin-login` → admin dashboard:
   - The gunicorn control-socket error: `/app` is now owned by `app`.
   - The nginx resolver was hard-coded to Docker's `127.0.0.11`. It is now taken from the container's DNS, so it also works on Podman.
   - Redirects were built as absolute `http://` URLs behind Traefik: `absolute_redirect off`.
-- **Still to do on the server:** backups (Postgres volume + `media_volume`), and the admin dashboard redesign.
+- **Still to do on the server:** backups (Postgres volume + `media_volume`).

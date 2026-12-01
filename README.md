@@ -48,14 +48,14 @@
       </ul>
     </td>
     <td width="33%" valign="top">
-      <h3>For Raouia's team</h3>
+      <h3>For Raouia</h3>
       <ul>
-        <li>Courses, modules, video lessons and PDF supports</li>
+        <li>Overview: revenue, students, completion, how far students get lesson by lesson</li>
+        <li><b>Messages</b>: a private thread with every student; write to anyone, answer everyone</li>
         <li>Order review: see the receipt, approve or refuse with a reason</li>
-        <li><b>Manager</b> role that only reviews orders</li>
-        <li>CCP details, coupons, users and roles</li>
-        <li>Statistics and payment reports (Excel, PDF)</li>
-        <li>Admin 2FA, audit log</li>
+        <li>Course studio: lessons with upload progress, modules, PDF supports, price, publish</li>
+        <li>Lesson questions, coupons, revenue reports (Excel, PDF)</li>
+        <li><b>Manager</b> role that only reviews orders; admin 2FA, audit log</li>
       </ul>
     </td>
     <td width="33%" valign="top">
@@ -90,10 +90,15 @@
     <td width="50%"><img src="docs/screenshots/player.jpg" alt="Student lesson player"><p align="center"><sub>Student space: lessons by module, watermark on the video</sub></p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/admin-orders.jpg" alt="Order review"><p align="center"><sub>Order review for admins and managers</sub></p></td>
+    <td width="50%"><img src="docs/screenshots/admin-overview.jpg" alt="Admin overview"><p align="center"><sub>Raouia's overview: the month at a glance and what is waiting</sub></p></td>
     <td width="50%"><img src="docs/screenshots/certificate.jpg" alt="Participation certificate"><p align="center"><sub>Generated participation certificate (Arabic and French)</sub></p></td>
   </tr>
 </table>
+
+<p align="center">
+  <img src="docs/screenshots/admin-inbox.jpg" alt="Messages between Raouia and her students" width="100%">
+  <br><sub>Messages: every student has a private thread with Raouia; she can write to anyone and answer everyone.</sub>
+</p>
 
 ## How a purchase works
 
@@ -141,7 +146,7 @@ pip install -r requirements.txt
 export SECRET_KEY=$(python3 -c "import secrets; print(secrets.token_urlsafe(64))") DEBUG=True
 python manage.py migrate
 python manage.py createcachetable
-python manage.py bootstrap_academy --admin-email you@example.com   # admin, instructor, draft course
+python manage.py bootstrap_academy --admin-email you@example.com   # Raouia's admin account, draft course
 python manage.py runserver
 ```
 </details>
@@ -166,6 +171,7 @@ Copy `.env.example` to `.env`.
 |---|---|
 | `SECRET_KEY`, `DB_PASSWORD` | Required. The backend refuses to start with a weak key. |
 | `SITE_DOMAIN`, `BRAND_NAME` | Domain (allowed hosts, CORS, CSRF, routing) and brand name |
+| `INSTRUCTOR_NAME` | The instructor shown on courses and certificates and as the sender of messages (default `Raouia Djendi`) |
 | `DJANGO_ADMIN_URL` | Hard-to-guess path for the Django admin, e.g. `ra-admin-3f9c1a/` |
 | `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | SMTP for password reset |
 | `MAX_ACTIVE_SESSIONS` | Devices signed in per account (default `2`) |
@@ -227,6 +233,7 @@ frontend/
   src/config/brand.ts    brand name, contacts, social links, feature switches
   src/content/           course preview content (lessons, testimonials)
   src/i18n/              Arabic and French texts
+  src/admin/             Raouia's dashboard (overview, inbox, course studio, ...)
   src/pages, components  React app
   nginx.conf             production nginx (template rendered at start)
 docs/
@@ -254,6 +261,10 @@ deploy.sh                      plain-VPS deployment script
 | `POST` | `/api/payment/orders/<id>/approve/`, `/reject/` | Admin, manager |
 | `GET` | `/api/video-lessons/<id>/stream/`, `/api/course-attachments/<id>/download/` | Enrolled student (signed link) |
 | `GET` | `/api/courses/<id>/certificate/` | Student who finished the course |
+| `GET` `POST` | `/api/inbox/` | Signed-in member: own thread with Raouia |
+| `GET` | `/api/admin/inbox/`, `/api/admin/inbox/<id>/` | Admin |
+| `POST` | `/api/admin/inbox/start/`, `/api/admin/inbox/<id>/send/` | Admin |
+| `GET` | `/api/admin/dashboard/` | Admin |
 </details>
 
 ## Credits

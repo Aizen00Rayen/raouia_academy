@@ -14,7 +14,7 @@ class PriceConsistencyTests(TestCase):
     def setUp(self):
         self.admin = make_user("adm", "admin")
         self.student = make_user("stu")
-        self.teacher = make_user("tea", "teacher")
+        self.teacher = make_user("tea")
 
     @override_settings(MEDIA_ROOT=MEDIA)
     def test_displayed_price_equals_charged_price(self):
@@ -49,9 +49,9 @@ class PublicStatsTests(TestCase):
         cache.clear()
 
     def test_real_counts_without_personal_data(self):
-        make_user("s1"), make_user("s2"), make_user("t1", "teacher"), make_user("t2", "teacher", approved=False)
-        teacher = make_user("t3", "teacher")
+        make_user("s1"), make_user("s2"), make_user("adm", "admin")
+        teacher = make_user("raouia", "admin")
         Training.objects.create(title="A", description="d", price_dzd=Decimal("2000"), teacher=teacher, status="approved")
         Training.objects.create(title="P", description="d", price_dzd=Decimal("2000"), teacher=teacher, status="pending")
         r = APIClient().get("/api/public-stats/")
-        self.assertEqual(r.json(), {"students": 2, "courses": 1, "teachers": 2})
+        self.assertEqual(r.json(), {"students": 2, "courses": 1})

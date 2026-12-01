@@ -76,7 +76,7 @@ class AuthHardeningTests(TestCase):
 class UploadValidationTests(TestCase):
     def setUp(self):
         self.admin = make_user("adm", "admin")
-        self.teacher = make_user("teach", "teacher")
+        self.teacher = make_user("teach")
         self.course = Training.objects.create(title="C", description="d", price_dzd=Decimal("1000"),
                                               teacher=self.teacher, submitted_by=self.teacher, status="approved")
 
@@ -86,7 +86,7 @@ class UploadValidationTests(TestCase):
         return c
 
     def post_video(self, name, data):
-        return self.client_for(self.teacher).post("/api/video-lessons/", {
+        return self.client_for(self.admin).post("/api/video-lessons/", {
             "course": self.course.id, "title": "v", "video_file": SimpleUploadedFile(name, data)}, format="multipart")
 
     def test_video_must_be_a_real_video(self):
@@ -95,13 +95,13 @@ class UploadValidationTests(TestCase):
         self.assertEqual(self.post_video("ok.mp4", MP4_BYTES).status_code, 201)
 
     def test_svg_and_polyglot_images_rejected(self):
-        c = self.client_for(self.teacher)
+        c = self.client_for(self.admin)
         svg = b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
         r = c.patch(f"/api/courses/{self.course.id}/", {"cover_image": SimpleUploadedFile("x.svg", svg)}, format="multipart")
         self.assertEqual(r.status_code, 400)
 
     def test_image_is_reencoded_without_exif_and_renamed(self):
-        r = self.client_for(self.teacher).patch(
+        r = self.client_for(self.admin).patch(
             f"/api/courses/{self.course.id}/",
             {"cover_image": SimpleUploadedFile("my-home-photo.jpg", jpeg_with_exif(), content_type="image/jpeg")},
             format="multipart")
@@ -120,7 +120,7 @@ class MiscHardeningTests(TestCase):
         self.assertEqual(_xls_safe("Amina"), "Amina")
 
     def test_admin_actions_are_audited(self):
-        admin, student, teacher = make_user("a1", "admin"), make_user("s1"), make_user("t1", "teacher")
+        admin, student, teacher = make_user("a1", "admin"), make_user("s1"), make_user("t1")
         course = Training.objects.create(title="C", description="d", price_dzd=Decimal("1000"), teacher=teacher)
         c = APIClient()
         c.force_authenticate(admin)

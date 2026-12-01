@@ -1,7 +1,7 @@
 from django.urls import path
 from .views import (
     GoogleAuthView, CustomTokenObtainPairView, AllUsersView, DeleteUserView, StatsView, UserMeView,
-    InstructorsListView, AdminUserDetailView,
+    AdminUserDetailView,
     ThrottledTokenRefreshView, LogoutView, HealthView, TwoFactorView, UserRoleView,
     RegisterView, ForgotPasswordView, ResetPasswordView, UserLogoutAllView,
 )
@@ -28,5 +28,4 @@ urlpatterns = [
     path('stats/', StatsView.as_view(), name='admin_stats'),
 
     # Admin: who can be a course's instructor
-    path('teachers/', InstructorsListView.as_view(), name='instructors_list'),
 ]

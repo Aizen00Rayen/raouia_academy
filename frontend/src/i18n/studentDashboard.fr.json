@@ -33,27 +33,6 @@
       "emptyDesc": "Revenez bientôt pour de nouvelles formations.",
       "buy": "Acheter"
     },
-    "messages": {
-      "heading": "Messages",
-      "conversationCount_one": "{{count}} conversation",
-      "conversationCount_other": "{{count}} conversations",
-      "emptyTitle": "Aucun message",
-      "emptyDesc": "Vous n'avez pas encore contacté de formateur. Posez vos questions depuis la page du profil formateur dans chaque formation.",
-      "selectConversation": "Sélectionnez une conversation",
-      "selectConversationDesc": "Choisissez une conversation dans le panneau de gauche pour commencer à discuter avec votre formateur.",
-      "teacherRole": "Formateur",
-      "report": "Signaler",
-      "conversationStart": "Début de la conversation avec {{name}}",
-      "encryptedNotice": "Les messages sont chiffrés et sécurisés.",
-      "inputPlaceholder": "Écrivez votre message à votre formateur...",
-      "inputHint": "Appuyez sur Entrée pour envoyer, Maj+Entrée pour passer à la ligne.",
-      "complaintTitle": "Signaler ce formateur",
-      "complaintSubtitle": "L'administration examinera votre réclamation.",
-      "complaintLabel": "Que s'est-il passé ?",
-      "complaintPlaceholder": "Décrivez le problème (ex: le formateur ne répond pas depuis plusieurs jours...)",
-      "cancel": "Annuler",
-      "send": "Envoyer"
-    },
     "profile": {
       "title": "Informations Personnelles",
       "fullNameLabel": "Nom complet",
@@ -95,12 +74,7 @@
       "certificateGenerationError": "Impossible de générer le certificat.",
       "networkErrorPeriod": "Erreur réseau.",
       "profileUpdated": "Profil mis à jour.",
-      "profileUpdateGenericError": "Impossible de mettre à jour.",
-      "networkErrorTitle": "Erreur réseau",
-      "checkConnection": "Vérifiez votre connexion.",
-      "complaintSentTitle": "Réclamation envoyée",
-      "complaintSentDesc": "L'administration va examiner votre signalement.",
-      "complaintSendError": "Impossible d'envoyer la réclamation."
+      "profileUpdateGenericError": "Impossible de mettre à jour."
     },
     "purchases": {
       "loading": "Chargement…",
@@ -122,6 +96,15 @@
       },
       "viewReceipt": "Voir le reçu",
       "rejectedHint": "Vous pouvez repasser commande depuis la page de la formation."
+    },
+    "inbox": {
+      "subtitle": "Raouia vous répond au plus vite",
+      "emptyTitle": "Écrivez à {{name}}",
+      "emptyText": "Une question sur une leçon, un souci de paiement ou autre : votre message arrive directement à Raouia.",
+      "placeholder": "Écrire à {{name}}…",
+      "label": "Message à {{name}}",
+      "send": "Envoyer",
+      "notSent": "Message non envoyé"
     }
   }
 }

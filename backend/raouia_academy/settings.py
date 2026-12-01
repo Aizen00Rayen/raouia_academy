@@ -47,6 +47,9 @@ def _env_list(name, default):
 # Brand shown in emails, 2FA apps and certificates.
 BRAND_NAME = os.environ.get('BRAND_NAME', 'Raouia Academy')
 SITE_DOMAIN = os.environ.get('SITE_DOMAIN', 'academy.raouia.makeup')
+# The academy's one instructor: shown on courses, certificates and as the
+# sender of every message the academy writes.
+INSTRUCTOR_NAME = os.environ.get('INSTRUCTOR_NAME', 'Raouia Djendi')
 
 ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', [SITE_DOMAIN, f"www.{SITE_DOMAIN}", "localhost", "127.0.0.1"])
 

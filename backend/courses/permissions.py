@@ -1,6 +1,7 @@
 """Shared role and ownership permissions.
 
-Roles live on CustomUser.role ('admin' | 'teacher' | 'student'). Always read
+Roles live on CustomUser.role ('admin' | 'manager' | 'student'). The academy
+has one instructor, Raouia, who works through the admin account. Always read
 the role from the database-backed request.user, never from JWT claims.
 """
 from django.http import QueryDict
@@ -9,10 +10,6 @@ from rest_framework import permissions
 
 def is_admin(user) -> bool:
     return bool(user and user.is_authenticated and (user.role == 'admin' or user.is_superuser))
-
-
-def is_approved_teacher(user) -> bool:
-    return bool(user and user.is_authenticated and user.role == 'teacher' and user.is_approved)
 
 
 def owns_course(user, course) -> bool:
@@ -43,11 +40,6 @@ class IsAdminOrReadOnly(permissions.BasePermission):
         if request.method in permissions.SAFE_METHODS:
             return True
         return is_admin(request.user)
-
-
-class IsAdminOrApprovedTeacher(permissions.BasePermission):
-    def has_permission(self, request, view):
-        return is_admin(request.user) or is_approved_teacher(request.user)
 
 
 class IsCourseOwnerOrAdmin(permissions.BasePermission):

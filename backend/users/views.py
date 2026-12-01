@@ -497,21 +497,3 @@ class StatsView(APIView):
             "total_users": CustomUser.objects.exclude(role='admin').count(),
             "total_courses": Training.objects.count(),
         })
-
-
-class InstructorsListView(APIView):
-    """Admin: accounts that can be set as a course's instructor (role teacher)."""
-    permission_classes = (IsAdmin,)
-
-    def get(self, request):
-        return Response([
-            {
-                'user_id': u.id,
-                'username': u.username,
-                'full_name': u.full_name,
-                'first_name': u.first_name,
-                'last_name': u.last_name,
-                'email': u.email,
-            }
-            for u in CustomUser.objects.filter(role='teacher', is_active=True).order_by('full_name', 'username')
-        ])

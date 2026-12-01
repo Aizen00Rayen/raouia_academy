@@ -16,27 +16,18 @@ from .media_access import (
     can_access_course_content, can_access_video, is_public_preview, resolve_media_user, serve_protected_file,
 )
 from .models import (
-    Category, Complaint, Conversation, CourseAttachment, CourseComment, Enrollment,
-    Message, Module, Training, VideoLesson, VideoProgress,
+    Category, CourseAttachment, CourseComment, Enrollment,
+    Module, Training, VideoLesson, VideoProgress,
 )
-from .permissions import (
-    IsAdmin, IsAdminOrApprovedTeacher, IsAdminOrReadOnly, IsAuthorOrAdmin,
-    IsCourseChildOwnerOrAdmin, IsCourseOwnerOrAdmin, IsVideoCourseOwnerOrAdmin, is_admin, is_approved_teacher, owns_course,
-)
+from .permissions import IsAdmin, IsAdminOrReadOnly, IsAuthorOrAdmin, is_admin
 from .throttles import WriteTextThrottle
 from rest_framework.settings import api_settings
 from .serializers import (
-    CategorySerializer, ComplaintSerializer, ConversationSerializer,
-    CourseAttachmentSerializer, CourseCommentSerializer, EnrollmentSerializer, MessageSerializer,
-    ModuleSerializer, TrainingSerializer,
-    VideoLessonSerializer, VideoProgressSerializer,
+    CategorySerializer, CourseAttachmentSerializer, CourseCommentSerializer, EnrollmentSerializer,
+    ModuleSerializer, TrainingSerializer, VideoLessonSerializer, VideoProgressSerializer,
 )
 
 User = get_user_model()
-
-# Backwards-compatible aliases (other modules import these names from here).
-IsAdminUser = IsAdmin
-IsTeacherOrAdmin = IsAdminOrApprovedTeacher
 
 MAX_TEXT_LENGTH = 5000
 
@@ -82,21 +73,18 @@ def stream_video(request, pk):
 
 class _CourseChildViewSet(viewsets.ModelViewSet):
     """Shared rules for objects that belong to one course (modules, attachments):
-    anyone may list a course's items; only its owner or an admin may change them."""
+    anyone may list a published course's items; only admins change them."""
 
     def get_permissions(self):
         if self.request.method in permissions.SAFE_METHODS or getattr(self, 'action', None) == 'download':
             return [permissions.AllowAny()]
-        return [IsAdminOrApprovedTeacher(), IsCourseChildOwnerOrAdmin()]
+        return [IsAdmin()]
 
     def get_queryset(self):
         qs = self.model.objects.select_related('course')
         user = self.request.user
         if not is_admin(user):
-            visible = models.Q(course__status=Training.STATUS_APPROVED)
-            if user.is_authenticated:
-                visible |= models.Q(course__teacher=user) | models.Q(course__submitted_by=user)
-            qs = qs.filter(visible)
+            qs = qs.filter(course__status=Training.STATUS_APPROVED)
         course_id = self.request.query_params.get('course')
         if course_id:
             if not str(course_id).isdigit():
@@ -154,14 +142,10 @@ class VideoLessonViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.request.method in permissions.SAFE_METHODS:
             return [permissions.AllowAny()]
-        return [IsAdminOrApprovedTeacher(), IsVideoCourseOwnerOrAdmin()]
+        return [IsAdmin()]
 
     def perform_create(self, serializer):
-        # The academy's own uploads go live at once; only teacher uploads wait for review.
-        if is_admin(self.request.user):
-            serializer.save(status='approved')
-        else:
-            serializer.save()
+        serializer.save(status='approved')  # only admins upload: lessons go live at once
 
     def perform_destroy(self, instance):
         audit(self.request, 'video.delete', instance, title=instance.title, course_id=instance.course_id)
@@ -170,15 +154,7 @@ class VideoLessonViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         queryset = VideoLesson.objects.select_related('course')
-        if is_admin(user):
-            pass
-        elif is_approved_teacher(user):
-            queryset = queryset.filter(
-                models.Q(course__teacher=user) | models.Q(course__submitted_by=user)
-                | models.Q(status='approved', course__status=Training.STATUS_APPROVED)
-                | models.Q(is_free_preview=True, course__status=Training.STATUS_APPROVED)
-            )
-        else:
+        if not is_admin(user):
             queryset = queryset.filter(course__status=Training.STATUS_APPROVED).filter(
                 models.Q(status='approved') | models.Q(is_free_preview=True)
             )
@@ -190,7 +166,7 @@ class VideoLessonViewSet(viewsets.ModelViewSet):
                 return queryset.none()
         return queryset.distinct()
 
-    @action(detail=False, methods=['post'])
+    @action(detail=False, methods=['post'], permission_classes=[IsAdmin])
     def reorder(self, request):
         updates = request.data.get('updates', [])
         if not isinstance(updates, list) or len(updates) > 500:
@@ -199,10 +175,7 @@ class VideoLessonViewSet(viewsets.ModelViewSet):
             pairs = [(int(i['id']), int(i['order'])) for i in updates if isinstance(i, dict)]
         except (KeyError, TypeError, ValueError):
             return Response({"error": "Format invalide."}, status=status.HTTP_400_BAD_REQUEST)
-        videos = {v.id: v for v in VideoLesson.objects.select_related('course').filter(id__in=[p[0] for p in pairs])}
-        if not is_admin(request.user):
-            if any(not owns_course(request.user, v.course) for v in videos.values()):
-                return Response({'detail': "Vous ne pouvez réordonner que vos propres vidéos."}, status=status.HTTP_403_FORBIDDEN)
+        videos = set(VideoLesson.objects.filter(id__in=[p[0] for p in pairs]).values_list('id', flat=True))
         for video_id, new_order in pairs:
             if video_id in videos and 0 <= new_order <= 100000:
                 VideoLesson.objects.filter(id=video_id).update(order=new_order)
@@ -246,19 +219,12 @@ class TrainingViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action in ('list', 'retrieve'):
             return [permissions.AllowAny()]
-        if self.action == 'my_courses':
-            return [IsAdminOrApprovedTeacher()]
-        return [IsAdminOrApprovedTeacher(), IsCourseOwnerOrAdmin()]
+        return [IsAdmin()]
 
     def get_queryset(self):
         user = self.request.user
         if is_admin(user):
             queryset = Training.objects.all()
-        elif is_approved_teacher(user):
-            # Own courses (any status) + everything approved.
-            queryset = Training.objects.filter(
-                models.Q(status=Training.STATUS_APPROVED) | models.Q(submitted_by=user) | models.Q(teacher=user)
-            ).distinct()
         else:
             queryset = Training.objects.filter(status=Training.STATUS_APPROVED)
 
@@ -276,13 +242,10 @@ class TrainingViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         user = self.request.user
-        if is_admin(user):
-            serializer.save(status=serializer.validated_data.get('status', Training.STATUS_APPROVED))
-        else:
-            serializer.save(
-                submitted_by=user, teacher=user,
-                status=Training.STATUS_PENDING, submitted_at=timezone.now(),
-            )
+        serializer.save(
+            status=serializer.validated_data.get('status', Training.STATUS_APPROVED),
+            teacher=serializer.validated_data.get('teacher') or user, submitted_by=user,
+        )
 
     @action(detail=True, methods=['post'], permission_classes=[IsAdmin])
     def approve(self, request, pk=None):
@@ -315,14 +278,6 @@ class TrainingViewSet(viewsets.ModelViewSet):
         if changed:
             audit(self.request, 'course.update', course, **changed)
 
-    @action(detail=False, methods=['get'])
-    def my_courses(self, request):
-        """Courses the teacher submitted themselves, plus courses an admin assigned them to."""
-        courses = Training.objects.filter(
-            models.Q(submitted_by=request.user) | models.Q(teacher=request.user)
-        ).distinct()
-        return Response(TrainingSerializer(courses, many=True, context={'request': request}).data)
-
 
 # ─── Enrollments ───────────────────────────────────────────────────────────────
 
@@ -334,7 +289,7 @@ class EnrollmentViewSet(viewsets.ModelViewSet):
     http_method_names = ['get', 'post', 'patch', 'delete', 'head', 'options']
 
     def get_permissions(self):
-        if self.action in ('mine', 'my_students'):
+        if self.action == 'mine':
             return [permissions.IsAuthenticated()]
         return [IsAdmin()]
 
@@ -350,16 +305,6 @@ class EnrollmentViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['get'])
     def mine(self, request):
         enrollments = Enrollment.objects.filter(student=request.user).select_related('course')
-        return Response(self.get_serializer(enrollments, many=True).data)
-
-    @action(detail=False, methods=['get'])
-    def my_students(self, request):
-        """Students with approved access to courses taught by the requesting teacher."""
-        if not is_approved_teacher(request.user):
-            return Response({'detail': 'Teacher only.'}, status=status.HTTP_403_FORBIDDEN)
-        enrollments = Enrollment.objects.filter(
-            course__teacher=request.user, is_approved=True
-        ).select_related('student', 'course')
         return Response(self.get_serializer(enrollments, many=True).data)
 
     @action(detail=False, methods=['post'])
@@ -378,8 +323,6 @@ class EnrollmentViewSet(viewsets.ModelViewSet):
         enrollment, created = Enrollment.objects.update_or_create(
             student=student, course=course, defaults={'is_approved': True},
         )
-        if course.teacher_id and course.teacher_id != student.id:
-            Conversation.objects.get_or_create(student=student, teacher_id=course.teacher_id)
         audit(request, 'enrollment.grant', enrollment, student_id=student.id, course_id=course.id)
         return Response(
             EnrollmentSerializer(enrollment, context={'request': request}).data,
@@ -465,123 +408,6 @@ class CourseCommentViewSet(viewsets.ModelViewSet):
         return Response({'status': 'ok'})
 
 
-# ─── Conversations ─────────────────────────────────────────────────────────────
-
-class ConversationViewSet(viewsets.ModelViewSet):
-    """Messenger-style conversations between students and teachers.
-    Participants are fixed at creation; there is no update or delete."""
-    serializer_class = ConversationSerializer
-    throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, WriteTextThrottle]
-    permission_classes = [permissions.IsAuthenticated]
-    http_method_names = ['get', 'post', 'head', 'options']
-
-    def get_queryset(self):
-        user = self.request.user
-        qs = Conversation.objects.select_related('student', 'teacher')
-        if is_admin(user):
-            return qs
-        return qs.filter(models.Q(student=user) | models.Q(teacher=user))
-
-    def create(self, request, *args, **kwargs):
-        user = request.user
-
-        if user.role == 'teacher':
-            if not is_approved_teacher(user):
-                return Response({'error': 'Compte formateur non approuvé.'}, status=status.HTTP_403_FORBIDDEN)
-            try:
-                student = User.objects.get(id=int(request.data.get('student_id')), role='student')
-            except (TypeError, ValueError):
-                return Response({'error': 'student_id required'}, status=status.HTTP_400_BAD_REQUEST)
-            except User.DoesNotExist:
-                return Response({'error': 'Student not found'}, status=status.HTTP_404_NOT_FOUND)
-
-            if not Enrollment.objects.filter(student=student, course__teacher=user, is_approved=True).exists():
-                return Response(
-                    {'error': "Cet étudiant n'est inscrit à aucune de vos formations."},
-                    status=status.HTTP_403_FORBIDDEN
-                )
-            conv, created = Conversation.objects.get_or_create(student=student, teacher=user)
-        elif user.role == 'student':
-            try:
-                teacher = User.objects.get(id=int(request.data.get('teacher_id')), role='teacher', is_approved=True)
-            except (TypeError, ValueError):
-                return Response({'error': 'teacher_id required'}, status=status.HTTP_400_BAD_REQUEST)
-            except User.DoesNotExist:
-                return Response({'error': 'Teacher not found'}, status=status.HTTP_404_NOT_FOUND)
-            conv, created = Conversation.objects.get_or_create(student=user, teacher=teacher)
-        else:
-            return Response({'error': 'Non autorisé.'}, status=status.HTTP_403_FORBIDDEN)
-
-        return Response(ConversationSerializer(conv, context={'request': request}).data,
-                        status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
-
-    @action(detail=True, methods=['get'])
-    def messages(self, request, pk=None):
-        """Get all messages in a conversation and mark received ones as read."""
-        conv = self.get_object()
-        if request.user.id in (conv.student_id, conv.teacher_id):
-            conv.messages.exclude(sender=request.user).filter(is_read=False).update(is_read=True)
-        msgs = conv.messages.select_related('sender')
-        return Response(MessageSerializer(msgs, many=True, context={'request': request}).data)
-
-    @action(detail=True, methods=['post'])
-    def send(self, request, pk=None):
-        """Send a message in the conversation (participants only)."""
-        conv = self.get_object()
-        if request.user.id not in (conv.student_id, conv.teacher_id):
-            return Response({'error': 'Seuls les participants peuvent écrire.'}, status=status.HTTP_403_FORBIDDEN)
-
-        body = str(request.data.get('body', '')).strip()
-        if not body:
-            return Response({'error': 'Message cannot be empty.'}, status=status.HTTP_400_BAD_REQUEST)
-        if len(body) > MAX_TEXT_LENGTH:
-            return Response({'error': 'Message trop long.'}, status=status.HTTP_400_BAD_REQUEST)
-        msg = Message.objects.create(conversation=conv, sender=request.user, body=body)
-        conv.save(update_fields=['updated_at'])
-        return Response(MessageSerializer(msg, context={'request': request}).data, status=status.HTTP_201_CREATED)
-
-
-# ─── Complaints ────────────────────────────────────────────────────────────────
-
-class ComplaintViewSet(viewsets.ModelViewSet):
-    """Students can complain to admins about unresponsive teachers."""
-    serializer_class = ComplaintSerializer
-    throttle_classes = [*api_settings.DEFAULT_THROTTLE_CLASSES, WriteTextThrottle]
-    permission_classes = [permissions.IsAuthenticated]
-    http_method_names = ['get', 'post', 'head', 'options']
-
-    def get_queryset(self):
-        user = self.request.user
-        qs = Complaint.objects.select_related('student', 'teacher')
-        if is_admin(user):
-            return qs
-        return qs.filter(student=user)
-
-    def create(self, request, *args, **kwargs):
-        reason = str(request.data.get('reason', '')).strip()
-        if not reason:
-            return Response({'error': 'teacher_id and reason are required.'}, status=status.HTTP_400_BAD_REQUEST)
-        if len(reason) > MAX_TEXT_LENGTH:
-            return Response({'error': 'Texte trop long.'}, status=status.HTTP_400_BAD_REQUEST)
-        try:
-            teacher = User.objects.get(id=int(request.data.get('teacher_id')), role='teacher')
-        except (TypeError, ValueError):
-            return Response({'error': 'teacher_id and reason are required.'}, status=status.HTTP_400_BAD_REQUEST)
-        except User.DoesNotExist:
-            return Response({'error': 'Teacher not found'}, status=status.HTTP_404_NOT_FOUND)
-
-        complaint = Complaint.objects.create(student=request.user, teacher=teacher, reason=reason)
-        return Response(ComplaintSerializer(complaint).data, status=status.HTTP_201_CREATED)
-
-    @action(detail=True, methods=['post'], permission_classes=[IsAdmin])
-    def resolve(self, request, pk=None):
-        """Admin marks complaint as resolved."""
-        complaint = self.get_object()
-        complaint.is_resolved = True
-        complaint.save(update_fields=['is_resolved'])
-        return Response(ComplaintSerializer(complaint).data)
-
-
 # ─── Certificates ──────────────────────────────────────────────────────────────
 
 @api_view(['GET'])
@@ -606,10 +432,7 @@ def generate_certificate(request, course_id):
 
     student_name = (user.certificate_name.strip() or user.full_name.strip() or user.username)[:120]
     course_title = (course.certificate_title.strip() or course.title)[:200]
-    if course.teacher:
-        teacher_name = (course.teacher.full_name.strip() or course.teacher.username)[:120]
-    else:
-        teacher_name = settings.BRAND_NAME
+    teacher_name = settings.INSTRUCTOR_NAME[:120]
 
     total_seconds = sum(course.videos.filter(id__in=video_ids).values_list('duration_seconds', flat=True))
     duration_label = format_hours(total_seconds) if total_seconds else course.duration.strip()[:40]
@@ -636,12 +459,11 @@ def public_stats(request):
     """Real platform figures for the homepage (replaces hard-coded marketing numbers).
     Aggregates only, no personal data; cached for 10 minutes."""
     from django.core.cache import cache
-    data = cache.get('public_stats_v2')
+    data = cache.get('public_stats_v3')
     if data is None:
         data = {
             'students': User.objects.filter(role='student', is_active=True).count(),
             'courses': Training.objects.filter(status=Training.STATUS_APPROVED).count(),
-            'teachers': User.objects.filter(role='teacher', is_approved=True, is_active=True).count(),
         }
-        cache.set('public_stats_v2', data, 600)
+        cache.set('public_stats_v3', data, 600)
     return Response(data)
