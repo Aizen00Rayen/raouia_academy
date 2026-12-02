@@ -270,6 +270,8 @@ X_FRAME_OPTIONS = 'DENY'
 
 # Django admin URL (keep it unguessable in production; nginx proxies /admin*).
 DJANGO_ADMIN_URL = os.environ.get('DJANGO_ADMIN_URL', 'admin/').strip('/') + '/'
+# Off by default in production: it signs in with a password only (no 2FA).
+DJANGO_ADMIN_ENABLED = os.environ.get('DJANGO_ADMIN_ENABLED', str(DEBUG)) == 'True'
 
 # Cache used by throttling and django-axes. Shared across gunicorn workers via
 # the database so limits are global, not per worker.

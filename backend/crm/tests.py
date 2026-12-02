@@ -81,7 +81,7 @@ class FunnelFormTests(Base):
         r = client().post("/api/funnel/leads/", {**FORM, "phone": "+213661234567", "wilaya": "Oran"}, format="json")
         self.assertEqual(r.status_code, 200)
         lead = Lead.objects.get()
-        self.assertEqual(lead.wilaya, "Oran")
+        self.assertEqual(lead.wilaya, "Alger")  # never overwritten (see HardeningTests)
         self.assertTrue(lead.activities.filter(kind="resubmitted").exists())
         # A closed lead does not block a new one.
         lead.status = Lead.NOT_FIT
@@ -281,3 +281,67 @@ class AttributionTests(Base):
     def test_unknown_ref_is_ignored(self):
         payment = self.order(self.student, lead_ref="NOPE1234")
         self.assertIsNone(payment.lead)
+
+
+class HardeningTests(Base):
+    def test_resubmission_cannot_overwrite_existing_details(self):
+        client().post("/api/funnel/leads/", FORM, format="json")
+        client().post("/api/funnel/leads/", {**FORM, "full_name": "Intruder", "wilaya": "Oran", "goal": ""}, format="json")
+        lead = Lead.objects.get()
+        self.assertEqual((lead.full_name, lead.wilaya), ("Sara Kaci", "Alger"))
+        self.assertIn("Intruder", lead.activities.get(kind="resubmitted").text)
+
+    def test_resubmission_fills_blanks(self):
+        client().post("/api/funnel/leads/", {"full_name": "Sara", "phone": "0661234567"}, format="json")
+        client().post("/api/funnel/leads/", {**FORM, "full_name": "Sara"}, format="json")
+        self.assertEqual(Lead.objects.get().wilaya, "Alger")
+
+    def test_stats_range_is_capped(self):
+        r = client(self.manager).get("/api/crm/stats/?from=1900-01-01&to=2026-12-01")
+        self.assertEqual(r.status_code, 200)
+        self.assertLessEqual(len(r.data["daily"]), 367)
+
+    def test_position_must_be_finite(self):
+        lead = self.lead(assigned_to=self.c1)
+        client(self.c1).patch(f"/api/crm/leads/{lead.id}/", {"position": "nan"}, format="json")
+        lead.refresh_from_db()
+        self.assertEqual(lead.position, 0)
+
+    def test_staff_can_turn_on_2fa(self):
+        for user in (self.c1, self.manager):
+            self.assertEqual(client(user).get("/api/auth/2fa/").status_code, 200)
+        self.assertEqual(client(self.student).get("/api/auth/2fa/").status_code, 403)
+
+    def test_staff_cannot_sign_in_with_google(self):
+        from unittest import mock
+        from users import views as user_views
+        self.manager.google_sub = "g-staff"
+        self.manager.save()
+        token_res = mock.Mock(ok=True)
+        token_res.json.return_value = {"id_token": "tok"}
+        claims = {"sub": "g-staff", "email": self.manager.email, "email_verified": True}
+        with mock.patch.object(user_views.requests, "post", return_value=token_res), \
+             mock.patch.object(user_views.google_id_token, "verify_oauth2_token", return_value=claims):
+            r = APIClient().post("/api/auth/google/", {"code": "c"}, format="json")
+        self.assertEqual(r.status_code, 403)
+        # And an e-mail match never links Google to a staff account.
+        claims = {"sub": "g-new", "email": self.c1.email, "email_verified": True}
+        with mock.patch.object(user_views.requests, "post", return_value=token_res), \
+             mock.patch.object(user_views.google_id_token, "verify_oauth2_token", return_value=claims):
+            APIClient().post("/api/auth/google/", {"code": "c"}, format="json")
+        self.c1.refresh_from_db()
+        self.assertIsNone(self.c1.google_sub)
+
+    def test_django_admin_off_by_default_in_production(self):
+        from importlib import reload
+        from django.conf import settings
+        from django.urls import clear_url_caches
+        import raouia_academy.urls as urls
+        try:
+            with override_settings(DJANGO_ADMIN_ENABLED=False):
+                reload(urls)
+                clear_url_caches()
+                self.assertEqual(APIClient().get(f"/{settings.DJANGO_ADMIN_URL}login/").status_code, 404)
+        finally:
+            reload(urls)  # back to the routes of the real settings
+            clear_url_caches()

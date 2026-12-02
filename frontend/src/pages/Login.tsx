@@ -19,6 +19,9 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Second step for accounts with two-factor authentication on.
+  const [otpStep, setOtpStep] = useState(false);
+  const [otp, setOtp] = useState("");
 
   const done = (data: SignedIn) => {
     storeSession(data);
@@ -34,11 +37,16 @@ const Login = () => {
       const r = await fetch("/api/auth/login/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: identifier.trim(), password }),
+        body: JSON.stringify({ username: identifier.trim(), password, ...(otpStep ? { otp: otp.trim() } : {}) }),
       });
       const data = await r.json().catch(() => ({}));
       if (r.ok && data.access) return done(data);
-      if (data.otp_required) { navigate("/admin-login"); return; }  // admin with 2FA
+      if (data.otp_required) {
+        if (otpStep) setError(t("auth.adminLogin.otpInvalid"));
+        setOtpStep(true);
+        setOtp("");
+        return;
+      }
       setError(r.status === 429 ? (data.detail || t("auth.tooManyAttempts")) : t("auth.login.wrongCredentials"));
     } catch {
       setError(t("auth.networkError"));
@@ -69,8 +77,16 @@ const Login = () => {
           </span>
           <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
         </label>
+        {otpStep && (
+          <label className="grid gap-1.5 text-sm font-medium">
+            {t("auth.adminLogin.otpLabel")}
+            <span className="text-xs font-normal text-muted-foreground">{t("auth.adminLogin.otpHelp")}</span>
+            <Input value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} autoFocus
+              autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" dir="ltr" className="tracking-[0.4em] text-center text-lg" required />
+          </label>
+        )}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <Button type="submit" className="w-full h-11 rounded-full" disabled={busy || !identifier.trim() || !password}>
+        <Button type="submit" className="w-full h-11 rounded-full" disabled={busy || !identifier.trim() || !password || (otpStep && otp.length !== 6)}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : t("auth.login.submit")}
         </Button>
       </form>

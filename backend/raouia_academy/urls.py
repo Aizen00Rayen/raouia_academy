@@ -20,7 +20,6 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path(settings.DJANGO_ADMIN_URL, admin.site.urls),
     path('api/', include('courses.urls')),
     path('api/', include('users.urls')),
     path('api/', include('crm.urls')),
@@ -28,3 +27,8 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# The Django admin has no second factor, so it is off in production unless
+# DJANGO_ADMIN_ENABLED=True (and then only on its hard-to-guess path).
+if settings.DJANGO_ADMIN_ENABLED:
+    urlpatterns.insert(0, path(settings.DJANGO_ADMIN_URL, admin.site.urls))

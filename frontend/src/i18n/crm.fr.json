@@ -220,7 +220,8 @@
       "template": "Message WhatsApp",
       "templateHelp": "Envoyé avec « Envoyer le lien ». {name} = prénom de l'élève, {agent} = la confirmatrice, {link} = lien d'inscription.",
       "saved": "Réglages enregistrés"
-    }
+    },
+    "securityHelp": "Activez la double authentification : à la connexion, un code de l'application de votre téléphone est demandé."
   },
   "funnel": {
     "meta": {

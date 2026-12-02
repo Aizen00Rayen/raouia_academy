@@ -17,6 +17,14 @@ from .models import CustomUser
 from courses.models import Training, Enrollment, VideoProgress, Payment
 from courses.serializers import TrainingSerializer
 from courses.permissions import IsAdmin
+from rest_framework.permissions import BasePermission
+
+
+class IsStaff(BasePermission):
+    """Admins, managers and confirmatrices: everyone who sees other people's data."""
+    def has_permission(self, request, view):
+        u = request.user
+        return bool(u and u.is_authenticated and u.is_active and (u.role in ('admin', 'manager', 'confirmatrice') or u.is_superuser))
 import logging
 
 logger = logging.getLogger(__name__)
@@ -85,7 +93,7 @@ class TwoFactorView(APIView):
     POST enable    -> {code} confirms the pending secret and turns 2FA on
     POST disable   -> {code} turns 2FA off (requires a valid current code)
     """
-    permission_classes = (IsAdmin,)
+    permission_classes = (IsStaff,)
     throttle_scope = 'login'
 
     def get(self, request, action=None):
@@ -218,7 +226,7 @@ class GoogleAuthView(APIView):
 
         user = CustomUser.objects.filter(google_sub=google_sub).first()
         if user is None:
-            user = CustomUser.objects.filter(email__iexact=email).exclude(role='admin').first()
+            user = CustomUser.objects.filter(email__iexact=email, role='student').first()
             if user is not None:
                 # Sign-up by password never proves the e-mail is yours, Google does.
                 # Someone could have registered this address first and kept the
@@ -263,6 +271,11 @@ class GoogleAuthView(APIView):
             user.save()
         if not user.is_active:
             return Response({'detail': 'Ce compte est désactivé.'}, status=status.HTTP_403_FORBIDDEN)
+        if user.role != 'student' or user.totp_enabled:
+            # Staff accounts sign in with their password (and 2FA code): Google
+            # must never be a way around the second factor.
+            return Response({'detail': "Ce compte se connecte avec son mot de passe.", 'password_login': True},
+                            status=status.HTTP_403_FORBIDDEN)
 
         data = _tokens_for(user)
         enforce_session_limit(user, data['refresh'])

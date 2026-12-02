@@ -1,5 +1,6 @@
 """Funnel form and CRM API. Roles and rules: docs/CRM_FUNNEL_PLAN.md."""
 import csv
+import math
 from datetime import datetime, time, timedelta
 
 from django.conf import settings
@@ -19,6 +20,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
 from courses.audit import audit
+from courses.throttles import WriteTextThrottle
 from courses.models import Payment, Training
 from users.sessions import end_all_sessions
 from .models import CrmSettings, Lead
@@ -150,11 +152,16 @@ def funnel_lead(request):
         existing = (Lead.objects.select_for_update().filter(phone=phone, status__in=Lead.OPEN_STATUSES)
                     .order_by('-created_at').first())
         if existing:
-            changed = [k for k, v in fields.items() if v and getattr(existing, k) != v]
-            for k in changed:
+            # Anyone can type a phone number: a resubmission only fills empty
+            # fields and never overwrites what the person (or the team) set.
+            # What differs is kept in the history for the confirmatrice.
+            filled = [k for k, v in fields.items() if v and not getattr(existing, k)]
+            for k in filled:
                 setattr(existing, k, fields[k])
-            existing.save()
-            log(existing, None, 'resubmitted', text=", ".join(changed))
+            if filled:
+                existing.save(update_fields=filled + ["updated_at"])
+            differs = [f"{k}: {v}" for k, v in fields.items() if v and k not in filled and getattr(existing, k) != v]
+            log(existing, None, 'resubmitted', text="\n".join(differs)[:2000])
             return Response({"ok": True}, status=200)
         course = None
         try:
@@ -260,10 +267,12 @@ def lead_detail(request, pk):
             assign(lead, request.user, request.user, note=f"claim → {_name(request.user)}")
         if "position" in d:
             try:
-                lead.position = float(d["position"])
-                lead.save(update_fields=["position"])
+                position = float(d["position"])
             except (TypeError, ValueError):
-                pass
+                position = None
+            if position is not None and math.isfinite(position) and abs(position) < 1e9:
+                lead.position = position
+                lead.save(update_fields=["position"])
         if "next_call_at" in d:
             when = parse_datetime(str(d["next_call_at"] or "")) if d["next_call_at"] else None
             if d["next_call_at"] and when is None:
@@ -306,6 +315,7 @@ def lead_detail(request, pk):
 
 @api_view(["POST"])
 @permission_classes([IsCrmUser])
+@throttle_classes([WriteTextThrottle])
 def lead_note(request, pk):
     lead = _get_lead(request, pk)
     if lead is None:
@@ -318,8 +328,12 @@ def lead_note(request, pk):
     text = _clean(request.data.get("text"), 2000)
     if kind == "note" and not text:
         return Response({"text": ["Note vide."]}, status=400)
-    if lead.assigned_to_id is None and request.user.role == 'confirmatrice':
-        assign(lead, request.user, request.user, note=f"claim → {_name(request.user)}")
+    with transaction.atomic():
+        lead = Lead.objects.select_for_update().get(pk=lead.pk)
+        if lead.assigned_to_id not in (None, request.user.id) and not is_supervisor(request.user):
+            return Response({"error": "Ce lead est suivi par une autre confirmatrice."}, status=403)
+        if lead.assigned_to_id is None and request.user.role == 'confirmatrice':
+            assign(lead, request.user, request.user, note=f"claim → {_name(request.user)}")
     if kind in ("call", "whatsapp") and not lead.first_contacted_at:
         lead.first_contacted_at = timezone.now()
         lead.save(update_fields=["first_contacted_at"])
@@ -361,6 +375,7 @@ def _range(request):
     end = parse_date(request.GET.get("to") or "") or today
     if end < start:
         start, end = end, start
+    start = max(start, end - timedelta(days=366))  # at most a year per request
     return (timezone.make_aware(datetime.combine(start, time.min), tz),
             timezone.make_aware(datetime.combine(end + timedelta(days=1), time.min), tz))
 

@@ -15,7 +15,7 @@
 docker compose exec backend python manage.py bootstrap_academy --admin-email <your e-mail> --price <DZD>
 ```
 Then, in `/admin-login` → admin dashboard:
-1. Enable 2FA (overview tab).
+1. Enable 2FA (Settings). Ask the manager and each confirmatrice to enable it too (Security, in their space).
 2. In the Orders tab, enter Raouia's CCP / BaridiMob details.
 3. In the Courses tab, open the draft course, upload the 8 lessons (assign their modules), upload the PDF guide, check the price, then publish.
 4. Optionally make one or more managers in the Users tab.
@@ -39,8 +39,9 @@ Then, in `/admin-login` → admin dashboard:
 - One real order: CCP transfer → receipt upload → approve → lessons play with the watermark → PDF opens → certificate.
 - `curl -I https://<domain>/` shows the security headers. `/media/payment_receipts/x` returns 404.
 
-## 7. Security status (27/11/2026)
-- `pip-audit` and `npm audit --omit=dev`: no known vulnerabilities.
+## 7. Security status (27/11/2026, updated 02/12/2026)
+- **Hardening pass (02/12/2026):** 2FA for every staff role and on the normal login page; Google sign-in refused for staff (it would skip the second factor); the Django admin off unless `DJANGO_ADMIN_ENABLED=True`; funnel re-submissions only fill empty fields (a stranger who knows a phone number cannot rewrite that lead); CRM statistics capped to one year per request; notes rate-limited; pool claims locked against races.
+- `pip-audit` and `npm audit` (including build tools, after upgrading Vite 6 and Vitest 4): no known vulnerabilities (02/12/2026).
 - `manage.py check --deploy`: only HSTS and the HTTPS redirect are flagged. Both are handled by nginx (HSTS header) and Traefik (redirect).
 - 129 backend tests cover access control, payments, receipts, accounts, sessions, the inbox, the dashboard, the CRM (permissions, de-duplication, assignment, history, statistics, attribution) and the setup command.
 - **Hardening pass (01/12/2026):**

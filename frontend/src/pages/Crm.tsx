@@ -10,8 +10,12 @@ import { Skeleton } from "@/admin/ui";
 import { useMe } from "@/crm/hooks";
 import CrmWorkspace from "@/crm/CrmWorkspace";
 
+import { ShieldCheck } from "lucide-react";
+import { SectionHeader } from "@/admin/ui";
+
 const Orders = lazy(() => import("@/admin/sections/Orders"));
-const SECTIONS = ["pipeline", "leads", "crmstats", "team", "orders"] as const;
+const TwoFactorCard = lazy(() => import("@/components/admin/TwoFactorCard"));
+const SECTIONS = ["pipeline", "leads", "crmstats", "team", "orders", "security"] as const;
 type Section = (typeof SECTIONS)[number];
 
 const Crm = () => {
@@ -47,6 +51,7 @@ const Crm = () => {
       ...(supervisor ? [{ id: "team", icon: CRM_ICONS.team }] : []),
     ] },
     ...(supervisor ? [{ group: "daily", items: [{ id: "orders", icon: CRM_ICONS.orders }] }] : []),
+    { group: "account", items: [{ id: "security", icon: ShieldCheck }] },
   ];
   const current: Section = !supervisor && (section === "team" || section === "orders") ? "pipeline" : section;
 
@@ -56,7 +61,12 @@ const Crm = () => {
       counts={{ pipeline: (me.data?.new_leads ?? 0) + (me.data?.callbacks_due ?? 0) }}
       adminName={me.data?.name ?? ""} onLogout={async () => { await logout(); navigate("/login"); }}>
       <Suspense fallback={<Skeleton className="h-96" />}>
-        {current === "orders" ? <Orders /> : <CrmWorkspace view={current} />}
+        {current === "orders" ? <Orders /> : current === "security" ? (
+          <div className="max-w-3xl">
+            <SectionHeader title={t("admin.nav.security")} help={t("crm.securityHelp")} />
+            <TwoFactorCard />
+          </div>
+        ) : <CrmWorkspace view={current} />}
       </Suspense>
     </AdminLayout>
   );

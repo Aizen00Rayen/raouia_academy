@@ -52,6 +52,7 @@ services:
       - NUM_PROXIES=1
       - ALLOWED_HOSTS=${SITE_DOMAIN:-academy.raouia.makeup},www.${SITE_DOMAIN:-academy.raouia.makeup},${FUNNEL_DOMAIN:-funnel.raouia.makeup},localhost,127.0.0.1,backend
       - DJANGO_ADMIN_URL=${DJANGO_ADMIN_URL:-admin/}
+      - DJANGO_ADMIN_ENABLED=${DJANGO_ADMIN_ENABLED:-False}
     volumes:
       - media_volume:/app/media
       - static_volume:/app/staticfiles

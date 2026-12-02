@@ -201,7 +201,7 @@ Copy `.env.example` to `.env`.
 | `SITE_DOMAIN`, `BRAND_NAME` | Domain (allowed hosts, CORS, CSRF, routing) and brand name |
 | `FUNNEL_DOMAIN` | Host of the sales page, e.g. `funnel.raouia.makeup` (needs its own DNS record) |
 | `INSTRUCTOR_NAME` | The instructor shown on courses and certificates and as the sender of messages (default `Raouia Djendi`) |
-| `DJANGO_ADMIN_URL` | Hard-to-guess path for the Django admin, e.g. `ra-admin-3f9c1a/` |
+| `DJANGO_ADMIN_URL`, `DJANGO_ADMIN_ENABLED` | The Django admin is **off** in production (it has no second factor). Set `DJANGO_ADMIN_ENABLED=True` only when needed; it then lives on the hard-to-guess path, e.g. `ra-admin-3f9c1a/` |
 | `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | SMTP for password reset |
 | `MAX_ACTIVE_SESSIONS` | Devices signed in per account (default `2`) |
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `VITE_GOOGLE_CLIENT_ID` | Optional Google sign-in |
@@ -231,7 +231,9 @@ Then run `docker compose exec backend python manage.py bootstrap_academy --admin
   - a 2-device limit
   - admin 2FA
 - **Uploads:** the real file type is checked, images are re-encoded without metadata, and sizes are capped.
-- **Web:** a strict CSP and security headers, the Django admin on a hidden path, and old Shopify links redirected.
+- **Staff accounts:** two-factor authentication (TOTP) for the admin, managers and confirmatrices; staff cannot sign in with Google, so the second factor cannot be skipped. The Django admin is off in production.
+- **Funnel and CRM:** honeypot, per-IP rate limits (Django and nginx), phone validation, re-submissions that can never overwrite a lead, confirmatrices limited to their own leads, every change kept in the lead's history.
+- **Web:** a strict CSP and security headers, and old Shopify links redirected.
 - **Containers:**
   - backend runs as a non-root user
   - Python dependencies pinned by hash

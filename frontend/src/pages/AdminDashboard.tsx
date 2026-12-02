@@ -21,7 +21,7 @@ const Revenue = lazy(() => import("@/admin/sections/Revenue"));
 const Settings = lazy(() => import("@/admin/sections/Settings"));
 const CrmWorkspace = lazy(() => import("@/crm/CrmWorkspace"));
 
-interface Me { full_name: string; username: string; role: string }
+interface Me { full_name: string; username: string; role: string; totp_enabled: boolean }
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -61,6 +61,12 @@ const AdminDashboard = () => {
   return (
     <AdminLayout active={section} onNavigate={go} counts={counts} adminName={name}
       onLogout={async () => { await logout(); navigate("/admin-login"); }}>
+      {me.data && !me.data.totp_enabled && section !== "settings" && (
+        <div role="status" className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-[#F6EBD6] px-4 py-3 text-sm text-[#7A5517]">
+          <span className="flex-1 min-w-[16rem]">{t("admin.twoFactorNudge")}</span>
+          <button type="button" onClick={() => go("settings")} className="rounded-full bg-[#5A1A2B] px-4 py-1.5 text-[#F7F1EE]">{t("admin.twoFactorNudgeCta")}</button>
+        </div>
+      )}
       <Suspense fallback={<div className="space-y-6"><Skeleton className="h-12 w-72" /><Skeleton className="h-72" /></div>}>
         {section === "overview" && <Overview adminName={name} onNavigate={go} />}
         {section === "orders" && <Orders />}

@@ -9,7 +9,7 @@ Creates or updates:
   * the flagship course as a DRAFT (not public) with its three modules, unless
     a course with the same title exists. Lessons are added from the admin
     dashboard because each one needs its video file;
-  * the CCP / BaridiMob settings row (filled in from the admin "Orders" tab).
+  * the CCP / BaridiMob settings row (filled in from the admin "Settings" section).
 """
 import getpass
 import os
@@ -98,6 +98,6 @@ class Command(BaseCommand):
 
         PaymentSettings.load()
         self.stdout.write(self.style.SUCCESS(
-            "Done. Next: admin dashboard → Orders (CCP details), Courses (upload the 8 lessons, "
-            "the PDF guide, set the price, then publish)."
+            "Done. Next, in the admin dashboard: Settings (turn on 2FA, CCP details), Course (upload the "
+            "8 lessons and the PDF guide, set the price, then publish), CRM → Team (confirmatrice accounts)."
         ))

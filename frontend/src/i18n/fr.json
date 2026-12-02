@@ -267,8 +267,8 @@
   },
   "security": {
     "enabledTitle": "Double authentification activée",
-    "enabledDesc": "Votre compte administrateur demande un code à 6 chiffres à chaque connexion.",
-    "disabledTitle": "Protégez votre compte administrateur",
+    "enabledDesc": "Votre compte demande un code à 6 chiffres à chaque connexion.",
+    "disabledTitle": "Protégez votre compte",
     "disabledDesc": "Activez la double authentification : même avec votre mot de passe, personne ne pourra se connecter sans le code de votre téléphone.",
     "enable": "Activer la double authentification",
     "disable": "Désactiver",

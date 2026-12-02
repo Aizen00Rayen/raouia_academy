@@ -1,3 +1,4 @@
+import { homeForRole } from "@/lib/session";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -59,7 +60,7 @@ const AdminLogin = () => {
             localStorage.setItem("user_role", data.user.role);
 
             toast({ title: t("auth.adminLogin.successTitle"), description: t("auth.adminLogin.successDesc") });
-            navigate("/admin-dashboard");
+            navigate(homeForRole(data.user.role));
 
         } catch (error: any) {
             toast({ variant: "destructive", title: t("auth.adminLogin.errorTitle"), description: error.message });

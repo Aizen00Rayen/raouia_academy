@@ -33,7 +33,8 @@
       "pipeline": "Suivi",
       "leads": "Toutes les demandes",
       "crmstats": "Stats de l'équipe",
-      "team": "Équipe"
+      "team": "Équipe",
+      "security": "Sécurité"
     },
     "roles": {
       "student": "Élève",
@@ -276,6 +277,8 @@
     "settings": {
       "title": "Réglages",
       "help": "Les coordonnées de paiement affichées aux élèves, et la protection de votre compte."
-    }
+    },
+    "twoFactorNudge": "Votre compte n'est protégé que par un mot de passe. Activez la double authentification pour que personne ne puisse entrer, même avec votre mot de passe.",
+    "twoFactorNudgeCta": "L'activer maintenant"
   }
 }
