@@ -11,7 +11,7 @@ export function storeSession(data: SignedIn) {
 
 export function homeForRole(role: string, next?: string | null): string {
   if (role === "admin") return "/admin-dashboard";
-  if (role === "manager") return "/orders";
+  if (role === "manager" || role === "confirmatrice") return "/crm";
   // Only same-site paths are accepted as a "next" destination.
   if (next && next.startsWith("/") && !next.startsWith("//")) return next;
   return "/student-dashboard";

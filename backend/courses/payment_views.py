@@ -170,8 +170,13 @@ def create_order(request):
     while Payment.objects.filter(redirection_tag=reference).exists():
         reference = _gen_reference()
 
+    from crm.models import Lead
+    ref = _clean(request.data.get("lead_ref"), 12).upper()
+    lead = Lead.objects.filter(code=ref).first() if ref else None
+
     payment = Payment.objects.create(
         user=request.user,
+        lead=lead,
         item_type=item_type,
         item_id=item.id,
         method=Payment.METHOD_CCP,
@@ -265,6 +270,8 @@ def approve_order(request, pk):
         payment.rejection_reason = ""
         payment.save(update_fields=["status", "reviewed_by", "reviewed_at", "rejection_reason", "updated_at"])
         _grant_access(payment)
+        from crm.services import on_payment_approved
+        on_payment_approved(payment, request.user)
         if payment.coupon_id:
             Coupon.objects.filter(pk=payment.coupon_id).update(used_count=F("used_count") + 1)
     audit(request, "order.approve", payment, amount=str(payment.amount), student_id=payment.user_id)

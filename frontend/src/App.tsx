@@ -26,6 +26,11 @@ const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const StudentDashboard = lazy(() => import("./pages/StudentDashboard"));
 const CourseDetail = lazy(() => import("./pages/CourseDetail"));
 const Legal = lazy(() => import("./pages/Legal"));
+const Funnel = lazy(() => import("./funnel/FunnelPage"));
+const Crm = lazy(() => import("./pages/Crm"));
+import { captureLeadRef, isFunnelHost } from "@/lib/leadRef";
+
+captureLeadRef();
 
 const queryClient = new QueryClient();
 
@@ -55,8 +60,15 @@ const App = () => (
         <RouteTitle />
         <RouteErrorBoundary>
         <Suspense fallback={<PageFallback />}>
+        {isFunnelHost() ? (
+          // funnel.<domain>: the sales page only, whatever the path.
+          <Routes><Route path="*" element={<Funnel />} /></Routes>
+        ) : (
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/funnel" element={<Funnel />} />
+          <Route path="/crm" element={<Crm />} />
+          <Route path="/crm/:tab" element={<Crm />} />
           <Route path="/courses" element={<Courses />} />
           <Route path="/courses/:id" element={<CourseDetail />} />
           <Route path="/about" element={<About />} />
@@ -78,6 +90,7 @@ const App = () => (
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        )}
         </Suspense>
         </RouteErrorBoundary>
       </BrowserRouter>

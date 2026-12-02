@@ -36,6 +36,7 @@ services:
       - DEBUG=False
       - FRONTEND_URL=https://${SITE_DOMAIN:-academy.raouia.makeup}
       - SITE_DOMAIN=${SITE_DOMAIN:-academy.raouia.makeup}
+      - FUNNEL_DOMAIN=${FUNNEL_DOMAIN:-funnel.raouia.makeup}
       - BRAND_NAME=${BRAND_NAME:-Raouia Academy}
       - INSTRUCTOR_NAME=${INSTRUCTOR_NAME:-Raouia Djendi}
       - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID:-}
@@ -49,7 +50,7 @@ services:
       - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL:-Raouia Academy <no-reply@academy.raouia.makeup>}
       - MAX_ACTIVE_SESSIONS=${MAX_ACTIVE_SESSIONS:-2}
       - NUM_PROXIES=1
-      - ALLOWED_HOSTS=${SITE_DOMAIN:-academy.raouia.makeup},www.${SITE_DOMAIN:-academy.raouia.makeup},localhost,127.0.0.1,backend
+      - ALLOWED_HOSTS=${SITE_DOMAIN:-academy.raouia.makeup},www.${SITE_DOMAIN:-academy.raouia.makeup},${FUNNEL_DOMAIN:-funnel.raouia.makeup},localhost,127.0.0.1,backend
       - DJANGO_ADMIN_URL=${DJANGO_ADMIN_URL:-admin/}
     volumes:
       - media_volume:/app/media
@@ -100,7 +101,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=dokploy-network"
-      - "traefik.http.routers.raouia-fe.rule=Host(`${SITE_DOMAIN:-academy.raouia.makeup}`) || Host(`www.${SITE_DOMAIN:-academy.raouia.makeup}`)"
+      - "traefik.http.routers.raouia-fe.rule=Host(`${SITE_DOMAIN:-academy.raouia.makeup}`) || Host(`www.${SITE_DOMAIN:-academy.raouia.makeup}`) || Host(`${FUNNEL_DOMAIN:-funnel.raouia.makeup}`)"
       - "traefik.http.routers.raouia-fe.entrypoints=websecure"
       - "traefik.http.routers.raouia-fe.tls.certresolver=letsencrypt"
       - "traefik.http.services.raouia-fe.loadbalancer.server.port=80"

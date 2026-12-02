@@ -140,15 +140,18 @@ const StudentDrawer = ({ userId, onClose, onMessage }: { userId: number | null; 
               <section className="rounded-2xl bg-card p-4 ring-1 ring-[#EADDD7] space-y-3">
                 <h3 className="font-display text-lg">{t("admin.students.access")}</h3>
                 {d.user.role !== "admin" && (
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="font-medium flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-primary" />{t("admin.students.managerRole")}</p>
-                      <p className="text-sm text-muted-foreground">{t("admin.students.managerHelp")}</p>
+                  <div>
+                    <p className="font-medium flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-primary" />{t("admin.students.roleTitle")}</p>
+                    <div className="mt-2 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={t("admin.students.roleTitle")}>
+                      {(["student", "manager", "confirmatrice"] as const).map((r) => (
+                        <button key={r} type="button" role="radio" aria-checked={d.user.role === r} disabled={role.isPending || d.user.role === r}
+                          onClick={() => role.mutate(r)}
+                          className={cn("rounded-xl px-2 py-2 text-sm ring-1", d.user.role === r ? "bg-[#5A1A2B] text-[#F7F1EE] ring-[#5A1A2B]" : "ring-[#EADDD7] hover:bg-[#F7F1EE]")}>
+                          {t(`admin.roles.${r}`)}
+                        </button>
+                      ))}
                     </div>
-                    <Button variant="outline" size="sm" className="rounded-full shrink-0" disabled={role.isPending}
-                      onClick={() => role.mutate(d.user.role === "manager" ? "student" : "manager")}>
-                      {d.user.role === "manager" ? t("admin.students.makeStudent") : t("admin.students.makeManager")}
-                    </Button>
+                    <p className="mt-2 text-sm text-muted-foreground">{t(`admin.students.roleHelp.${d.user.role}`, { defaultValue: "" })}</p>
                   </div>
                 )}
                 <div className="flex items-center justify-between gap-3">
@@ -188,7 +191,7 @@ const Students = ({ onMessage }: { onMessage: (userId: number) => void }) => {
   const { t } = useTranslation();
   const f = useFormat();
   const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<"all" | "student" | "manager">("all");
+  const [filter, setFilter] = useState<"all" | "student" | "manager" | "confirmatrice">("all");
   const [open, setOpen] = useState<number | null>(null);
   const { data, isLoading } = useApi<UserRow[]>(["admin", "users"], "/api/users/");
 
@@ -199,7 +202,8 @@ const Students = ({ onMessage }: { onMessage: (userId: number) => void }) => {
       .filter((u) => !needle || [u.full_name, u.username, u.email, u.phone].some((v) => (v || "").toLowerCase().includes(needle)))
       .sort((a, b) => b.date_joined.localeCompare(a.date_joined));
   }, [data, q, filter]);
-  const counts = { all: data?.length ?? 0, student: data?.filter((u) => u.role === "student").length ?? 0, manager: data?.filter((u) => u.role === "manager").length ?? 0 };
+  const byRole = (r: string) => data?.filter((u) => u.role === r).length ?? 0;
+  const counts = { all: data?.length ?? 0, student: byRole("student"), manager: byRole("manager"), confirmatrice: byRole("confirmatrice") };
 
   return (
     <div>
@@ -211,7 +215,7 @@ const Students = ({ onMessage }: { onMessage: (userId: number) => void }) => {
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("admin.students.search")} aria-label={t("admin.students.search")} className="ps-9 rounded-full bg-[#F7F1EE] border-0" />
           </div>
           <div className="flex gap-1 text-sm" role="group">
-            {(["all", "student", "manager"] as const).map((v) => (
+            {(["all", "student", "manager", "confirmatrice"] as const).map((v) => (
               <button key={v} type="button" onClick={() => setFilter(v)} aria-pressed={filter === v}
                 className={cn("rounded-full px-3 py-1.5", filter === v ? "bg-[#5A1A2B] text-[#F7F1EE]" : "text-muted-foreground hover:bg-[#F7F1EE]")}>
                 {t(`admin.students.filter.${v}`)} <span className="opacity-70 tabular-nums">{counts[v]}</span>

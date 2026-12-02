@@ -8,6 +8,8 @@ APP_DIR="${APP_DIR:-/opt/raouia-academy}"
 REPO_URL="${REPO_URL:-https://github.com/Aizen00Rayen/raouia_academy.git}"
 BRANCH="${BRANCH:-main}"
 SITE_DOMAIN="${SITE_DOMAIN:-academy.raouia.makeup}"
+# The sales page (funnel) host: funnel.<parent domain> unless set.
+FUNNEL_DOMAIN="${FUNNEL_DOMAIN:-funnel.${SITE_DOMAIN#*.}}"
 
 echo "======================================="
 echo "  Raouia Academy - VPS deployment"
@@ -54,6 +56,7 @@ DB_USER=raouia_user
 DB_PASSWORD=$(openssl rand -base64 36 | tr -d '/+=\n' | cut -c1-40)
 SECRET_KEY=$(openssl rand -base64 72 | tr -d '/+=\n' | cut -c1-80)
 SITE_DOMAIN=${SITE_DOMAIN}
+FUNNEL_DOMAIN=${FUNNEL_DOMAIN}
 BRAND_NAME=Raouia Academy
 # Hard-to-guess Django admin path (the React admin is at /admin-dashboard).
 DJANGO_ADMIN_URL=ra-admin-$(openssl rand -hex 6)/
@@ -102,6 +105,6 @@ cat <<EOF
   1. First accounts and the course shell:
        docker compose exec backend python manage.py bootstrap_academy
   2. HTTPS: Traefik issues the certificate once DNS for
-     ${SITE_DOMAIN} points to this server (without Dokploy, set ACME_EMAIL first).
+     ${SITE_DOMAIN} and ${FUNNEL_DOMAIN} point to this server (without Dokploy, set ACME_EMAIL first).
   3. Logs:  docker compose logs -f backend frontend
 EOF

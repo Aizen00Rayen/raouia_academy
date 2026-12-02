@@ -18,7 +18,8 @@
       "groups": {
         "daily": "Au quotidien",
         "academy": "L'académie",
-        "account": "Compte"
+        "account": "Compte",
+        "crm": "CRM"
       },
       "overview": "Vue d'ensemble",
       "orders": "Commandes",
@@ -28,12 +29,17 @@
       "course": "Formation",
       "coupons": "Codes promo",
       "revenue": "Revenus",
-      "settings": "Réglages"
+      "settings": "Réglages",
+      "pipeline": "Suivi",
+      "leads": "Toutes les demandes",
+      "crmstats": "Stats de l'équipe",
+      "team": "Équipe"
     },
     "roles": {
       "student": "Élève",
       "manager": "Gestionnaire",
-      "admin": "Administration"
+      "admin": "Administration",
+      "confirmatrice": "Confirmatrice"
     },
     "status": {
       "paid": "Payée",
@@ -57,7 +63,6 @@
       "chartTitle": "Revenus jour par jour",
       "last30": "30 derniers jours",
       "revenue": "Revenus",
-      "orders": "Commandes",
       "todo": "À faire",
       "todoOrders": "Reçus à vérifier",
       "todoMessages": "Nouveaux messages",
@@ -133,7 +138,8 @@
       "filter": {
         "all": "Tous",
         "student": "Élèves",
-        "manager": "Gestionnaires"
+        "manager": "Gestionnaires",
+        "confirmatrice": "Confirmatrices"
       },
       "noMatch": "Aucun résultat",
       "emptyTitle": "Aucun compte pour l'instant",
@@ -152,10 +158,6 @@
       "orders": "Commandes",
       "noOrders": "Aucune commande.",
       "access": "Compte",
-      "managerRole": "Gestionnaire",
-      "managerHelp": "Une gestionnaire peut seulement vérifier les reçus et valider les commandes.",
-      "makeManager": "Nommer gestionnaire",
-      "makeStudent": "Repasser en élève",
       "roleChanged": "Rôle modifié",
       "signOutHelp": "La déconnecte de tous ses appareils (compte partagé par exemple).",
       "signOut": "Déconnecter partout",
@@ -164,7 +166,13 @@
       "deleteTitle": "Supprimer le compte de {{name}} ?",
       "deleteText": "Le compte, ses formations, commandes et messages seront supprimés. Impossible d'annuler.",
       "deleteConfirm": "Supprimer définitivement",
-      "deleted": "Compte supprimé"
+      "deleted": "Compte supprimé",
+      "roleTitle": "Rôle",
+      "roleHelp": {
+        "student": "Élève : voit ses formations et ses achats.",
+        "manager": "Gestionnaire : vérifie les reçus, voit tout le CRM et les statistiques.",
+        "confirmatrice": "Confirmatrice : ne voit que le CRM et appelle ses demandes."
+      }
     },
     "course": {
       "title": "Formation",

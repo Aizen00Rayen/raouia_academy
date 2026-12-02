@@ -7,6 +7,7 @@ import { clearSession, logout } from "@/lib/auth";
 import { useUrlTab } from "@/lib/useUrlTab";
 import AdminLayout, { ADMIN_SECTIONS, type AdminSection } from "@/admin/AdminLayout";
 import { useApi } from "@/admin/api";
+import { useMe as useCrmMe } from "@/crm/hooks";
 import { Skeleton } from "@/admin/ui";
 import Overview, { useDashboard } from "@/admin/sections/Overview";
 
@@ -18,6 +19,7 @@ const Questions = lazy(() => import("@/admin/sections/Questions"));
 const Coupons = lazy(() => import("@/admin/sections/Coupons"));
 const Revenue = lazy(() => import("@/admin/sections/Revenue"));
 const Settings = lazy(() => import("@/admin/sections/Settings"));
+const CrmWorkspace = lazy(() => import("@/crm/CrmWorkspace"));
 
 interface Me { full_name: string; username: string; role: string }
 
@@ -32,6 +34,7 @@ const AdminDashboard = () => {
   useEffect(() => { if (!isAdmin) navigate("/admin-login"); }, [isAdmin, navigate]);
   const me = useApi<Me>(["admin", "me"], "/api/users/me/", { enabled: isAdmin, staleTime: 300_000 });
   const dash = useDashboard();
+  const crm = useCrmMe();
 
   useEffect(() => {
     const err = (me.error || dash.error) as { status?: number } | null;
@@ -47,12 +50,13 @@ const AdminDashboard = () => {
   if (!isAdmin) return null;
   const name = me.data?.full_name || me.data?.username || "Raouia";
   const k = dash.data?.kpis;
-  const counts = { orders: k?.pending_orders ?? 0, inbox: k?.unread_messages ?? 0, questions: k?.unread_comments ?? 0 };
+  const counts = { orders: k?.pending_orders ?? 0, inbox: k?.unread_messages ?? 0, questions: k?.unread_comments ?? 0,
+    pipeline: crm.data?.new_leads ?? 0 };
   const onAuthError = (res: Response) => {
     if (res.status !== 401) return false;
     clearSession(); navigate("/admin-login"); return true;
   };
-  const go = (s: AdminSection) => { setSection(s); window.scrollTo({ top: 0 }); };
+  const go = (s: string) => { setSection(s as AdminSection); window.scrollTo({ top: 0 }); };
 
   return (
     <AdminLayout active={section} onNavigate={go} counts={counts} adminName={name}
@@ -67,6 +71,7 @@ const AdminDashboard = () => {
         {section === "coupons" && <Coupons />}
         {section === "revenue" && <Revenue onAuthError={onAuthError} />}
         {section === "settings" && <Settings />}
+        {(section === "pipeline" || section === "leads" || section === "crmstats" || section === "team") && <CrmWorkspace view={section} />}
       </Suspense>
     </AdminLayout>
   );

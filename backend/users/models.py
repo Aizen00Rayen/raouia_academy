@@ -6,6 +6,8 @@ class CustomUser(AbstractUser):
         ('admin', 'Admin'),
         # Can only review payment orders (approve / reject receipts).
         ('manager', 'Manager'),
+        # Calls the people who filled the funnel form (CRM only).
+        ('confirmatrice', 'Confirmatrice'),
         ('student', 'Student'),
     )
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='student')

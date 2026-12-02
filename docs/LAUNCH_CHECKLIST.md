@@ -22,20 +22,27 @@ Then, in `/admin-login` → admin dashboard:
 5. Messages are on: students write to Raouia from their space ("رسائلي"), and she answers from the dashboard's Messages section.
 6. Copy Raouia's stamp to `backend/courses/certificate_assets/stamp.png` and redeploy.
 
-## 4. Domain cut-over from Shopify
+## 4. Funnel page and CRM
+- DNS: an `A` record for `FUNNEL_DOMAIN` (default `funnel.raouia.makeup`) to the same server. Traefik serves it from the same container and issues its certificate.
+- Admin dashboard → CRM → Team: create one account per confirmatrice (they sign in at `/login` and only see the CRM). Make the manager's account a manager in Students.
+- Team → settings: check auto-assignment and edit the WhatsApp message (`{name}`, `{agent}`, `{link}`).
+- Point the Instagram bio and ads at `https://funnel.raouia.makeup/?utm_source=instagram&utm_campaign=<name>`: the source and campaign show in the CRM statistics.
+- Smoke test: fill the form from a phone → the lead appears for a confirmatrice → "Send link" opens WhatsApp with the checkout link → order with that link → approve → the lead shows "paid" and counts for her.
+
+## 5. Domain cut-over from Shopify
 - Point DNS for `academy.raouia.makeup` (and `www`) to the server and wait for HTTPS.
 - Old links (`/products/...`, `/collections/...`) already redirect to `/courses`. Update `nginx.conf` to point them at `/courses/<id>` once the course id is known.
 
-## 5. Smoke test after deploy
+## 6. Smoke test after deploy
 - Pages: home, course, about, FAQ, contact (AR + FR, phone).
 - Accounts: sign up, log in, forgot password (an e-mail arrives).
 - One real order: CCP transfer → receipt upload → approve → lessons play with the watermark → PDF opens → certificate.
 - `curl -I https://<domain>/` shows the security headers. `/media/payment_receipts/x` returns 404.
 
-## 6. Security status (27/11/2026)
+## 7. Security status (27/11/2026)
 - `pip-audit` and `npm audit --omit=dev`: no known vulnerabilities.
 - `manage.py check --deploy`: only HSTS and the HTTPS redirect are flagged. Both are handled by nginx (HSTS header) and Traefik (redirect).
-- 104 backend tests cover access control, payments, receipts, accounts, sessions, the inbox, the dashboard and the setup command.
+- 129 backend tests cover access control, payments, receipts, accounts, sessions, the inbox, the dashboard, the CRM (permissions, de-duplication, assignment, history, statistics, attribution) and the setup command.
 - **Hardening pass (01/12/2026):**
   - DRF denies by default: every public endpoint opts in with `AllowAny`.
   - API responses are sent with `Cache-Control: no-store`.

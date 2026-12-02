@@ -1,0 +1,309 @@
+{
+  "crm": {
+    "brandAgent": "Espace confirmatrice",
+    "brandManager": "Espace responsable",
+    "error": "L'action n'a pas abouti",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "paid": "Payé",
+    "pool": "Non attribué",
+    "poolCount": "{{n}} non attribués",
+    "dueCount": "{{n}} rappels à faire",
+    "status": {
+      "new": "Nouveau",
+      "no_answer": "Pas de réponse",
+      "callback": "À rappeler",
+      "interested": "Intéressée",
+      "confirmed": "Confirmée",
+      "not_fit": "Pas adaptée"
+    },
+    "level": {
+      "beginner": "Débutante",
+      "basics": "Bases",
+      "pro": "Professionnelle"
+    },
+    "goal": {
+      "self": "Pour elle",
+      "work": "Pour travailler"
+    },
+    "time": {
+      "morning": "Matin",
+      "afternoon": "Après-midi",
+      "evening": "Soir",
+      "any": "Peu importe"
+    },
+    "source": {
+      "funnel": "Page d'inscription",
+      "manual": "Ajout manuel"
+    },
+    "help": {
+      "pipelineAll": "Toutes les demandes de la page d'inscription. Glissez la carte dans la bonne colonne après chaque appel.",
+      "pipelineMine": "Les personnes à appeler. Après chaque appel, glissez la carte dans la bonne colonne.",
+      "leads": "Toutes les demandes en tableau, avec recherche et filtres.",
+      "crmstats": "Qui a amené qui : demandes, confirmations et ventes par confirmatrice.",
+      "team": "Les confirmatrices, leurs comptes et la répartition des demandes."
+    },
+    "filters": {
+      "search": "Chercher un nom, un numéro, une wilaya",
+      "owner": "Responsable",
+      "everyone": "Toute l'équipe",
+      "mine": "Mes demandes",
+      "mineAndPool": "Mes demandes + non attribuées",
+      "due": "Rappels à faire",
+      "export": "Exporter CSV"
+    },
+    "board": {
+      "dropHere": "Déposer ici",
+      "moved": "{{name}} → {{status}}",
+      "cardLabel": "{{name}}, {{status}}. Entrée pour ouvrir, Espace pour déplacer",
+      "a11yHelp": "Espace pour saisir la carte, flèches pour la déplacer, Espace pour la déposer.",
+      "a11yPicked": "{{name}} saisie",
+      "a11yOver": "Au-dessus de « {{status}} »",
+      "a11yDropped": "Déposée dans « {{status}} »",
+      "a11yCancel": "Déplacement annulé"
+    },
+    "move": {
+      "callbackTitle": "Quand rappeler ?",
+      "notFitTitle": "Pourquoi pas adaptée ?",
+      "when": "Date et heure",
+      "in2": "Dans 2 h",
+      "in24": "Demain",
+      "in48": "Dans 2 jours",
+      "reason": "Raison",
+      "reasonPlaceholder": "Ou écrivez une autre raison…",
+      "save": "Enregistrer"
+    },
+    "notFitReasons": [
+      "Trop cher",
+      "Pas intéressée",
+      "Mauvais numéro",
+      "Pas le temps",
+      "Veut une formation en présentiel"
+    ],
+    "drawer": {
+      "title": "Demande",
+      "since": "Reçue le {{date}}",
+      "call": "Appeler",
+      "whatsapp": "WhatsApp",
+      "sendLink": "Envoyer le lien",
+      "linkSent": "Lien d'inscription envoyé",
+      "readOnly": "Une autre confirmatrice suit cette demande : lecture seule.",
+      "status": "Statut",
+      "callbackAt": "Rappel le {{date}}",
+      "reason": "Raison",
+      "details": "Informations",
+      "edit": "Modifier",
+      "owner": "Responsable",
+      "take": "Prendre la demande",
+      "assigned": "Responsable modifiée",
+      "checkout": "Lien d'inscription",
+      "copied": "Lien copié",
+      "history": "Historique",
+      "note": "Note",
+      "notePlaceholder": "Qu'a-t-elle dit ? Écrivez une note…",
+      "logCall": "Noter un appel",
+      "addNote": "Ajouter",
+      "delete": "Supprimer la demande",
+      "confirmDelete": "Supprimer définitivement la demande de {{name}} ?",
+      "deleted": "Demande supprimée"
+    },
+    "activity": {
+      "status": "{{from}} → {{to}}",
+      "created": "Demande reçue",
+      "resubmitted": "A rempli le formulaire à nouveau",
+      "assign": "Responsable : {{text}}",
+      "call": "Appel",
+      "whatsapp": "WhatsApp",
+      "paid": "A payé ({{text}})",
+      "edit": "Informations modifiées",
+      "note": "Note",
+      "system": "Automatique"
+    },
+    "fields": {
+      "name": "Nom complet",
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "wilaya": "Wilaya",
+      "level": "Niveau",
+      "goal": "Objectif",
+      "bestTime": "Meilleur moment pour appeler",
+      "source": "Source",
+      "message": "Message"
+    },
+    "list": {
+      "empty": "Aucune demande",
+      "emptyText": "Les demandes de la page d'inscription arrivent ici.",
+      "col": {
+        "name": "Nom",
+        "phone": "Téléphone",
+        "wilaya": "Wilaya",
+        "status": "Statut",
+        "owner": "Responsable",
+        "source": "Source",
+        "date": "Date"
+      }
+    },
+    "newLead": {
+      "button": "Nouvelle demande",
+      "title": "Ajouter une demande",
+      "help": "Par exemple une élève qui a écrit sur Instagram ou passée au salon.",
+      "create": "Ajouter",
+      "sources": {
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "facebook": "Facebook",
+        "whatsapp": "WhatsApp",
+        "salon": "Salon",
+        "other": "Autre"
+      }
+    },
+    "stats": {
+      "range": "Période",
+      "lastDays": "{{n}} derniers jours",
+      "leads": "Demandes",
+      "contacted": "{{n}} contactées",
+      "confirmed": "Confirmées",
+      "confirmedCount": "{{n}} confirmées",
+      "paid": "Payées",
+      "paidCount": "{{n}} payées · {{money}}",
+      "firstContact": "Premier contact",
+      "callbacksDue": "{{n}} rappels à faire",
+      "minutes": "{{n}} min",
+      "hours": "{{n}} h",
+      "perDay": "Demandes jour par jour",
+      "byStatus": "Par statut",
+      "team": "L'équipe : qui a amené qui",
+      "mine": "Mes chiffres",
+      "noTeam": "Aucune confirmatrice",
+      "noTeamText": "Ajoutez des confirmatrices dans la section Équipe.",
+      "bySource": "Sources",
+      "byWilaya": "Wilayas",
+      "direct": "Direct",
+      "nothing": "Rien pour l'instant.",
+      "col": {
+        "who": "Confirmatrice",
+        "leads": "Demandes",
+        "contacted": "Contactées",
+        "confirmed": "Confirmées",
+        "paid": "Payées",
+        "revenue": "Revenus",
+        "firstContact": "1er contact",
+        "notFit": "Pas adaptées"
+      }
+    },
+    "team": {
+      "title": "Confirmatrices",
+      "add": "Nouvelle confirmatrice",
+      "newTitle": "Nouvelle confirmatrice",
+      "newHelp": "Elle se connecte sur la page de connexion habituelle et ne voit que le CRM.",
+      "password": "Mot de passe",
+      "passwordHint": "8 caractères minimum. Envoyez-le-lui en privé.",
+      "create": "Créer le compte",
+      "created": "Compte de {{name}} créé",
+      "updated": "Enregistré",
+      "released": "{{n}} demandes redistribuées",
+      "inactive": "désactivée",
+      "open": "{{n}} demandes ouvertes",
+      "lastSeen": "Vue {{when}}",
+      "never": "Jamais connectée",
+      "deactivate": "Désactiver",
+      "activate": "Réactiver",
+      "confirmDeactivate": "Désactiver le compte de {{name}} ? Ses demandes ouvertes seront redistribuées.",
+      "newPassword": "Nouveau mot de passe pour {{name}} (8 caractères minimum) :",
+      "emptyTitle": "Aucune confirmatrice",
+      "emptyText": "Ajoutez la première confirmatrice pour commencer les appels."
+    },
+    "settings": {
+      "title": "Réglages du CRM",
+      "autoAssign": "Répartition automatique",
+      "autoAssignHelp": "Chaque nouvelle demande va à la confirmatrice qui a le moins de demandes ouvertes. Désactivée, les demandes attendent dans « Non attribué ».",
+      "template": "Message WhatsApp",
+      "templateHelp": "Envoyé avec « Envoyer le lien ». {name} = prénom de l'élève, {agent} = la confirmatrice, {link} = lien d'inscription.",
+      "saved": "Réglages enregistrés"
+    }
+  },
+  "funnel": {
+    "meta": {
+      "title": "La formation maquillage de Raouia · Inscrivez-vous"
+    },
+    "cta": "Je veux m'inscrire",
+    "hero": {
+      "badge": "Formation en ligne du salon Raouia",
+      "title": "Apprenez le maquillage de mariée depuis chez vous",
+      "text": "8 leçons filmées au salon avec de vraies clientes, 4 looks sur peaux claires, mates et foncées, un guide PDF et un certificat.",
+      "ctaNote": "Laissez votre numéro : une personne de l'équipe de Raouia vous appelle et vous explique tout.",
+      "imageAlt": "Raouia maquille une mariée dans son salon"
+    },
+    "proof": {
+      "followers": "abonnées Instagram",
+      "students": "élèves",
+      "lessons": "leçons · environ {{hours}} h"
+    },
+    "preview": {
+      "label": "Une leçon gratuite, à regarder maintenant"
+    },
+    "whom": {
+      "title": "Cette formation est pour vous si…",
+      "beginner": {
+        "title": "Vous partez de zéro",
+        "text": "Jamais tenu un pinceau ? Vous commencez par la préparation de la peau, pas à pas, jusqu'au look complet."
+      },
+      "pro": {
+        "title": "Vous voulez en vivre",
+        "text": "Les techniques mariée, cut crease et smoky, et le bon fond de teint pour chaque peau, pour travailler en confiance."
+      },
+      "self": {
+        "title": "Vous apprenez pour vous",
+        "text": "Savoir ce qui va à votre peau et réussir vos looks de fêtes et de mariages, sans payer à chaque fois."
+      }
+    },
+    "programme": {
+      "total": "{{count}} leçons · environ {{hours}} heures"
+    },
+    "offer": {
+      "title": "Réservez votre place",
+      "text": "Laissez votre nom et votre numéro. Une personne de l'équipe de Raouia vous appelle, répond à vos questions et vous envoie le lien d'inscription.",
+      "step1": "Vous remplissez le formulaire (une minute).",
+      "step2": "Nous vous appelons au moment qui vous arrange et répondons à toutes vos questions.",
+      "step3": "Vous payez par CCP ou BaridiMob, et la formation s'ouvre dès la confirmation."
+    },
+    "form": {
+      "title": "Je suis intéressée",
+      "subtitle": "Sans engagement : nous vous appelons, c'est tout",
+      "name": "Nom et prénom",
+      "phone": "Numéro de téléphone",
+      "phoneHint": "05, 06 ou 07. Nous appelons ou écrivons sur WhatsApp à ce numéro.",
+      "wilaya": "Wilaya",
+      "level": "Votre niveau en maquillage",
+      "level_beginner": "Débutante",
+      "level_basics": "J'ai des bases",
+      "level_pro": "Professionnelle",
+      "goal": "Pourquoi apprendre ?",
+      "goal_self": "Pour moi",
+      "goal_work": "Pour travailler",
+      "best_time": "Quand vous appeler ?",
+      "best_time_morning": "Matin",
+      "best_time_afternoon": "Après-midi",
+      "best_time_evening": "Soir",
+      "best_time_any": "Peu importe",
+      "consent": "J'accepte que l'équipe de Raouia m'appelle à ce numéro au sujet de la formation.",
+      "submit": "Envoyer, rappelez-moi",
+      "privacy": "Votre numéro n'est partagé avec personne.",
+      "errName": "Indiquez votre nom.",
+      "errPhone": "Un numéro de mobile algérien valide (05, 06 ou 07).",
+      "errConsent": "Votre accord est nécessaire pour que nous puissions vous appeler.",
+      "errGeneric": "Le formulaire n'est pas parti, réessayez.",
+      "errNetwork": "Problème de connexion, réessayez.",
+      "errTooMany": "Trop d'envois. Réessayez un peu plus tard."
+    },
+    "thanks": {
+      "title": "Merci {{name}} 🌸",
+      "text": "Votre demande est bien arrivée. Une personne de l'équipe de Raouia vous appelle très vite, en général en moins de 24 heures.",
+      "phone": "Au {{phone}}",
+      "instagram": "Suivre Raouia sur Instagram"
+    },
+    "footer": {
+      "privacy": "Confidentialité"
+    }
+  }
+}

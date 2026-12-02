@@ -50,8 +50,13 @@ SITE_DOMAIN = os.environ.get('SITE_DOMAIN', 'academy.raouia.makeup')
 # The academy's one instructor: shown on courses, certificates and as the
 # sender of every message the academy writes.
 INSTRUCTOR_NAME = os.environ.get('INSTRUCTOR_NAME', 'Raouia Djendi')
+# The sales page lives on its own host (e.g. funnel.raouia.makeup), served by the same app.
+_parent = SITE_DOMAIN.split('.', 1)[1] if SITE_DOMAIN.count('.') >= 2 else SITE_DOMAIN
+FUNNEL_DOMAIN = os.environ.get('FUNNEL_DOMAIN', f"funnel.{_parent}")
 
-ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', [SITE_DOMAIN, f"www.{SITE_DOMAIN}", "localhost", "127.0.0.1"])
+ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', [SITE_DOMAIN, f"www.{SITE_DOMAIN}", FUNNEL_DOMAIN, "localhost", "127.0.0.1"])
+if DEBUG:
+    ALLOWED_HOSTS.append('.localhost')  # funnel.localhost in development
 
 
 # Application definition
@@ -70,6 +75,7 @@ INSTALLED_APPS = [
     'axes',
     'users',
     'courses',
+    'crm',
 ]
 
 AUTH_USER_MODEL = 'users.CustomUser'
@@ -102,6 +108,7 @@ REST_FRAMEWORK = {
         'coupon': '10/min',
         'payment': '10/hour',
         'write_text': '30/min',
+        'lead': os.environ.get('LEAD_RATE', '8/hour'),  # funnel form, per IP
     },
     # Requests reach Django through nginx, which sets X-Forwarded-For to the
     # real client IP (see nginx.conf real_ip settings): trust exactly 1 hop.
@@ -233,7 +240,7 @@ CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOWED_ORIGINS = _env_list('CORS_ALLOWED_ORIGINS', [f"https://{SITE_DOMAIN}", f"https://www.{SITE_DOMAIN}"])
 if DEBUG:
     CORS_ALLOWED_ORIGINS += ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8080"]
-CSRF_TRUSTED_ORIGINS = _env_list('CSRF_TRUSTED_ORIGINS', [f"https://{SITE_DOMAIN}", f"https://www.{SITE_DOMAIN}"])
+CSRF_TRUSTED_ORIGINS = _env_list('CSRF_TRUSTED_ORIGINS', [f"https://{SITE_DOMAIN}", f"https://www.{SITE_DOMAIN}", f"https://{FUNNEL_DOMAIN}"])
 
 # Uploads. Non-file request bodies are capped at 10 MB (was 500 MB held in RAM:
 # a memory-exhaustion DoS). Files above 5 MB are streamed to a temp file on disk

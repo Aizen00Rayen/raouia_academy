@@ -86,11 +86,11 @@ const Navbar = () => {
                   </Button>
                 </Link>
               )}
-              {role === "manager" && (
-                <Link to="/orders">
+              {(role === "manager" || role === "confirmatrice") && (
+                <Link to="/crm">
                   <Button variant="ghost" size="sm" className="gap-2">
                     <LayoutDashboard size={16} />
-                    {t("nav.orders")}
+                    {t("nav.teamSpace")}
                   </Button>
                 </Link>
               )}
@@ -159,10 +159,10 @@ const Navbar = () => {
                     </Button>
                   </Link>
                 )}
-                {role === "manager" && (
-                  <Link to="/orders" className="w-full" onClick={() => setOpen(false)}>
+                {(role === "manager" || role === "confirmatrice") && (
+                  <Link to="/crm" className="w-full" onClick={() => setOpen(false)}>
                     <Button variant="ghost" size="sm" className="w-full justify-start gap-2">
-                      <LayoutDashboard size={16} /> {t("nav.orders")}
+                      <LayoutDashboard size={16} /> {t("nav.teamSpace")}
                     </Button>
                   </Link>
                 )}

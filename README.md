@@ -19,6 +19,7 @@
 
 <p align="center">
   <a href="#features">Features</a> &nbsp;|&nbsp;
+  <a href="#funnel-and-crm">Funnel &amp; CRM</a> &nbsp;|&nbsp;
   <a href="#screenshots">Screenshots</a> &nbsp;|&nbsp;
   <a href="#how-a-purchase-works">How a purchase works</a> &nbsp;|&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;|&nbsp;
@@ -100,6 +101,33 @@
   <br><sub>Messages: every student has a private thread with Raouia; she can write to anyone and answer everyone.</sub>
 </p>
 
+## Funnel and CRM
+
+Instagram and ad traffic lands on a sales page served on its own host
+(`funnel.<domain>`). Visitors leave their name and phone; each lead is handed to
+a **confirmatrice**, who calls, writes on WhatsApp, sends her personal checkout
+link and drags the lead across the pipeline. When the order is approved, the
+sale is credited to her. Raouia sees and changes everything from her dashboard;
+the manager sees the whole team's numbers. Full plan:
+[docs/CRM_FUNNEL_PLAN.md](docs/CRM_FUNNEL_PLAN.md).
+
+<table>
+  <tr>
+    <td width="30%"><img src="docs/screenshots/funnel-hero.jpg" alt="Funnel page on a phone"><p align="center"><sub>Funnel page on a phone</sub></p></td>
+    <td width="70%"><img src="docs/screenshots/crm-pipeline.jpg" alt="CRM pipeline"><p align="center"><sub>Pipeline: drag a lead to its new status (mouse, touch or keyboard)</sub></p></td>
+  </tr>
+  <tr>
+    <td width="30%"><img src="docs/screenshots/funnel-form.jpg" alt="Funnel form"><p align="center"><sub>The form</sub></p></td>
+    <td width="70%"><img src="docs/screenshots/crm-stats.jpg" alt="Team statistics"><p align="center"><sub>Team statistics: who brought who</sub></p></td>
+  </tr>
+</table>
+
+| Role | Sees |
+|---|---|
+| Confirmatrice | `/crm`: her leads and the unassigned pool, call / WhatsApp / send link, notes, call-backs, her own numbers |
+| Manager | `/crm`: every lead, reassignment, team statistics, CSV export, and CCP order review |
+| Admin (Raouia) | Admin dashboard → CRM: everything above, plus team accounts, auto-assignment and the WhatsApp message |
+
 ## How a purchase works
 
 ```mermaid
@@ -171,6 +199,7 @@ Copy `.env.example` to `.env`.
 |---|---|
 | `SECRET_KEY`, `DB_PASSWORD` | Required. The backend refuses to start with a weak key. |
 | `SITE_DOMAIN`, `BRAND_NAME` | Domain (allowed hosts, CORS, CSRF, routing) and brand name |
+| `FUNNEL_DOMAIN` | Host of the sales page, e.g. `funnel.raouia.makeup` (needs its own DNS record) |
 | `INSTRUCTOR_NAME` | The instructor shown on courses and certificates and as the sender of messages (default `Raouia Djendi`) |
 | `DJANGO_ADMIN_URL` | Hard-to-guess path for the Django admin, e.g. `ra-admin-3f9c1a/` |
 | `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | SMTP for password reset |
@@ -228,12 +257,15 @@ backend/
   courses/               courses, modules, lessons, attachments, orders, coupons,
                          certificates, protected media, bootstrap_academy command
   users/                 accounts, Google sign-in, session limit, 2FA, roles
+  crm/                   funnel leads, pipeline, assignment, statistics, attribution
   healthcheck.py         container health check
 frontend/
   src/config/brand.ts    brand name, contacts, social links, feature switches
   src/content/           course preview content (lessons, testimonials)
   src/i18n/              Arabic and French texts
   src/admin/             Raouia's dashboard (overview, inbox, course studio, ...)
+  src/crm/               CRM board, lead drawer, statistics, team (staff app at /crm)
+  src/funnel/            the sales page and its form
   src/pages, components  React app
   nginx.conf             production nginx (template rendered at start)
 docs/
@@ -265,6 +297,11 @@ deploy.sh                      plain-VPS deployment script
 | `GET` | `/api/admin/inbox/`, `/api/admin/inbox/<id>/` | Admin |
 | `POST` | `/api/admin/inbox/start/`, `/api/admin/inbox/<id>/send/` | Admin |
 | `GET` | `/api/admin/dashboard/` | Admin |
+| `POST` | `/api/funnel/leads/` | Public, rate-limited |
+| `GET` `POST` | `/api/crm/leads/`, `GET` `PATCH` `DELETE` `/api/crm/leads/<id>/` | Confirmatrice (own + pool), manager, admin (delete) |
+| `POST` | `/api/crm/leads/<id>/notes/`, `/api/crm/leads/<id>/assign/` | CRM roles (reassign: manager, admin) |
+| `GET` | `/api/crm/stats/`, `/api/crm/export/` | CRM roles (export: manager, admin) |
+| `GET` `POST` `PATCH` | `/api/crm/team/`, `/api/crm/settings/` | Manager (read), admin |
 </details>
 
 ## Credits

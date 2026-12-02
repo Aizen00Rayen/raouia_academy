@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { track } from "@/lib/pixel";
+import { leadRef } from "@/lib/leadRef";
 
 interface CcpDetails {
   configured: boolean;
@@ -92,6 +93,8 @@ const CheckoutDialog = ({ open, onOpenChange, courseId, courseTitle, amount, cou
     const form = new FormData();
     form.append("item_type", "course");
     form.append("item_id", String(courseId));
+    const ref = leadRef();
+    if (ref) form.append("lead_ref", ref);
     form.append("receipt", file);
     if (note.trim()) form.append("payer_note", note.trim());
     if (couponCode) form.append("coupon_code", couponCode.toUpperCase());

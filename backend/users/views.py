@@ -422,7 +422,7 @@ class UserRoleView(APIView):
     """Admin only: switch an account between student and manager (managers
     review payment orders). Admin and teacher accounts are not changed here."""
     permission_classes = (IsAdmin,)
-    ALLOWED = ('student', 'manager')
+    ALLOWED = ('student', 'manager', 'confirmatrice')
 
     def patch(self, request, pk):
         role = request.data.get('role')
@@ -437,6 +437,12 @@ class UserRoleView(APIView):
         user.role = role
         user.is_approved = True
         user.save(update_fields=['role', 'is_approved'])
+        if previous == 'confirmatrice' and role != 'confirmatrice':
+            # Her open leads go back to the CRM pool.
+            from crm.models import Lead
+            from crm.services import assign
+            for lead in Lead.objects.filter(assigned_to=user, status__in=Lead.OPEN_STATUSES):
+                assign(lead, None, request.user, note="rôle modifié → pool")
         from courses.audit import audit
         audit(request, 'user.role_change', user, previous=previous, role=role)
         return Response({"id": user.id, "role": user.role})

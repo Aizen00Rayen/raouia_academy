@@ -3,23 +3,34 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  BadgePercent, BookOpenText, ExternalLink, Inbox, LayoutGrid, LogOut, Menu, MessagesSquare,
-  ReceiptText, Settings2, Users, Wallet,
+  BadgePercent, BarChart3, BookOpenText, ExternalLink, Inbox, KanbanSquare, LayoutGrid, ListChecks, LogOut, Menu, MessagesSquare,
+  ReceiptText, Settings2, UsersRound, Users, Wallet,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { setLanguage } from "@/i18n";
 import { cn } from "@/lib/utils";
 import mark from "@/assets/brand/raouia-mark-gold.png";
 
-export const ADMIN_SECTIONS = ["overview", "orders", "inbox", "students", "course", "questions", "coupons", "revenue", "settings"] as const;
+export const ADMIN_SECTIONS = ["overview", "orders", "inbox", "students", "course", "questions", "coupons", "revenue", "settings",
+  "pipeline", "leads", "crmstats", "team"] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
-const NAV: { group: string; items: { id: AdminSection; icon: typeof Inbox }[] }[] = [
+export type NavGroup = { group: string; items: { id: string; icon: typeof Inbox }[] };
+
+export const CRM_ICONS = { pipeline: KanbanSquare, leads: ListChecks, crmstats: BarChart3, team: UsersRound, orders: ReceiptText };
+
+const NAV: NavGroup[] = [
   { group: "daily", items: [
     { id: "overview", icon: LayoutGrid },
     { id: "orders", icon: ReceiptText },
     { id: "inbox", icon: Inbox },
     { id: "questions", icon: MessagesSquare },
+  ] },
+  { group: "crm", items: [
+    { id: "pipeline", icon: KanbanSquare },
+    { id: "leads", icon: ListChecks },
+    { id: "crmstats", icon: BarChart3 },
+    { id: "team", icon: UsersRound },
   ] },
   { group: "academy", items: [
     { id: "students", icon: Users },
@@ -31,19 +42,22 @@ const NAV: { group: string; items: { id: AdminSection; icon: typeof Inbox }[] }[
 ];
 
 interface Props {
-  active: AdminSection;
-  onNavigate: (s: AdminSection) => void;
-  counts: Partial<Record<AdminSection, number>>;
+  active: string;
+  onNavigate: (s: string) => void;
+  counts: Partial<Record<string, number>>;
   adminName: string;
   onLogout: () => void;
   children: ReactNode;
+  /** Defaults to Raouia's admin menu; the staff app passes its own. */
+  nav?: NavGroup[];
+  brandLine?: string;
 }
 
-const SideNav = ({ active, onNavigate, counts, onPick }: Pick<Props, "active" | "onNavigate" | "counts"> & { onPick?: () => void }) => {
+const SideNav = ({ active, onNavigate, counts, onPick, nav = NAV }: Pick<Props, "active" | "onNavigate" | "counts" | "nav"> & { onPick?: () => void }) => {
   const { t } = useTranslation();
   return (
     <nav aria-label={t("admin.nav.label")} className="flex-1 overflow-y-auto px-4 pb-6">
-      {NAV.map(({ group, items }) => (
+      {nav.map(({ group, items }) => (
         <div key={group} className="mt-7 first:mt-2">
           <p className="px-3 mb-2 text-[0.8rem] text-[#E9CFC6]/60">{t(`admin.nav.groups.${group}`)}</p>
           <ul className="space-y-1">
@@ -82,20 +96,20 @@ const SideNav = ({ active, onNavigate, counts, onPick }: Pick<Props, "active" | 
   );
 };
 
-const Brand = () => {
+const Brand = ({ line }: { line?: string }) => {
   const { t } = useTranslation();
   return (
     <div className="flex items-center gap-3 px-7 pt-7 pb-4">
       <img src={mark} alt="" className="h-11 w-11 object-contain" />
       <div className="leading-tight">
         <p className="font-display text-xl text-[#F7F1EE]">Raouia Academy</p>
-        <p className="text-[0.8rem] text-[#E9CFC6]/65">{t("admin.brandLine")}</p>
+        <p className="text-[0.8rem] text-[#E9CFC6]/65">{line ?? t("admin.brandLine")}</p>
       </div>
     </div>
   );
 };
 
-const AdminLayout = ({ active, onNavigate, counts, adminName, onLogout, children }: Props) => {
+const AdminLayout = ({ active, onNavigate, counts, adminName, onLogout, children, nav, brandLine }: Props) => {
   const { t, i18n } = useTranslation();
   const [drawer, setDrawer] = useState(false);
   const panel = "bg-[#4A1523] bg-[radial-gradient(120%_60%_at_0%_0%,#6A2436_0%,transparent_60%)]";
@@ -108,16 +122,16 @@ const AdminLayout = ({ active, onNavigate, counts, adminName, onLogout, children
 
       {/* Fixed side panel on large screens */}
       <aside className={cn("hidden lg:flex fixed inset-y-0 start-0 z-30 w-[17rem] flex-col", panel)}>
-        <Brand />
-        <SideNav active={active} onNavigate={onNavigate} counts={counts} />
+        <Brand line={brandLine} />
+        <SideNav active={active} onNavigate={onNavigate} counts={counts} nav={nav} />
       </aside>
 
       {/* Drawer on phones and tablets */}
       <Sheet open={drawer} onOpenChange={setDrawer}>
         <SheetContent side={i18n.language === "ar" ? "right" : "left"} className={cn("w-[17rem] p-0 border-0 flex flex-col", panel)}>
           <SheetTitle className="sr-only">{t("admin.nav.label")}</SheetTitle>
-          <Brand />
-          <SideNav active={active} onNavigate={onNavigate} counts={counts} onPick={() => setDrawer(false)} />
+          <Brand line={brandLine} />
+          <SideNav active={active} onNavigate={onNavigate} counts={counts} nav={nav} onPick={() => setDrawer(false)} />
         </SheetContent>
       </Sheet>
 

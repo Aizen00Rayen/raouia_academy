@@ -8,6 +8,8 @@ import adminDashboardFr from "./adminDashboard.fr.json";
 import adminDashboardAr from "./adminDashboard.ar.json";
 import adminFr from "./admin.fr.json";
 import adminAr from "./admin.ar.json";
+import crmFr from "./crm.fr.json";
+import crmAr from "./crm.ar.json";
 import { BRAND } from "@/config/brand";
 
 const STORAGE_KEY = "raouia_lang";
@@ -16,8 +18,8 @@ const savedLang = (typeof window !== "undefined" && localStorage.getItem(STORAGE
 
 i18n.use(initReactI18next).init({
   resources: {
-    fr: { translation: { ...fr, ...studentDashboardFr, ...adminDashboardFr, ...adminFr } },
-    ar: { translation: { ...ar, ...studentDashboardAr, ...adminDashboardAr, ...adminAr } },
+    fr: { translation: { ...fr, ...studentDashboardFr, ...adminDashboardFr, ...adminFr, ...crmFr } },
+    ar: { translation: { ...ar, ...studentDashboardAr, ...adminDashboardAr, ...adminAr, ...crmAr } },
   },
   lng: savedLang,
   fallbackLng: BRAND.defaultLanguage,

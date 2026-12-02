@@ -237,6 +237,8 @@ class Payment(models.Model):
     item_type = models.CharField(max_length=20, choices=TYPE_CHOICES, verbose_name="Type")
     method = models.CharField(max_length=10, choices=METHOD_CHOICES, default=METHOD_CCP, verbose_name="Moyen de paiement")
     receipt = models.FileField(upload_to='payment_receipts/', null=True, blank=True, verbose_name="Reçu de paiement")
+    # The funnel lead this sale came from (?ref= code, or matched at approval).
+    lead = models.ForeignKey('crm.Lead', on_delete=models.SET_NULL, null=True, blank=True, related_name='payments')
     payer_note = models.CharField(max_length=255, blank=True, verbose_name="Note de l'acheteuse")
     rejection_reason = models.CharField(max_length=500, blank=True, verbose_name="Raison du refus")
     reviewed_by = models.ForeignKey(
