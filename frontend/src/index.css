@@ -1,6 +1,7 @@
 
-/* Arabic typeface: Tajarib Taweel by Ahmed Elgharib (Harf Library), with its
-   swashes and ligatures on. Only Arabic characters use it (unicode-range): Latin
+/* Arabic title typeface: Tajarib Taweel by Ahmed Elgharib (Harf Library), with
+   its swashes and ligatures on. Titles only (h1, h2, font-display); Arabic body
+   text stays in Tajawal. Only Arabic characters use it (unicode-range): Latin
    text and digits keep Montserrat / Playfair Display. The files are licensed and
    kept out of git (frontend/public/fonts/tajarib/, see docs/LAUNCH_CHECKLIST.md);
    without them the site falls back to Tajawal / El Messiri. */
@@ -172,9 +173,9 @@
     --hero-side: to left;
   }
 
-  /* Arabic text: Tajarib Taweel; Latin words and digits in it keep Montserrat. */
+  /* Arabic pages use Tajawal for text; Latin keeps Montserrat. */
   html[lang="ar"] body {
-    font-family: 'Tajarib Taweel', 'Montserrat', 'Tajawal', sans-serif;
+    font-family: 'Tajawal', 'Montserrat', sans-serif;
   }
 
   /* Big headings get the editorial display face; small ones stay in the text face. */
@@ -191,7 +192,7 @@
 @layer utilities {
   /* Tajarib Taweel's swashes reach far below the line: Arabic headings get room
      so one line never touches the next (beats leading-none / leading-tight). */
-  html[lang="ar"] :is(h1, h2, h3, .font-display) {
+  html[lang="ar"] :is(h1, h2, .font-display) {
     line-height: 1.4;
   }
 
