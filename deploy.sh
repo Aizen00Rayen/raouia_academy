@@ -7,6 +7,9 @@ set -euo pipefail
 APP_DIR="${APP_DIR:-/opt/raouia-academy}"
 REPO_URL="${REPO_URL:-https://github.com/Aizen00Rayen/raouia_academy.git}"
 BRANCH="${BRANCH:-main}"
+# Licensed Arabic font (not in git): kept here, outside the checkout, and copied
+# into the build on every deploy. Upload the five .woff2 files once.
+FONT_DIR="${FONT_DIR:-/opt/raouia-academy-assets/fonts/tajarib}"
 SITE_DOMAIN="${SITE_DOMAIN:-academy.raouia.makeup}"
 # The sales page (funnel) host: funnel.<parent domain> unless set.
 FUNNEL_DOMAIN="${FUNNEL_DOMAIN:-funnel.${SITE_DOMAIN#*.}}"
@@ -82,6 +85,14 @@ fi
 chmod 600 .env
 
 # ── 4. Build and start ───────────────────────────────────────────────────────
+mkdir -p "$FONT_DIR"
+if ls "$FONT_DIR"/tajarib-taweel-*.woff2 >/dev/null 2>&1; then
+  mkdir -p frontend/public/fonts/tajarib
+  cp "$FONT_DIR"/tajarib-taweel-*.woff2 frontend/public/fonts/tajarib/
+  echo "  → Arabic font (Tajarib Taweel) copied into the build"
+else
+  echo "  → WARNING: no Tajarib Taweel files in $FONT_DIR: the site will use the fallback Arabic fonts"
+fi
 echo "[4/5] Building and starting the containers..."
 "${COMPOSE[@]}" build
 "${COMPOSE[@]}" up -d

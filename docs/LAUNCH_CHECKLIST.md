@@ -12,7 +12,13 @@
 
 ## 2b. Arabic font (licensed, not in git)
 - The site's Arabic typeface is **Tajarib Taweel** (Ahmed Elgharib, Harf Library: "All Rights Reserved"). Confirm the web licence with Harf Library before launch.
-- The five `.woff2` files live in `frontend/public/fonts/tajarib/` and are **ignored by git** (the repository is public). Copy them into that folder on the server before building: `tajarib-taweel-{light,regular,medium,bold,black}.woff2`.
+- The five `.woff2` files (`tajarib-taweel-{light,regular,medium,bold,black}.woff2`) are **ignored by git** (the repository is public). Upload them once to the server, outside the checkout:
+  ```bash
+  ssh root@SERVER "mkdir -p /opt/raouia-academy-assets/fonts/tajarib"
+  scp frontend/public/fonts/tajarib/*.woff2 root@SERVER:/opt/raouia-academy-assets/fonts/tajarib/
+  ```
+  `deploy.sh` copies them into `frontend/public/fonts/tajarib/` before every build (another folder: `FONT_DIR=...`), and warns when they are missing.
+- **With Dokploy** (it builds from its own checkout): before each deploy, copy them into the app's `frontend/public/fonts/tajarib/`, or add that copy as a pre-deploy command.
 - Without them the site still works and falls back to Tajawal / El Messiri.
 
 ## 3. First run
