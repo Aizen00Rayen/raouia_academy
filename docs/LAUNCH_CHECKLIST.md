@@ -10,6 +10,11 @@
 - **Optional:** `GOOGLE_OAUTH_CLIENT_ID` / `_SECRET` and `VITE_GOOGLE_CLIENT_ID` (add the domain to the Google client's JavaScript origins), and `VITE_META_PIXEL_ID`.
 - **Rotate theBequer's secrets.** The old theBequer history contains a real DB password and SECRET_KEY: change them anywhere they are still used.
 
+## 2b. Arabic font (licensed, not in git)
+- The site's Arabic typeface is **Tajarib Taweel** (Ahmed Elgharib, Harf Library: "All Rights Reserved"). Confirm the web licence with Harf Library before launch.
+- The five `.woff2` files live in `frontend/public/fonts/tajarib/` and are **ignored by git** (the repository is public). Copy them into that folder on the server before building: `tajarib-taweel-{light,regular,medium,bold,black}.woff2`.
+- Without them the site still works and falls back to Tajawal / El Messiri.
+
 ## 3. First run
 ```bash
 docker compose exec backend python manage.py bootstrap_academy --admin-email <your e-mail> --price <DZD>

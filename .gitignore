@@ -64,3 +64,6 @@ Thumbs.db
 coverage/
 .nyc_output/
 .claude/
+
+# Licensed Arabic font (Tajarib Taweel, Harf Library): not redistributed in this public repo.
+frontend/public/fonts/tajarib/

@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Montserrat", "Tajawal", "sans-serif"],
-        display: ["'Playfair Display'", "'El Messiri'", "serif"],
+        sans: ["Montserrat", "'Tajarib Taweel'", "Tajawal", "sans-serif"],
+        display: ["'Playfair Display'", "'Tajarib Taweel'", "'El Messiri'", "serif"],
       },
       colors: {
         gold: {

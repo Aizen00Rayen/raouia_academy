@@ -1,4 +1,55 @@
 
+/* Arabic typeface: Tajarib Taweel by Ahmed Elgharib (Harf Library), with its
+   swashes and ligatures on. Only Arabic characters use it (unicode-range): Latin
+   text and digits keep Montserrat / Playfair Display. The files are licensed and
+   kept out of git (frontend/public/fonts/tajarib/, see docs/LAUNCH_CHECKLIST.md);
+   without them the site falls back to Tajawal / El Messiri. */
+@font-face {
+  font-family: "Tajarib Taweel";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/fonts/tajarib/tajarib-taweel-light.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
+  size-adjust: 110%; /* its letters run small next to Montserrat at the same size */
+}
+@font-face {
+  font-family: "Tajarib Taweel";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/tajarib/tajarib-taweel-regular.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
+  size-adjust: 110%; /* its letters run small next to Montserrat at the same size */
+}
+@font-face {
+  font-family: "Tajarib Taweel";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/tajarib/tajarib-taweel-medium.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
+  size-adjust: 110%; /* its letters run small next to Montserrat at the same size */
+}
+@font-face {
+  font-family: "Tajarib Taweel";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/tajarib/tajarib-taweel-bold.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
+  size-adjust: 110%; /* its letters run small next to Montserrat at the same size */
+}
+@font-face {
+  font-family: "Tajarib Taweel";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("/fonts/tajarib/tajarib-taweel-black.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
+  size-adjust: 110%; /* its letters run small next to Montserrat at the same size */
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -121,23 +172,29 @@
     --hero-side: to left;
   }
 
-  /* Arabic pages use Tajawal for text; Latin keeps Montserrat. */
+  /* Arabic text: Tajarib Taweel; Latin words and digits in it keep Montserrat. */
   html[lang="ar"] body {
-    font-family: 'Tajawal', 'Montserrat', sans-serif;
+    font-family: 'Tajarib Taweel', 'Montserrat', 'Tajawal', sans-serif;
   }
 
   /* Big headings get the editorial display face; small ones stay in the text face. */
   h1, h2 {
-    font-family: 'Playfair Display', 'El Messiri', serif;
+    font-family: 'Playfair Display', 'Tajarib Taweel', 'El Messiri', serif;
     letter-spacing: -0.01em;
   }
   html[lang="ar"] h1, html[lang="ar"] h2 {
-    font-family: 'El Messiri', 'Playfair Display', serif;
+    font-family: 'Tajarib Taweel', 'Playfair Display', 'El Messiri', serif;
     letter-spacing: 0;
   }
 }
 
 @layer utilities {
+  /* Tajarib Taweel's swashes reach far below the line: Arabic headings get room
+     so one line never touches the next (beats leading-none / leading-tight). */
+  html[lang="ar"] :is(h1, h2, h3, .font-display) {
+    line-height: 1.4;
+  }
+
   .gradient-primary {
     background: var(--gradient-primary);
   }
