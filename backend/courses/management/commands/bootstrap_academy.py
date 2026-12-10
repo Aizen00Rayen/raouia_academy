@@ -81,17 +81,19 @@ class Command(BaseCommand):
         # Flagship course, as a draft until its lessons and price are ready
         course = Training.objects.filter(title=COURSE_TITLE).first()
         if course is None:
-            price = options["price"] if options["price"] is not None else Decimal("1000")
+            price = options["price"] if options["price"] is not None else Decimal("15000")
             if price < 1000:
                 raise CommandError("The price must be at least 1000 DZD.")
             course = Training.objects.create(
                 title=COURSE_TITLE, description=COURSE_DESCRIPTION, price_dzd=price,
                 teacher=admin, submitted_by=admin, status=Training.STATUS_DRAFT,
                 duration="7 h", certificate_title=COURSE_TITLE,
+                # Raouia's offers: course 15,000 / + PDF book 18,000 / + book and one month of follow-up 25,000.
+                price_book_dzd=max(price, Decimal("18000")), price_coaching_dzd=max(price, Decimal("25000")), is_featured=True,
             )
             for i, title in enumerate(MODULES, 1):
                 Module.objects.create(course=course, title=title, order=i)
-            note = "" if options["price"] is not None else " (placeholder price 1000 DZD: set the real one in the admin)"
+            note = "" if options["price"] is not None else " (offers 15,000 / 18,000 / 25,000 DZD: change them in the admin)"
             self.stdout.write(f"Course created as DRAFT #{course.id}{note}")
         else:
             self.stdout.write(f"Course already there: #{course.id} ({course.status})")

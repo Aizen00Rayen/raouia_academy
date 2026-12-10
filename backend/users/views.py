@@ -484,6 +484,8 @@ class AdminUserDetailView(APIView):
                 'course_title': course.title,
                 'is_approved': enrollment.is_approved,
                 'enrolled_at': enrollment.enrolled_at,
+                'offer': enrollment.offer,
+                'coaching_until': enrollment.coaching_until,
                 'total_videos': total_videos,
                 'completed_videos': completed_videos,
                 'progress_percent': progress_percent,

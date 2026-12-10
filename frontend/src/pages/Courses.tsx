@@ -51,6 +51,8 @@ export interface Course {
   videos?: VideoLesson[];
   modules?: CourseModule[];
   attachments?: CourseFile[];
+  offers?: import("@/components/offers/OfferCards").Offer[];
+  is_featured?: boolean;
 }
 
 const Courses = () => {

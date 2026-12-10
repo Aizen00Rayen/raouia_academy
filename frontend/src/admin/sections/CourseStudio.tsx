@@ -48,10 +48,13 @@ const DetailsForm = ({ course, onSaved }: { course: Course; onSaved: (c: Course)
   const { t } = useTranslation();
   const f = useFormat();
   const { toast } = useToast();
-  const [form, setForm] = useState({ title: "", description: "", price: "", discount: "0", certificate: "", duration: "" });
+  const [form, setForm] = useState({ title: "", description: "", price: "", priceBook: "", priceCoaching: "", coachingDays: "30", featured: false, discount: "0", certificate: "", duration: "" });
   const [cover, setCover] = useState<File | null>(null);
   useEffect(() => {
-    setForm({ title: course.title, description: course.description, price: String(Math.round(Number(course.price_dzd))),
+    const whole = (v?: string | null) => (v == null || v === "" ? "" : String(Math.round(Number(v))));
+    setForm({ title: course.title, description: course.description, price: whole(course.price_dzd),
+      priceBook: whole(course.price_book_dzd), priceCoaching: whole(course.price_coaching_dzd),
+      coachingDays: String(course.coaching_days ?? 30), featured: !!course.is_featured,
       discount: String(course.discount_percent ?? 0), certificate: course.certificate_title ?? "", duration: course.duration ?? "" });
     setCover(null);
   }, [course.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -62,6 +65,11 @@ const DetailsForm = ({ course, onSaved }: { course: Course; onSaved: (c: Course)
       fd.append("title", form.title.trim());
       fd.append("description", form.description.trim());
       fd.append("price_dzd", form.price);
+      // An empty price takes the offer off sale.
+      fd.append("price_book_dzd", form.priceBook);
+      fd.append("price_coaching_dzd", form.priceCoaching);
+      fd.append("coaching_days", form.coachingDays || "30");
+      fd.append("is_featured", form.featured ? "true" : "false");
       fd.append("discount_percent", form.discount || "0");
       fd.append("certificate_title", form.certificate.trim());
       fd.append("duration", form.duration.trim());
@@ -84,11 +92,35 @@ const DetailsForm = ({ course, onSaved }: { course: Course; onSaved: (c: Course)
           <label className="text-sm font-medium" htmlFor="c-desc">{t("admin.course.fDescription")}</label>
           <textarea id="c-desc" rows={5} className={cn(field, "mt-1.5 leading-relaxed")} value={form.description} onChange={set("description")} required dir="auto" />
         </div>
-        <div className="grid sm:grid-cols-3 gap-4">
-          <div>
-            <label className="text-sm font-medium" htmlFor="c-price">{t("admin.course.fPrice")}</label>
-            <input id="c-price" type="number" min={1000} step={100} className={cn(field, "mt-1.5")} value={form.price} onChange={set("price")} required dir="ltr" />
+        <fieldset className="rounded-2xl bg-[#FBF7F5] p-4 ring-1 ring-[#EADDD7]">
+          <legend className="px-1 text-sm font-semibold">{t("admin.course.offersTitle")}</legend>
+          <p className="text-xs text-muted-foreground mb-3">{t("admin.course.offersHelp")}</p>
+          <div className="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label className="text-sm font-medium" htmlFor="c-price">{t("offers.name.course")}</label>
+              <input id="c-price" type="number" min={1000} step={100} className={cn(field, "mt-1.5")} value={form.price} onChange={set("price")} required dir="ltr" />
+            </div>
+            <div>
+              <label className="text-sm font-medium" htmlFor="c-price-book">{t("offers.name.book")}</label>
+              <input id="c-price-book" type="number" min={1000} step={100} className={cn(field, "mt-1.5")} value={form.priceBook} onChange={set("priceBook")} placeholder={t("admin.course.notOnSale")} dir="ltr" />
+            </div>
+            <div>
+              <label className="text-sm font-medium" htmlFor="c-price-coaching">{t("offers.name.coaching")}</label>
+              <input id="c-price-coaching" type="number" min={1000} step={100} className={cn(field, "mt-1.5")} value={form.priceCoaching} onChange={set("priceCoaching")} placeholder={t("admin.course.notOnSale")} dir="ltr" />
+            </div>
           </div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <label className="flex items-center gap-2 text-sm">
+              {t("admin.course.coachingDays")}
+              <input type="number" min={1} max={365} className={cn(field, "w-20")} value={form.coachingDays} onChange={set("coachingDays")} dir="ltr" />
+            </label>
+            <label className="flex items-center gap-2 text-sm cursor-pointer">
+              <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="h-4 w-4 accent-[#5A1A2B]" />
+              {t("admin.course.featured")}
+            </label>
+          </div>
+        </fieldset>
+        <div className="grid sm:grid-cols-3 gap-4">
           <div>
             <label className="text-sm font-medium" htmlFor="c-disc">{t("admin.course.fDiscount")}</label>
             <input id="c-disc" type="number" min={0} max={100} className={cn(field, "mt-1.5")} value={form.discount} onChange={set("discount")} dir="ltr" />

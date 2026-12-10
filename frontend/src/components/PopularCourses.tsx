@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 
 interface Course {
+  offers?: { discounted_price: number }[];
   id: number;
   title: string;
   description: string;
@@ -33,7 +34,7 @@ const PopularCourses = () => {
         const res = await fetch("/api/courses/");
         if (res.ok) {
           const data: Course[] = await res.json();
-          setCourses(data.slice(0, 3));
+          setCourses(data.slice(0, 6));
         }
       } catch (err) {
         console.error("Failed to fetch courses", err);
@@ -127,7 +128,7 @@ const PopularCourses = () => {
 
                   <div className="flex items-end justify-between pt-5 border-t border-border mt-auto">
                     <div className="flex flex-col">
-                      <span className="text-xs text-muted-foreground font-semibold mb-1">{t("home.courses.priceLabel")}</span>
+                      <span className="text-xs text-muted-foreground font-semibold mb-1">{(course.offers?.length ?? 0) > 1 ? t("offers.fromShort") : t("home.courses.priceLabel")}</span>
                       {course.discounted_price != null && course.discounted_price < Number(course.price_dzd) && (
                         <span className="text-xs text-muted-foreground line-through">{formatPrice(course.price_dzd)} DZD</span>
                       )}

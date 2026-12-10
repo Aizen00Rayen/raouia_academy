@@ -43,7 +43,8 @@ from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
 
 from .models import Training, Payment, PaymentSettings, Enrollment, Coupon
 from .audit import audit
-from .pricing import compute_price
+from . import offers
+from .pricing import compute_price, upgrade_price
 from .permissions import IsAdmin, IsPaymentReviewer, is_admin, is_payment_reviewer
 from .throttles import CouponThrottle, PaymentThrottle
 from .media_access import resolve_media_user, serve_protected_file, signed_media_url
@@ -77,8 +78,9 @@ def _resolve_item(item_type, item_id):
     return None
 
 
-def _already_owned(user, item_type, item) -> bool:
-    return Enrollment.objects.filter(student=user, course=item, is_approved=True).exists()
+def _owned_offer(user, course):
+    """The offer the user already has for this course, or None."""
+    return Enrollment.objects.filter(student=user, course=course, is_approved=True).values_list("offer", flat=True).first()
 
 
 def _clean(value, max_len):
@@ -144,7 +146,11 @@ def create_order(request):
     item = _resolve_item(item_type, request.data.get("item_id"))
     if item is None:
         return Response({"error": "Formation introuvable."}, status=404)
-    if _already_owned(request.user, item_type, item):
+    offer = str(request.data.get("offer") or offers.COURSE)
+    if offer not in offers.available(item):
+        return Response({"error": "Cette offre n'est pas disponible pour cette formation."}, status=400)
+    owned = _owned_offer(request.user, item)
+    if owned is not None and offers.RANK[offer] <= offers.RANK[owned]:
         return Response({"error": "Vous avez déjà accès à cette formation."}, status=400)
     if Payment.objects.filter(user=request.user, item_type=item_type, item_id=item.id, status=Payment.PENDING).exists():
         return Response({"error": "Une commande pour cette formation est déjà en cours de vérification."}, status=409)
@@ -153,7 +159,7 @@ def create_order(request):
 
     coupon = None
     coupon_code = _clean(request.data.get("coupon_code"), 50).upper()
-    if coupon_code:
+    if coupon_code and owned is None:  # upgrades pay the difference, without coupons
         coupon = Coupon.objects.filter(code__iexact=coupon_code).first()
         if not coupon:
             return Response({"error": "Code coupon invalide."}, status=400)
@@ -181,7 +187,9 @@ def create_order(request):
         item_id=item.id,
         method=Payment.METHOD_CCP,
         redirection_tag=reference,
-        amount=compute_price(item, coupon),
+        amount=upgrade_price(item, owned, offer) if owned else compute_price(item, coupon, offer),
+        offer=offer,
+        upgrade_from=owned or "",
         coupon=coupon,
         payer_note=_clean(request.data.get("payer_note"), 255),
         receipt=receipt,
@@ -239,6 +247,8 @@ def review_orders(request):
             "course_id": p.item_id,
             "course_title": titles.get(p.item_id, ""),
             "amount": str(p.amount),
+            "offer": p.offer,
+            "upgrade_from": p.upgrade_from,
             "coupon_code": p.coupon.code if p.coupon else "",
             "payer_note": p.payer_note,
             "status": p.status,
@@ -305,7 +315,12 @@ def _grant_access(payment: Payment):
     Runs inside approve_order's transaction: any error rolls the payment back to pending."""
     user = payment.user
     if payment.item_type == Payment.TYPE_COURSE:
-        Enrollment.objects.update_or_create(student=user, course_id=payment.item_id, defaults={"is_approved": True})
+        enrollment, _ = Enrollment.objects.get_or_create(student=user, course_id=payment.item_id)
+        enrollment.is_approved = True
+        enrollment.offer = offers.best(enrollment.offer if enrollment.pk else offers.COURSE, payment.offer)
+        if payment.offer == offers.COACHING:
+            enrollment.coaching_until = offers.coaching_end(enrollment.course)
+        enrollment.save()
         logger.info("Enrollment approved: user=%s course=%s payment=%s", user.id, payment.item_id, payment.id)
 
 
@@ -323,6 +338,8 @@ def my_payments(request):
             "item_id": p.item_id,
             "title": titles.get(p.item_id, "") if p.item_type == Payment.TYPE_COURSE else "",
             "amount": str(p.amount),
+            "offer": p.offer,
+            "upgrade_from": p.upgrade_from,
             "status": p.status,
             "reference": p.redirection_tag or "",
             "method": p.method,
@@ -401,6 +418,8 @@ def admin_payments(request):
             "paypart_invitation_uuid": p.paypart_invitation_uuid,
             "status": p.status,
             "amount": str(p.amount),
+            "offer": p.offer,
+            "upgrade_from": p.upgrade_from,
             "delivery_wilaya": p.delivery_wilaya,
             "created_at": p.created_at.isoformat(),
         }
@@ -617,8 +636,11 @@ def validate_coupon(request):
 
     item = _resolve_item(item_type, request.data.get("item_id")) if item_type else None
     if item is not None:
-        orig_price = float(compute_price(item))
-        discounted = float(compute_price(item, coupon))
+        offer = str(request.data.get("offer") or offers.COURSE)
+        if offer not in offers.available(item):
+            return Response({"error": "Cette offre n'est pas disponible pour cette formation."}, status=400)
+        orig_price = float(compute_price(item, offer=offer))
+        discounted = float(compute_price(item, coupon, offer))
     else:
         try:
             orig_price = max(0.0, float(request.data.get("original_price", 0) or 0))

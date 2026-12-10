@@ -100,7 +100,11 @@ class CourseAttachmentTests(SecurityBase):
         self.assertIsNone(self._detail_attachment(self.student)["download_url"])
 
     def test_enrolled_student_downloads_with_signed_link(self):
-        Enrollment.objects.create(student=self.student, course=self.course, is_approved=True)
+        enrollment = Enrollment.objects.create(student=self.student, course=self.course, is_approved=True)
+        # "Course only" does not include the PDF book.
+        self.assertIsNone(self._detail_attachment(self.student)["download_url"])
+        enrollment.offer = "book"
+        enrollment.save()
         url = self._detail_attachment(self.student)["download_url"]
         self.assertIn("?st=", url)
         r = APIClient().get(url)

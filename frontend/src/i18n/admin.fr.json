@@ -231,7 +231,12 @@
       "saved": "Modifications enregistrées",
       "newTitle": "Nouvelle formation",
       "newHint": "La formation commence en brouillon : invisible tant que vous ne la publiez pas.",
-      "create": "Créer"
+      "create": "Créer",
+      "offersTitle": "Formules et prix (DA)",
+      "offersHelp": "Laissez vide pour ne pas vendre une formule. Chaque formule doit coûter plus que la précédente.",
+      "notOnSale": "Non vendue",
+      "coachingDays": "Durée de l'accompagnement (jours)",
+      "featured": "Mise en avant sur l'accueil et la page funnel"
     },
     "coupons": {
       "title": "Codes promo",
@@ -279,6 +284,8 @@
       "help": "Les coordonnées de paiement affichées aux élèves, et la protection de votre compte."
     },
     "twoFactorNudge": "Votre compte n'est protégé que par un mot de passe. Activez la double authentification pour que personne ne puisse entrer, même avec votre mot de passe.",
-    "twoFactorNudgeCta": "L'activer maintenant"
+    "twoFactorNudgeCta": "L'activer maintenant",
+    "coachingUntil": "Accompagnement jusqu'au {{date}}",
+    "coachingBadge": "Suivi"
   }
 }

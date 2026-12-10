@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { api, useApi } from "../api";
 import { Avatar, Empty, SectionHeader, Skeleton, useFormat } from "../ui";
 
-interface Member { id: number; name: string; email: string; phone: string; role: string; date_joined: string }
+interface Member { id: number; name: string; email: string; phone: string; role: string; date_joined: string; coaching_until?: string | null }
 interface Thread { id: number; member: Member; unread: number; last_message: { body: string; from_academy: boolean; sent_at: string | null } | null; updated_at: string }
 interface Msg { id: number; body: string; from_academy: boolean; author: string; sent_at: string; is_read: boolean }
 interface ThreadDetail { id: number; member: Member; messages: Msg[] }
@@ -115,7 +115,11 @@ const Conversation = ({ threadId, onBack }: { threadId: number; onBack: () => vo
         <Avatar name={m.name} />
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg leading-tight truncate">{m.name}</p>
-          <p className="text-xs text-muted-foreground truncate">{t("admin.inbox.memberSince", { date: f.date(m.date_joined) })}</p>
+          <p className="text-xs text-muted-foreground truncate">
+            {m.coaching_until
+              ? <span className="font-semibold text-[#7A5517]">{t("admin.coachingUntil", { date: f.date(m.coaching_until) })}</span>
+              : t("admin.inbox.memberSince", { date: f.date(m.date_joined) })}
+          </p>
         </div>
         <div className="hidden sm:flex items-center gap-1">
           {m.email && <a href={`mailto:${m.email}`} className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#F7F1EE] text-muted-foreground" title={m.email}><Mail className="h-4 w-4" /><span className="sr-only">{m.email}</span></a>}
@@ -223,7 +227,10 @@ const InboxSection = ({ openUserId, onConsumedOpen }: { openUserId?: number | nu
                   <Avatar name={th.member.name} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
-                      <span className={cn("truncate", th.unread ? "font-semibold" : "font-medium")}>{th.member.name}</span>
+                      <span className={cn("truncate", th.unread ? "font-semibold" : "font-medium")}>
+                        {th.member.name}
+                        {th.member.coaching_until && <span className="ms-1.5 rounded-full bg-[#F6EBD6] px-1.5 py-0.5 text-[0.65rem] font-semibold text-[#7A5517]">{t("admin.coachingBadge")}</span>}
+                      </span>
                       {th.last_message?.sent_at && <span className="text-[0.7rem] text-muted-foreground whitespace-nowrap">{f.relative(th.last_message.sent_at)}</span>}
                     </span>
                     <span className="flex items-center gap-2">

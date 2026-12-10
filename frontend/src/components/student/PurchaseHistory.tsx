@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Receipt } from "lucide-react";
 
 interface PaymentRow {
+  offer?: string;
   id: number;
   item_type: string;
   title: string;
@@ -68,7 +69,10 @@ const PurchaseHistory = () => {
           {rows.map((r) => (
             <tr key={r.id} className="border-b border-border last:border-0">
               <td className="p-4 whitespace-nowrap"><span dir="ltr">{new Date(r.created_at).toLocaleDateString(locale)}</span></td>
-              <td className="p-4">{r.title || t("studentDashboard.purchases.unknownItem")}</td>
+              <td className="p-4">
+                {r.title || t("studentDashboard.purchases.unknownItem")}
+                {r.offer && <span className="block text-xs text-primary">{t(`offers.name.${r.offer}`)}</span>}
+              </td>
               <td className="p-4 whitespace-nowrap" dir="ltr">{money(r.amount)} DA</td>
               <td className="p-4">
                 <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[r.status] ?? STATUS_STYLE.canceled}`}>

@@ -15,7 +15,7 @@ export interface Person { id: number; name: string }
 
 export interface Lead {
   id: number; code: string; full_name: string; phone: string; whatsapp: string; email: string;
-  wilaya: string; level: string; goal: string; best_time: string; message: string;
+  wilaya: string; level: string; goal: string; best_time: string; offer: string; message: string;
   status: Status; position: number; assigned_to: Person | null; next_call_at: string | null;
   not_fit_reason: string; source: string; utm_source: string; utm_campaign: string; course_id: number | null;
   paid: boolean; paid_at: string | null; first_contacted_at: string | null; created_at: string; updated_at: string;

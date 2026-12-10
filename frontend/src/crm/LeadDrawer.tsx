@@ -98,7 +98,7 @@ const EditDetails = ({ lead, onDone }: { lead: LeadDetail; onDone: () => void })
   const { t } = useTranslation();
   const { toast } = useToast();
   const update = useUpdateLead();
-  const [d, setD] = useState({ full_name: lead.full_name, phone: lead.phone, email: lead.email, wilaya: lead.wilaya, level: lead.level, goal: lead.goal, message: lead.message });
+  const [d, setD] = useState({ full_name: lead.full_name, phone: lead.phone, email: lead.email, wilaya: lead.wilaya, level: lead.level, goal: lead.goal, offer: lead.offer, message: lead.message });
   const set = (k: keyof typeof d) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setD({ ...d, [k]: e.target.value });
   return (
     <form className="grid grid-cols-2 gap-3" onSubmit={(e) => { e.preventDefault(); update.mutate({ id: lead.id, ...d }, { onSuccess: onDone, onError: (err: Error) => toast({ variant: "destructive", title: t("crm.error"), description: err.message }) }); }}>
@@ -113,6 +113,11 @@ const EditDetails = ({ lead, onDone }: { lead: LeadDetail; onDone: () => void })
       <label className="text-sm">{t("crm.fields.goal")}
         <select className={cn(field, "mt-1")} value={d.goal} onChange={set("goal")}>
           <option value="">—</option>{["self", "work"].map((v) => <option key={v} value={v}>{t(`crm.goal.${v}`)}</option>)}
+        </select>
+      </label>
+      <label className="col-span-2 text-sm">{t("crm.fields.offer")}
+        <select className={cn(field, "mt-1")} value={d.offer} onChange={set("offer")}>
+          <option value="">—</option>{["course", "book", "coaching"].map((v) => <option key={v} value={v}>{t(`offers.name.${v}`)}</option>)}
         </select>
       </label>
       <label className="col-span-2 text-sm">{t("crm.fields.email")}<input className={cn(field, "mt-1")} value={d.email} onChange={set("email")} dir="ltr" /></label>
@@ -224,7 +229,7 @@ const LeadDrawer = ({ leadId, me, onClose, onMove }: {
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                     {([
                       ["wilaya", lead.wilaya], ["level", lead.level && t(`crm.level.${lead.level}`)], ["goal", lead.goal && t(`crm.goal.${lead.goal}`)],
-                      ["bestTime", lead.best_time && t(`crm.time.${lead.best_time}`)], ["email", lead.email], ["source", [lead.utm_source || t(`crm.source.${lead.source}`), lead.utm_campaign].filter(Boolean).join(" · ")],
+                      ["bestTime", lead.best_time && t(`crm.time.${lead.best_time}`)], ["offer", lead.offer && t(`offers.name.${lead.offer}`)], ["email", lead.email], ["source", [lead.utm_source || t(`crm.source.${lead.source}`), lead.utm_campaign].filter(Boolean).join(" · ")],
                     ] as const).map(([k, v]) => (
                       <div key={k}><dt className="text-muted-foreground">{t(`crm.fields.${k}`)}</dt><dd className="mt-0.5 break-words" dir="auto">{v || "—"}</dd></div>
                     ))}

@@ -64,7 +64,9 @@
       "openFile": "افتحي",
       "fullscreen": "شاشة كاملة",
       "exitFullscreen": "خرجي من الشاشة الكاملة",
-      "exitFullscreenShort": "خروج"
+      "exitFullscreenShort": "خروج",
+      "bookLockedTitle": "كتاب راوية PDF",
+      "bookLockedText": "الكتاب يجي مع عرض «الدورة + الكتاب». رقّي عرضك وتخلّصي الفرق برك."
     },
     "toast": {
       "errorTitle": "خطأ",

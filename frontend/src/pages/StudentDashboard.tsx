@@ -516,7 +516,7 @@ const StudentDashboard = () => {
                                 </Button>
                             </div>
 
-                            <CourseFiles files={course.attachments} />
+                            <CourseFiles files={course.attachments} courseId={course.id} />
 
                             {/* On phones and tablets the lesson list sits under the video. */}
                             <section className="lg:hidden rounded-xl border border-border bg-card overflow-hidden" aria-labelledby="mobile-lessons-title">

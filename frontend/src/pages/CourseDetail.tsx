@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import {
     Lock, Video, BookOpen, ShoppingCart, Loader2,
     CheckCircle2, GraduationCap, Tag, PlayCircle, ChevronLeft, Flame, Ticket, X,
@@ -12,8 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Course } from "@/pages/Courses";
-import { priceInfo } from "@/lib/price";
 import CourseFaq from "@/components/courses/CourseFaq";
+import { OfferPicker, OFFER_RANK, type OfferKey } from "@/components/offers/OfferCards";
 import CheckoutDialog from "@/components/courses/CheckoutDialog";
 import { track } from "@/lib/pixel";
 import { BRAND } from "@/config/brand";
@@ -53,11 +53,19 @@ const CourseDetail = () => {
     // An order of this course is waiting for its receipt to be checked.
     const [pendingOrder, setPendingOrder] = useState(false);
     const [isEnrolled, setIsEnrolled] = useState(false);
+    // Offers: what the student owns (if enrolled) and what she is choosing now.
+    const [searchParams] = useSearchParams();
+    const [ownedOffer, setOwnedOffer] = useState<OfferKey | null>(null);
+    const [selectedOffer, setSelectedOffer] = useState<OfferKey>(() => {
+        const o = searchParams.get("offer");
+        return o === "book" || o === "coaching" ? o : "course";
+    });
     const [couponCode, setCouponCode] = useState("");
     const [couponError, setCouponError] = useState("");
     const [couponData, setCouponData] = useState<{
         discount_percent: number;
         discounted_price: number;
+        original_price: number;
         savings: number;
         description: string;
     } | null>(null);
@@ -123,10 +131,11 @@ const CourseDetail = () => {
             });
             if (res.ok) {
                 const enrollments = await res.json();
-                const enrolled = enrollments.some(
+                const mine = enrollments.find(
                     (e: any) => e.course_details?.id === parseInt(id!) && e.is_approved
                 );
-                setIsEnrolled(enrolled);
+                setIsEnrolled(!!mine);
+                setOwnedOffer(mine ? ((mine.offer as OfferKey) || "course") : null);
             }
         } catch { }
     };
@@ -138,7 +147,7 @@ const CourseDetail = () => {
             return;
         }
         setCheckoutOpen(true);
-        if (course) track("InitiateCheckout", { content_ids: [String(course.id)], value: Number(couponData?.discounted_price ?? course.discounted_price ?? course.price_dzd), currency: "DZD" });
+        if (course) track("InitiateCheckout", { content_ids: [String(course.id)], content_category: selectedOffer, value: Number(couponData?.discounted_price ?? course.discounted_price ?? course.price_dzd), currency: "DZD" });
     };
 
     const checkPendingOrder = async () => {
@@ -160,7 +169,7 @@ const CourseDetail = () => {
             const res = await fetch("/api/payment/validate-coupon/", {
                 method: "POST",
                 headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-                body: JSON.stringify({ coupon_code: couponCode.toUpperCase(), item_type: "course", item_id: course?.id, original_price: originalPrice }),
+                body: JSON.stringify({ coupon_code: couponCode.toUpperCase(), item_type: "course", item_id: course?.id, offer: currentOffer?.key ?? "course", original_price: originalPrice }),
             });
             const data = await res.json();
             if (res.ok) {
@@ -187,6 +196,16 @@ const CourseDetail = () => {
     }
 
     if (!course) return null;
+
+    const offers = course.offers ?? [];
+    const upgrades = ownedOffer ? offers.filter((o) => OFFER_RANK[o.key] > OFFER_RANK[ownedOffer]) : offers;
+    const currentOffer = upgrades.find((o) => o.key === selectedOffer) ?? upgrades[0];
+    const ownedPrice = ownedOffer ? offers.find((o) => o.key === ownedOffer)?.discounted_price ?? 0 : 0;
+    // What she pays now: the offer's price (coupon included), or the difference for an upgrade.
+    const toPay = currentOffer
+        ? (ownedOffer ? Math.max(1000, currentOffer.discounted_price - ownedPrice) : (couponData?.discounted_price ?? currentOffer.discounted_price))
+        : Number(couponData?.discounted_price ?? course.discounted_price ?? course.price_dzd);
+    const canBuy = !isEnrolled || upgrades.length > 0;
 
     const sortedVideos = [...(course.videos ?? [])].sort((a, b) => a.order - b.order);
     const previewVideo = sortedVideos.find((v: any) => v.is_free_preview);
@@ -253,34 +272,21 @@ const CourseDetail = () => {
                                         )}
                                     </div>
                                     <div className="p-6">
-                                        <div className="text-3xl font-bold mb-1">
-                                            {couponData ? (
-                                                <>
-                                                    <span className="text-lg line-through text-muted-foreground mr-2">
-                                                        {formatPrice(parseFloat(course.price_dzd))} DZD
+                                        {offers.length > 0 && canBuy && (
+                                            <div className="mb-5">
+                                                <OfferPicker offers={offers} owned={ownedOffer} value={currentOffer?.key ?? "course"}
+                                                    onChange={(k) => { setSelectedOffer(k); setCouponData(null); setCouponCode(""); setCouponError(""); }} />
+                                            </div>
+                                        )}
+                                        {canBuy && (
+                                            <div className="text-3xl font-bold mb-1">
+                                                {!ownedOffer && (couponData || (currentOffer && currentOffer.price > currentOffer.discounted_price)) && (
+                                                    <span className="text-lg line-through text-muted-foreground me-2">
+                                                        {formatPrice(couponData ? couponData.original_price : currentOffer!.price)} DZD
                                                     </span>
-                                                    <span className="text-red-500">
-                                                        {formatPrice(couponData.discounted_price)}
-                                                    </span>
-                                                </>
-                                            ) : priceInfo(course).hasDiscount ? (
-                                                <>
-                                                    <span className="text-lg line-through text-muted-foreground mr-2">
-                                                        {formatPrice(parseFloat(course.price_dzd))} DZD
-                                                    </span>
-                                                    <span className="text-red-500">
-                                                        {formatPrice(course.discounted_price ?? parseFloat(course.price_dzd))}
-                                                    </span>
-                                                </>
-                                            ) : (
-                                                formatPrice(parseFloat(course.price_dzd))
-                                            )}
-                                            <span className="text-base font-normal text-muted-foreground ml-1">DZD</span>
-                                        </div>
-                                        {priceInfo(course).hasDiscount && !couponData && (
-                                            <div className="flex items-center gap-1.5 mb-3">
-                                                <Flame className="h-4 w-4 text-red-500" />
-                                                <span className="text-sm font-semibold text-red-500">-{priceInfo(course).percent}% {t("courseDetail.discountBadge")}</span>
+                                                )}
+                                                <span className={couponData ? "text-red-500" : ""}>{formatPrice(toPay)}</span>
+                                                <span className="text-base font-normal text-muted-foreground ms-1">DZD</span>
                                             </div>
                                         )}
                                         {couponData && (
@@ -289,13 +295,13 @@ const CourseDetail = () => {
                                                     <p className="text-xs font-semibold text-green-600">{t("courseDetail.couponApplied")} ✓</p>
                                                     <p className="text-xs text-muted-foreground">-{couponData.discount_percent}% • {t("courseDetail.savings")}: {formatPrice(couponData.savings)} DZD</p>
                                                 </div>
-                                                <button onClick={() => { setCouponData(null); setCouponCode(""); }} className="text-muted-foreground hover:text-red-500">
+                                                <button onClick={() => { setCouponData(null); setCouponCode(""); }} className="text-muted-foreground hover:text-red-500" aria-label={t("courseDetail.removeCoupon", { defaultValue: "×" })}>
                                                     <X className="h-4 w-4" />
                                                 </button>
                                             </div>
                                         )}
 
-                                        {/* Coupon input */}
+                                        {/* Coupon input (not for upgrades, which pay the difference) */}
                                         {!isEnrolled && !couponData && (
                                             <div className="flex gap-2 mb-4">
                                                 <Input
@@ -319,14 +325,15 @@ const CourseDetail = () => {
                                         )}
                                         {couponError && <p className="text-xs text-red-500 mb-3">{couponError}</p>}
 
-                                        {isEnrolled ? (
+                                        {isEnrolled && (
                                             <Button
-                                                className="w-full gradient-primary text-white border-0 gap-2"
+                                                className={`w-full gradient-primary text-white border-0 gap-2 ${canBuy ? "mb-2" : ""}`}
                                                 onClick={() => navigate("/student-dashboard")}
                                             >
                                                 <PlayCircle className="h-4 w-4" /> {t("courseDetail.accessCourse")}
                                             </Button>
-                                        ) : (
+                                        )}
+                                        {canBuy && (
                                             <Button
                                                 className="w-full bg-cta text-cta-foreground hover:bg-cta/90 border-0 gap-2"
                                                 onClick={handleBuy}
@@ -335,11 +342,11 @@ const CourseDetail = () => {
                                                 {pendingOrder ? (
 <><Clock className="h-4 w-4" /> {t("courseDetail.orderPending")}</>
 ) : (
-                                                    <><ShoppingCart className="h-4 w-4" /> {t("courseDetail.buyNow")}</>
+                                                    <><ShoppingCart className="h-4 w-4" /> {isEnrolled ? t("offers.upgradeCta") : t("courseDetail.buyNow")}</>
                                                 )}
                                             </Button>
                                         )}
-                                        {!isEnrolled && (
+                                        {canBuy && (
                                             <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                                                 <ShieldCheck className="h-3.5 w-3.5 text-primary" /> {pendingOrder ? t("courseDetail.orderPendingHint") : t("courseDetail.securePayment")}
                                             </p>
@@ -500,10 +507,8 @@ const CourseDetail = () => {
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold text-foreground">{course.title}</p>
                             <p className="text-sm">
-                                {priceInfo(course).hasDiscount && !couponData && (
-                                    <span className="me-2 text-muted-foreground line-through">{formatPrice(course.price_dzd)}</span>
-                                )}
-                                <span className="font-bold text-foreground">{formatPrice(couponData?.discounted_price ?? course.discounted_price ?? course.price_dzd)} DZD</span>
+                                {currentOffer && <span className="me-2 text-muted-foreground">{t(`offers.name.${currentOffer.key}`)} ·</span>}
+                                <span className="font-bold text-foreground">{formatPrice(toPay)} DZD</span>
                             </p>
                         </div>
                         <Button
@@ -523,7 +528,8 @@ const CourseDetail = () => {
                 onOpenChange={setCheckoutOpen}
                 courseId={course.id}
                 courseTitle={course.title}
-                amount={Number(couponData?.discounted_price ?? course.discounted_price ?? course.price_dzd)}
+                amount={toPay}
+                offer={currentOffer?.key ?? "course"}
                 couponCode={couponData ? couponCode : undefined}
                 onOrdered={() => setPendingOrder(true)}
             />

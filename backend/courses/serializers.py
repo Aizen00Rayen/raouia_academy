@@ -3,7 +3,8 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from .models import Training, Category, Module, CourseAttachment, VideoLesson, Enrollment, VideoProgress, CourseComment, Coupon
 from .permissions import AdminOnlyFieldsMixin, is_admin, owns_course
-from .media_access import can_access_video, can_access_course_content, is_public_preview, signed_media_url
+from .media_access import can_access_book, can_access_video, can_access_course_content, is_public_preview, signed_media_url
+from .offers import COACHING, COURSE, available, base_price
 from .pricing import MIN_PRICE, compute_price
 from .upload_validation import validate_image, validate_pdf, validate_video
 
@@ -117,9 +118,9 @@ class CourseAttachmentSerializer(serializers.ModelSerializer):
         user = getattr(request, 'user', None)
         if not (user and user.is_authenticated):
             return None
-        cache = self.context.setdefault('_course_access_cache', {})
+        cache = self.context.setdefault('_book_access_cache', {})
         if obj.course_id not in cache:
-            cache[obj.course_id] = can_access_course_content(user, obj.course)
+            cache[obj.course_id] = can_access_book(user, obj.course)
         if not cache[obj.course_id]:
             return None
         return signed_media_url(request, f"/api/course-attachments/{obj.id}/download/", user, 'attachment', obj.id)
@@ -160,6 +161,33 @@ class TrainingSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
             raise serializers.ValidationError(
                 f"Le prix minimum est de {MIN_PRICE} DZD.")
         return value
+
+    def validate_price_book_dzd(self, value):
+        return None if value is None else self.validate_price_dzd(value)
+
+    validate_price_coaching_dzd = validate_price_book_dzd
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        get = lambda k: attrs.get(k, getattr(self.instance, k, None))
+        prices = [get('price_dzd'), get('price_book_dzd'), get('price_coaching_dzd')]
+        on_sale = [p for p in prices if p is not None]
+        if on_sale != sorted(on_sale):
+            raise serializers.ValidationError("Chaque offre doit coûter plus que la précédente.")
+        return attrs
+
+    offers = serializers.SerializerMethodField()
+
+    def get_offers(self, obj):
+        """The offers on sale, with what each one opens and costs (server-computed)."""
+        return [{
+            'key': key,
+            'price': float(base_price(obj, key)),
+            'discounted_price': float(compute_price(obj, offer=key)),
+            'includes_book': key != COURSE,
+            'includes_coaching': key == COACHING,
+            'coaching_days': obj.coaching_days,
+        } for key in available(obj)]
 
     def validate_cover_image(self, f):
         return validate_image(f)
@@ -218,8 +246,8 @@ class EnrollmentSerializer(AdminOnlyFieldsMixin, serializers.ModelSerializer):
     student_details = UserSimpleSerializer(source='student', read_only=True)
     course_details = TrainingSerializer(source='course', read_only=True)
 
-    # Only an admin can approve an enrollment (students get access by paying).
-    admin_only_fields = ('is_approved',)
+    # Only an admin can approve an enrollment or change what it opens.
+    admin_only_fields = ('is_approved', 'offer', 'coaching_until')
 
     class Meta:
         model = Enrollment

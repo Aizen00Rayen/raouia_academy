@@ -54,8 +54,18 @@ def _message(m, viewer_is_admin):
     }
 
 
+def _coaching_until(u):
+    """Last day of the member's running one-month follow-up, if any."""
+    from django.utils import timezone
+    from .models import Enrollment
+    day = (Enrollment.objects.filter(student=u, is_approved=True, coaching_until__gte=timezone.localdate())
+           .order_by('-coaching_until').values_list('coaching_until', flat=True).first())
+    return day.isoformat() if day else None
+
+
 def _member(u):
     return {
+        "coaching_until": _coaching_until(u),
         "id": u.id,
         "name": _display_name(u),
         "email": u.email,

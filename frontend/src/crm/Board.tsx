@@ -45,6 +45,7 @@ export const LeadCard = ({ lead, showOwner, dragging, onOpen }: { lead: Lead; sh
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         {lead.wilaya && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" aria-hidden="true" />{lead.wilaya}</span>}
         {lead.level && <span>{t(`crm.level.${lead.level}`)}</span>}
+        {lead.offer && <span className="font-semibold text-[#5A1A2B]">{t(`offers.name.${lead.offer}`)}</span>}
         <span>{f.relative(lead.created_at)}</span>
       </div>
       {lead.status === "callback" && lead.next_call_at && (

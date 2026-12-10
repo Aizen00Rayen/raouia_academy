@@ -15,6 +15,8 @@ export interface ReviewOrder {
   student: { id: number; name: string; email: string; phone: string };
   course_id: number;
   course_title: string;
+  offer?: string;
+  upgrade_from?: string;
   amount: string;
   coupon_code: string;
   payer_note: string;
@@ -151,6 +153,11 @@ const OrdersReview = ({ onCountChange }: { onCountChange?: (pending: number) => 
 
                   <p className="mt-3 text-2xl font-display font-semibold text-primary" dir="ltr">{money(o.amount)} DA</p>
                   <p className="font-semibold">{o.course_title}</p>
+                  {o.offer && (
+                    <p className="text-sm text-primary">
+                      {t(`offers.name.${o.offer}`)}{o.upgrade_from ? ` · ${t("offers.upgradeFrom", { from: t(`offers.name.${o.upgrade_from}`) })}` : ""}
+                    </p>
+                  )}
                   {o.coupon_code && <p className="text-sm text-muted-foreground">{t("orders.coupon")}: <span className="font-mono" dir="ltr">{o.coupon_code}</span></p>}
 
                   <dl className="mt-3 grid gap-1 text-sm">

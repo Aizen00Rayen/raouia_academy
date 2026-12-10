@@ -28,7 +28,7 @@ docker compose exec backend python manage.py bootstrap_academy --admin-email <yo
 Then, in `/admin-login` → admin dashboard:
 1. Enable 2FA (Settings). Ask the manager and each confirmatrice to enable it too (Security, in their space).
 2. In the Orders tab, enter Raouia's CCP / BaridiMob details.
-3. In the Courses tab, open the draft course, upload the 8 lessons (assign their modules), upload the PDF guide, check the price, then publish.
+3. In Course, open the draft course, upload the 8 lessons (assign their modules) and the PDF book, check the three offers (course 15,000 / + book 18,000 / + book and one month of follow-up 25,000 DA; an empty price takes an offer off sale), keep it featured, then publish.
 4. Optionally make one or more managers in the Users tab.
 5. Messages are on: students write to Raouia from their space ("رسائلي"), and she answers from the dashboard's Messages section.
 6. Copy Raouia's stamp to `backend/courses/certificate_assets/stamp.png` and redeploy.

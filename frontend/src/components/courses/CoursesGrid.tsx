@@ -93,7 +93,7 @@ const CoursesGrid = ({ courses, loading }: CoursesGridProps) => {
 
               <div className="flex flex-col gap-4 pt-5 border-t border-border mt-auto">
                 <div className="flex flex-col">
-                  <span className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">{t("coursesPage.grid.priceLabel")}</span>
+                  <span className="text-xs text-muted-foreground uppercase font-semibold tracking-wider mb-1">{(course.offers?.length ?? 0) > 1 ? t("offers.fromShort") : t("coursesPage.grid.priceLabel")}</span>
                   {hasDiscount ? (
                     <div>
                       <span className="text-sm line-through text-muted-foreground mr-2">{formatPrice(originalPrice)} DZD</span>

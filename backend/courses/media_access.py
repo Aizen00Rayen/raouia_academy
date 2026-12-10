@@ -86,6 +86,17 @@ def can_access_course_content(user, course) -> bool:
     return Enrollment.objects.filter(student=user, course=course, is_approved=True).exists()
 
 
+def can_access_book(user, course) -> bool:
+    """The course's PDF files (the "book"): offers book and coaching, owner, admin."""
+    from .models import Enrollment
+    from .offers import BOOK, COACHING
+    if not (user and user.is_authenticated and user.is_active and user.is_approved):
+        return False
+    if is_admin(user) or owns_course(user, course):
+        return True
+    return Enrollment.objects.filter(student=user, course=course, is_approved=True, offer__in=(BOOK, COACHING)).exists()
+
+
 def resolve_media_user(request, kind: str, obj_id: int):
     """User from the Authorization header, or from a valid signed `st` param."""
     if request.user and request.user.is_authenticated:

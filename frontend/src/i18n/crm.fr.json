@@ -128,7 +128,8 @@
       "goal": "Objectif",
       "bestTime": "Meilleur moment pour appeler",
       "source": "Source",
-      "message": "Message"
+      "message": "Message",
+      "offer": "Formule"
     },
     "list": {
       "empty": "Aucune demande",
@@ -231,7 +232,7 @@
     "hero": {
       "badge": "Formation en ligne du salon Raouia",
       "title": "Apprenez le maquillage de mariée depuis chez vous",
-      "text": "8 leçons filmées au salon avec de vraies clientes, 4 looks sur peaux claires, mates et foncées, un guide PDF et un certificat.",
+      "text": "8 leçons filmées au salon avec de vraies clientes, 4 looks sur peaux claires, mates et foncées, et un certificat. En option : le livre PDF de Raouia et un mois d'accompagnement avec elle.",
       "ctaNote": "Laissez votre numéro : une personne de l'équipe de Raouia vous appelle et vous explique tout.",
       "imageAlt": "Raouia maquille une mariée dans son salon"
     },
@@ -295,7 +296,8 @@
       "errConsent": "Votre accord est nécessaire pour que nous puissions vous appeler.",
       "errGeneric": "Le formulaire n'est pas parti, réessayez.",
       "errNetwork": "Problème de connexion, réessayez.",
-      "errTooMany": "Trop d'envois. Réessayez un peu plus tard."
+      "errTooMany": "Trop d'envois. Réessayez un peu plus tard.",
+      "offer": "La formule qui vous intéresse"
     },
     "thanks": {
       "title": "Merci {{name}} 🌸",
@@ -305,6 +307,10 @@
     },
     "footer": {
       "privacy": "Confidentialité"
+    },
+    "offers": {
+      "help": "Les mêmes leçons et le même certificat. Choisissez la formule qui vous intéresse : l'équipe de Raouia vous appelle et vous envoie le lien d'inscription.",
+      "cta": "Celle-ci m'intéresse"
     }
   }
 }

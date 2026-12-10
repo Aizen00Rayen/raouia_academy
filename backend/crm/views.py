@@ -69,6 +69,7 @@ def _lead(lead, detail=False):
         "level": lead.level,
         "goal": lead.goal,
         "best_time": lead.best_time,
+        "offer": lead.offer,
         "message": lead.message,
         "status": lead.status,
         "position": lead.position,
@@ -104,14 +105,16 @@ def _lead(lead, detail=False):
 
 
 def _main_course():
+    """The course the funnel sells: the featured one, else the most bought."""
     return (Training.objects.filter(status=Training.STATUS_APPROVED)
-            .annotate(n=Count('enrollments')).order_by('-n', 'id').first())
+            .annotate(n=Count('enrollments')).order_by('-is_featured', '-n', 'id').first())
 
 
 def _checkout_link(lead):
     course_id = lead.course_id or getattr(_main_course(), 'id', None)
     base = f"https://{settings.SITE_DOMAIN}"
-    return f"{base}/courses/{course_id}?ref={lead.code}" if course_id else f"{base}/courses?ref={lead.code}"
+    offer = f"&offer={lead.offer}" if lead.offer else ""
+    return f"{base}/courses/{course_id}?ref={lead.code}{offer}" if course_id else f"{base}/courses?ref={lead.code}"
 
 
 # ── Public funnel form ───────────────────────────────────────────────────────
@@ -143,6 +146,7 @@ def funnel_lead(request):
         full_name=full_name, email=email, wilaya=_clean(d.get("wilaya"), 60),
         level=_choice(d.get("level"), Lead.LEVEL_CHOICES), goal=_choice(d.get("goal"), Lead.GOAL_CHOICES),
         best_time=_choice(d.get("best_time"), Lead.TIME_CHOICES), message=_clean(d.get("message"), 1000),
+        offer=_choice(d.get("offer"), Lead.OFFER_CHOICES),
     )
     tracking = {k: _clean(d.get(k), 100 if k in ("utm_source", "utm_medium") else 150)
                 for k in ("utm_source", "utm_medium", "utm_campaign", "utm_content")}
@@ -227,6 +231,7 @@ def leads(request):
         full_name=full_name, phone=phone, source='manual', email=_clean(d.get("email"), 254),
         wilaya=_clean(d.get("wilaya"), 60), level=_choice(d.get("level"), Lead.LEVEL_CHOICES),
         goal=_choice(d.get("goal"), Lead.GOAL_CHOICES), message=_clean(d.get("message"), 1000),
+        offer=_choice(d.get("offer"), Lead.OFFER_CHOICES),
         utm_source=_clean(d.get("utm_source"), 100) or "manual", course=_main_course(),
     )
     log(lead, request.user, 'created', text="manual")
@@ -293,7 +298,8 @@ def lead_detail(request, pk):
         for field, max_len in (("full_name", 120), ("email", 254), ("wilaya", 60), ("message", 1000)):
             if field in d:
                 edits[field] = _clean(d[field], max_len)
-        for field, choices in (("level", Lead.LEVEL_CHOICES), ("goal", Lead.GOAL_CHOICES), ("best_time", Lead.TIME_CHOICES)):
+        for field, choices in (("level", Lead.LEVEL_CHOICES), ("goal", Lead.GOAL_CHOICES), ("best_time", Lead.TIME_CHOICES),
+                               ("offer", Lead.OFFER_CHOICES)):
             if field in d:
                 edits[field] = _choice(d[field], choices)
         if "phone" in d:
@@ -465,12 +471,12 @@ def export(request):
         return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
 
     w = csv.writer(response)
-    w.writerow(["code", "date", "nom", "téléphone", "e-mail", "wilaya", "niveau", "objectif", "statut", "confirmatrice",
+    w.writerow(["code", "date", "nom", "téléphone", "e-mail", "wilaya", "niveau", "objectif", "offre", "statut", "confirmatrice",
                 "payé", "source", "campagne", "raison"])
     for lead in _filtered(request).order_by('-created_at')[:20000]:
         w.writerow([safe(x) for x in (
             lead.code, timezone.localtime(lead.created_at).strftime("%Y-%m-%d %H:%M"), lead.full_name, lead.phone,
-            lead.email, lead.wilaya, lead.level, lead.goal, lead.status, _name(lead.assigned_to),
+            lead.email, lead.wilaya, lead.level, lead.goal, lead.offer, lead.status, _name(lead.assigned_to),
             "oui" if lead.paid_at else "", lead.utm_source, lead.utm_campaign, lead.not_fit_reason)])
     audit(request, 'crm.export', None)
     return response

@@ -14,9 +14,10 @@ import heroImage from "@/assets/brand/hero-lesson.jpg";
 import guideCover from "@/assets/brand/guide-cover.jpg";
 import mark from "@/assets/brand/raouia-mark.png";
 import LeadForm from "./LeadForm";
+import { OfferShowcase, type Offer, type OfferKey } from "@/components/offers/OfferCards";
 
 interface CourseLite {
-  id: number; title: string; discounted_price: number; price_dzd: string;
+  id: number; title: string; discounted_price: number; price_dzd: string; is_featured?: boolean; offers?: Offer[];
   videos?: { id: number; title: string; is_free_preview: boolean; stream_url: string }[];
 }
 
@@ -33,14 +34,21 @@ const FunnelPage = () => {
     queryFn: async () => {
       const list: CourseLite[] = await fetch("/api/courses/").then((r) => (r.ok ? r.json() : []));
       if (!list.length) return null;
-      const detail = await fetch(`/api/courses/${list[0].id}/`).then((r) => (r.ok ? r.json() : list[0]));
+      const pick = list.find((c) => c.is_featured) ?? list[0];
+      const detail = await fetch(`/api/courses/${pick.id}/`).then((r) => (r.ok ? r.json() : pick));
       return detail as CourseLite;
     },
     staleTime: 300_000,
   });
   const preview = course.data?.videos?.find((v) => v.is_free_preview);
-  const price = course.data?.discounted_price;
-  const fullPrice = course.data ? Number(course.data.price_dzd) : 0;
+  const offers = course.data?.offers ?? [];
+  const price = offers[0]?.discounted_price ?? course.data?.discounted_price;
+  const [offer, setOffer] = useState<OfferKey | "">("");
+  // Straight to the form card, where the chosen offer is now ticked.
+  const chooseOffer = (key: OfferKey) => {
+    setOffer(key);
+    document.getElementById("lead-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   useEffect(() => {
     document.title = t("funnel.meta.title");
@@ -176,18 +184,23 @@ const FunnelPage = () => {
         </div>
       </section>
 
-      {/* Offer + form */}
+      {/* The offers */}
+      {offers.length > 0 && (
+        <section id="offers" className="bg-[#F2E8E4]/70 px-5 sm:px-10 py-20">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="font-display text-[clamp(2rem,4.5vw,3.2rem)] leading-tight text-center">{t("offers.sectionTitle")}</h2>
+            <p className="mt-3 text-center text-[#5E4F53] max-w-[56ch] mx-auto">{t("funnel.offers.help")}</p>
+            <div className="mt-12"><OfferShowcase offers={offers} cta={t("funnel.offers.cta")} onChoose={chooseOffer} /></div>
+          </div>
+        </section>
+      )}
+
+      {/* Steps + form */}
       <section id="form" className="scroll-mt-6 px-5 sm:px-10 py-20">
         <div className="mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-2">
           <div className="lg:sticky lg:top-10">
             <h2 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.05]">{t("funnel.offer.title")}</h2>
             <p className="mt-4 text-lg leading-relaxed text-[#5E4F53] max-w-[44ch]">{t("funnel.offer.text")}</p>
-            {price ? (
-              <div className="mt-8 flex flex-wrap items-baseline gap-3">
-                <span className="font-display text-5xl text-[#5A1A2B]">{money(price)}</span>
-                {fullPrice > price && <span className="text-xl text-[#9A8F92] line-through">{money(fullPrice)}</span>}
-              </div>
-            ) : null}
             <ol className="mt-8 space-y-4">
               {[1, 2, 3].map((n) => (
                 <li key={n} className="flex gap-4">
@@ -197,7 +210,7 @@ const FunnelPage = () => {
               ))}
             </ol>
           </div>
-          <LeadForm courseId={course.data?.id} />
+          <LeadForm courseId={course.data?.id} offers={offers} offer={offer} onOfferChange={setOffer} />
         </div>
       </section>
 
@@ -228,7 +241,7 @@ const FunnelPage = () => {
       <div className={cn("fixed inset-x-0 bottom-0 z-30 p-3 transition-transform duration-300 lg:hidden", stickyVisible ? "translate-y-0" : "translate-y-full")} aria-hidden={!stickyVisible}>
         <button type="button" onClick={goToForm} tabIndex={stickyVisible ? 0 : -1}
           className="w-full rounded-full bg-[#5A1A2B] px-6 py-4 text-lg font-semibold text-[#F7F1EE] shadow-[0_12px_30px_-10px_rgba(42,13,21,0.7)]">
-          {t("funnel.cta")}{price ? ` · ${money(price)}` : ""}
+          {t("funnel.cta")}{price ? ` · ${t("offers.fromShort")} ${money(price)}` : ""}
         </button>
       </div>
     </div>

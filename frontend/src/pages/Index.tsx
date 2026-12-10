@@ -5,6 +5,7 @@ import SocialProof from "@/components/SocialProof";
 import PopularCourses from "@/components/PopularCourses";
 import LessonsStrip from "@/components/LessonsStrip";
 import CTASection from "@/components/CTASection";
+import OffersSection from "@/components/OffersSection";
 import Footer from "@/components/Footer";
 
 const Index = () => {
@@ -15,6 +16,7 @@ const Index = () => {
         <HeroSection />
         <WhySection />
         <LessonsStrip />
+        <OffersSection />
         <SocialProof />
         <PopularCourses />
         <CTASection />

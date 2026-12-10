@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from .audit import audit
 from .certificate import format_hours, generate_certificate_pdf
 from .media_access import (
-    can_access_course_content, can_access_video, is_public_preview, resolve_media_user, serve_protected_file,
+    can_access_book, can_access_course_content, can_access_video, is_public_preview, resolve_media_user, serve_protected_file,
 )
 from .models import (
     Category, CourseAttachment, CourseComment, Enrollment,
@@ -114,8 +114,8 @@ class CourseAttachmentViewSet(_CourseChildViewSet):
         user = resolve_media_user(request, 'attachment', attachment.id)
         if user is None:
             return Response({"error": "Lien expiré ou invalide. Rechargez la page."}, status=status.HTTP_401_UNAUTHORIZED)
-        if not can_access_course_content(user, attachment.course):
-            return Response({"error": "Accès refusé. Vous devez être inscrite à cette formation."}, status=status.HTTP_403_FORBIDDEN)
+        if not can_access_book(user, attachment.course):
+            return Response({"error": "Accès refusé : le livre PDF fait partie des offres « formation + livre »."}, status=status.HTTP_403_FORBIDDEN)
         return serve_protected_file(request, attachment.file, disposition='inline', content_type='application/pdf',
                                     filename=f"{attachment.title[:80]}.pdf")
 
@@ -320,9 +320,14 @@ class EnrollmentViewSet(viewsets.ModelViewSet):
         except Training.DoesNotExist:
             return Response({'detail': 'Formation introuvable.'}, status=status.HTTP_404_NOT_FOUND)
 
-        enrollment, created = Enrollment.objects.update_or_create(
-            student=student, course=course, defaults={'is_approved': True},
-        )
+        offer = str(request.data.get('offer') or 'book')
+        if offer not in ('course', 'book', 'coaching'):
+            return Response({'detail': 'Offre inconnue.'}, status=status.HTTP_400_BAD_REQUEST)
+        from .offers import coaching_end
+        defaults = {'is_approved': True, 'offer': offer}
+        if offer == 'coaching':
+            defaults['coaching_until'] = coaching_end(course)
+        enrollment, created = Enrollment.objects.update_or_create(student=student, course=course, defaults=defaults)
         audit(request, 'enrollment.grant', enrollment, student_id=student.id, course_id=course.id)
         return Response(
             EnrollmentSerializer(enrollment, context={'request': request}).data,

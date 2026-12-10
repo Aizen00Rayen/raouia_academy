@@ -8,5 +8,6 @@ export interface Course {
   id: number; title: string; description: string; price_dzd: string; discount_percent: number;
   admin_discount_percent?: number; discounted_price: number; status: string; duration: string;
   cover_image: string | null; certificate_title: string; category: number | null;
+  price_book_dzd?: string | null; price_coaching_dzd?: string | null; coaching_days?: number; is_featured?: boolean;
   videos: Lesson[]; modules: CourseModule[]; attachments: Attachment[];
 }

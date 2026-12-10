@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { track } from "@/lib/pixel";
 import { BRAND } from "@/config/brand";
 import { isAlgerianMobile, WILAYAS } from "./wilayas";
+import { useMoney, type Offer, type OfferKey } from "@/components/offers/OfferCards";
 
 type Choice = { key: string; options: string[] };
 const CHOICES: Choice[] = [
@@ -17,7 +18,10 @@ const UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content"] as const
 
 const input = "w-full rounded-2xl border border-[#E4D3CC] bg-white px-4 py-3.5 text-base outline-none transition focus:border-[#5A1A2B] focus:ring-4 focus:ring-[#5A1A2B]/10";
 
-const LeadForm = ({ courseId }: { courseId?: number }) => {
+const LeadForm = ({ courseId, offers = [], offer, onOfferChange }: {
+  courseId?: number; offers?: Offer[]; offer: OfferKey | ""; onOfferChange: (o: OfferKey) => void;
+}) => {
+  const money = useMoney();
   const { t, i18n } = useTranslation();
   const [v, setV] = useState({ full_name: "", phone: "", wilaya: "", level: "", goal: "", best_time: "", website: "" });
   const [consent, setConsent] = useState(false);
@@ -44,7 +48,7 @@ const LeadForm = ({ courseId }: { courseId?: number }) => {
     try {
       const r = await fetch("/api/funnel/leads/", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...v, ...tracking, course_id: courseId }),
+        body: JSON.stringify({ ...v, ...tracking, offer, course_id: courseId }),
       });
       if (r.ok) {
         track("Lead", { content_name: "masterclass", content_category: v.level || "unknown" });
@@ -80,7 +84,7 @@ const LeadForm = ({ courseId }: { courseId?: number }) => {
 
   return (
     <div className={frame}>
-      <form noValidate onSubmit={submit} className="rounded-[1.6rem] border border-[#C9A46A]/50 px-5 py-7 sm:px-8 sm:py-9 space-y-5">
+      <form id="lead-form" noValidate onSubmit={submit} className="scroll-mt-4 rounded-[1.6rem] border border-[#C9A46A]/50 px-5 py-7 sm:px-8 sm:py-9 space-y-5">
         <div className="text-center">
           <p className="font-display text-[1.7rem] sm:text-3xl leading-tight text-[#141012]">{t("funnel.form.title")}</p>
           <p className="mt-2 text-sm text-[#7A6A6E]">{t("funnel.form.subtitle")}</p>
@@ -108,6 +112,25 @@ const LeadForm = ({ courseId }: { courseId?: number }) => {
           <input id="f-wilaya" list="wilayas" className={cn(input, "mt-1.5")} value={v.wilaya} onChange={(e) => setV((prev) => ({ ...prev, wilaya: e.target.value }))} maxLength={60} autoComplete="address-level1" dir="auto" />
           <datalist id="wilayas">{WILAYAS.map((w, i) => <option key={w.fr} value={i18n.language === "ar" ? w.ar : w.fr}>{String(i + 1).padStart(2, "0")}</option>)}</datalist>
         </div>
+
+        {offers.length > 0 && (
+          <fieldset>
+            <legend className="text-sm font-medium text-[#3A2E31]">{t("funnel.form.offer")}</legend>
+            <div className="mt-2 grid gap-2">
+              {offers.map((o) => {
+                const on = offer === o.key;
+                return (
+                  <label key={o.key} className={cn("flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 py-3 ring-1 transition-colors focus-within:ring-2 focus-within:ring-[#5A1A2B]",
+                    on ? "bg-[#5A1A2B] text-[#F7F1EE] ring-[#5A1A2B]" : "bg-white text-[#3A2E31] ring-[#E4D3CC] hover:ring-[#B4786C]")}>
+                    <input type="radio" name="offer" value={o.key} checked={on} className="sr-only" onChange={() => onOfferChange(o.key)} />
+                    <span className="font-medium">{t(`offers.name.${o.key}`)}</span>
+                    <span className="whitespace-nowrap text-sm opacity-85">{money(o.discounted_price)}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
 
         {CHOICES.map(({ key, options }) => (
           <fieldset key={key}>

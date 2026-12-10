@@ -345,3 +345,18 @@ class HardeningTests(Base):
         finally:
             reload(urls)  # back to the routes of the real settings
             clear_url_caches()
+
+
+class LeadOfferTests(Base):
+    def test_funnel_lead_keeps_the_offer_and_link_preselects_it(self):
+        client().post("/api/funnel/leads/", {**FORM, "offer": "coaching"}, format="json")
+        lead = Lead.objects.get()
+        self.assertEqual(lead.offer, "coaching")
+        lead.assigned_to = self.c1
+        lead.save()
+        link = client(self.c1).get(f"/api/crm/leads/{lead.id}/").data["checkout_link"]
+        self.assertTrue(link.endswith(f"?ref={lead.code}&offer=coaching"), link)
+
+    def test_unknown_offer_is_dropped(self):
+        client().post("/api/funnel/leads/", {**FORM, "offer": "vip"}, format="json")
+        self.assertEqual(Lead.objects.get().offer, "")

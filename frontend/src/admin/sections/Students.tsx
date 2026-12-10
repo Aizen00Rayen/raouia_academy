@@ -14,7 +14,7 @@ import { Avatar, Empty, Panel, SectionHeader, Skeleton, StatusPill, useFormat } 
 interface UserRow { id: number; username: string; email: string; full_name: string; phone: string; role: string; date_joined: string }
 interface Detail {
   user: UserRow;
-  enrollments: { course_id: number; course_title: string; is_approved: boolean; enrolled_at: string; total_videos: number; completed_videos: number; progress_percent: number }[];
+  enrollments: { course_id: number; course_title: string; is_approved: boolean; offer?: string; coaching_until?: string | null; enrolled_at: string; total_videos: number; completed_videos: number; progress_percent: number }[];
   payments: { id: number; item_id: number; amount: string; status: string; created_at: string }[];
 }
 interface CourseLite { id: number; title: string }
@@ -97,7 +97,11 @@ const StudentDrawer = ({ userId, onClose, onMessage }: { userId: number | null; 
                   {d.enrollments.map((e) => (
                     <li key={e.course_id} className="rounded-2xl bg-card p-4 ring-1 ring-[#EADDD7]">
                       <div className="flex items-start justify-between gap-3">
-                        <p className="font-medium">{e.course_title}</p>
+                        <div>
+                          <p className="font-medium">{e.course_title}</p>
+                          {e.offer && <p className="text-sm text-primary">{t(`offers.name.${e.offer}`)}</p>}
+                          {e.coaching_until && <p className="text-xs text-muted-foreground">{t("admin.coachingUntil", { date: f.date(e.coaching_until) })}</p>}
+                        </div>
                         {!e.is_approved && <StatusPill status="pending" label={t("admin.status.pending")} />}
                       </div>
                       <div className="mt-3 flex items-center gap-3">

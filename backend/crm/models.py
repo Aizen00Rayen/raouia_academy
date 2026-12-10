@@ -25,6 +25,7 @@ class Lead(models.Model):
     GOAL_CHOICES = [('self', 'Pour moi'), ('work', 'Pour travailler')]
     TIME_CHOICES = [('morning', 'Matin'), ('afternoon', 'Après-midi'), ('evening', 'Soir'), ('any', 'Peu importe')]
     SOURCE_CHOICES = [('funnel', 'Page funnel'), ('manual', 'Ajout manuel')]
+    OFFER_CHOICES = [('course', 'Formation'), ('book', 'Formation + livre'), ('coaching', 'Formation + livre + accompagnement')]
 
     code = models.CharField(max_length=12, unique=True, default=new_code, editable=False)
     full_name = models.CharField(max_length=120)
@@ -34,6 +35,7 @@ class Lead(models.Model):
     level = models.CharField(max_length=10, choices=LEVEL_CHOICES, blank=True)
     goal = models.CharField(max_length=10, choices=GOAL_CHOICES, blank=True)
     best_time = models.CharField(max_length=10, choices=TIME_CHOICES, blank=True)
+    offer = models.CharField(max_length=10, choices=OFFER_CHOICES, blank=True, help_text="Offer she is interested in")
     message = models.TextField(blank=True, max_length=1000)
     course = models.ForeignKey('courses.Training', on_delete=models.SET_NULL, null=True, blank=True, related_name='leads')
 

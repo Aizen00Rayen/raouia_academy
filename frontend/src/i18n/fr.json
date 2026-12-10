@@ -38,7 +38,7 @@
     "hero": {
       "title1": "De zéro à pro",
       "title2": "en maquillage",
-      "desc": "La formation en ligne de Raouia : 8 leçons complètes tournées dans son salon, pour apprendre les techniques des mariées et les peaux les plus courantes en Algérie, chez vous et à votre rythme.",
+      "desc": "Les formations en ligne de Raouia, tournées dans son salon : les techniques des mariées et des peaux les plus courantes en Algérie, chez vous et à votre rythme.",
       "ctaLearn": "S'inscrire à la formation",
       "ctaAbout": "Découvrir Raouia",
       "proofStudents": "élèves formées par Raouia",
@@ -55,7 +55,7 @@
       "viewAll": "Toutes les formations",
       "loginRequiredTitle": "Connexion requise",
       "loginRequiredDesc": "Veuillez vous connecter pour acheter cette formation.",
-      "title": "Les formations"
+      "title": "Les formations de Raouia"
     },
     "cta": {
       "title1": "Commencez aujourd'hui,",
@@ -74,8 +74,8 @@
           "desc": "De la préparation de la peau au smoky et au cut crease, filmées au salon sur de vraies clientes."
         },
         "guide": {
-          "title": "Le guide théorique de Raouia (PDF)",
-          "desc": "Tous les produits, outils et techniques qu'elle utilise, à relire avant de pratiquer."
+          "title": "Le livre PDF de Raouia",
+          "desc": "Tous les produits, outils et techniques qu'elle utilise, inclus dans les formules « formation + livre » et complète."
         },
         "certificate": {
           "title": "Un certificat de participation",
@@ -428,5 +428,34 @@
       "save": "Enregistrer",
       "saved": "Coordonnées de paiement enregistrées"
     }
+  },
+  "offers": {
+    "sectionTitle": "Choisissez votre formule",
+    "sectionHelp": "{{course}} : les mêmes leçons et le même certificat, la différence est dans ce qui les accompagne.",
+    "payNote": "Paiement par CCP ou BaridiMob. Vous pourrez passer à une formule supérieure plus tard en ne payant que la différence.",
+    "pickTitle": "Choisissez la formule",
+    "upgradeTitle": "Passez à une formule supérieure",
+    "upgradeHint": "Vous ne payez que la différence ; les ajouts s'ouvrent dès la confirmation.",
+    "upgradeCta": "Passer à cette formule",
+    "choose": "Choisir cette formule",
+    "popular": "Le plus choisi",
+    "notIncluded": "non inclus",
+    "name": {
+      "course": "La formation",
+      "book": "Formation + livre",
+      "coaching": "Formation + livre + accompagnement"
+    },
+    "tagline": {
+      "course": "Toutes les leçons et le certificat",
+      "book": "Leçons, certificat et livre PDF de Raouia",
+      "coaching": "Tout, et Raouia à vos côtés pendant un mois"
+    },
+    "features": {
+      "lessons": "Toutes les leçons filmées + certificat",
+      "book": "Le livre PDF de Raouia : produits, outils et techniques",
+      "coaching": "Accompagnement et suivi avec Raouia pendant {{days}} jours après l'achat"
+    },
+    "fromShort": "À partir de",
+    "upgradeFrom": "passage depuis « {{from}} »"
   }
 }

@@ -37,6 +37,14 @@ class Training(models.Model):
     duration = models.CharField(max_length=100, verbose_name="Durée", blank=True)
     cover_image = models.ImageField(upload_to='course_covers/', null=True, blank=True, verbose_name="Image de couverture")
     certificate_title = models.CharField(max_length=255, blank=True, verbose_name="Nom sur le certificat")
+    # Offers (see courses/offers.py): price_dzd is "course only"; the two others
+    # are offered when they have a price.
+    price_book_dzd = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True,
+                                         verbose_name="Prix formation + livre PDF (DZD)")
+    price_coaching_dzd = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True,
+                                             verbose_name="Prix formation + livre + accompagnement (DZD)")
+    coaching_days = models.PositiveSmallIntegerField(default=30, verbose_name="Durée de l'accompagnement (jours)")
+    is_featured = models.BooleanField(default=False, verbose_name="Mise en avant (accueil et page funnel)")
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_APPROVED, verbose_name="Statut")
     rejection_reason = models.TextField(blank=True, verbose_name="Raison du refus")
     submitted_at = models.DateTimeField(null=True, blank=True, verbose_name="Soumis le")
@@ -116,6 +124,9 @@ class Enrollment(models.Model):
     course = models.ForeignKey(Training, on_delete=models.CASCADE, related_name='enrollments', verbose_name="Formation")
     is_approved = models.BooleanField(default=False, verbose_name="Approuvée")
     enrolled_at = models.DateTimeField(auto_now_add=True, verbose_name="Date d'inscription")
+    # What was bought: course only, + PDF book, + book and one month of follow-up.
+    offer = models.CharField(max_length=10, default='course', verbose_name="Offre")
+    coaching_until = models.DateField(null=True, blank=True, verbose_name="Accompagnement jusqu'au")
 
     class Meta:
         verbose_name = "Inscription"
@@ -239,6 +250,8 @@ class Payment(models.Model):
     receipt = models.FileField(upload_to='payment_receipts/', null=True, blank=True, verbose_name="Reçu de paiement")
     # The funnel lead this sale came from (?ref= code, or matched at approval).
     lead = models.ForeignKey('crm.Lead', on_delete=models.SET_NULL, null=True, blank=True, related_name='payments')
+    offer = models.CharField(max_length=10, default='course', verbose_name="Offre")
+    upgrade_from = models.CharField(max_length=10, blank=True, verbose_name="Mise à niveau depuis")
     payer_note = models.CharField(max_length=255, blank=True, verbose_name="Note de l'acheteuse")
     rejection_reason = models.CharField(max_length=500, blank=True, verbose_name="Raison du refus")
     reviewed_by = models.ForeignKey(

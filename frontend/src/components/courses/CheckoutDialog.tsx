@@ -27,6 +27,8 @@ interface Props {
   courseTitle: string;
   amount: number;
   couponCode?: string;
+  /** The chosen offer: course, book or coaching. */
+  offer?: string;
   /** Called after the order was created, so the page can show "under review". */
   onOrdered: () => void;
 }
@@ -57,7 +59,7 @@ const CopyRow = ({ label, value }: { label: string; value: string }) => {
   );
 };
 
-const CheckoutDialog = ({ open, onOpenChange, courseId, courseTitle, amount, couponCode, onOrdered }: Props) => {
+const CheckoutDialog = ({ open, onOpenChange, courseId, courseTitle, amount, couponCode, offer = "course", onOrdered }: Props) => {
   const { t, i18n } = useTranslation();
   const [details, setDetails] = useState<CcpDetails | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -93,6 +95,7 @@ const CheckoutDialog = ({ open, onOpenChange, courseId, courseTitle, amount, cou
     const form = new FormData();
     form.append("item_type", "course");
     form.append("item_id", String(courseId));
+    form.append("offer", offer);
     const ref = leadRef();
     if (ref) form.append("lead_ref", ref);
     form.append("receipt", file);
@@ -140,7 +143,7 @@ const CheckoutDialog = ({ open, onOpenChange, courseId, courseTitle, amount, cou
           <>
             <DialogHeader>
               <DialogTitle className="text-2xl">{t("checkout.title")}</DialogTitle>
-              <DialogDescription>{courseTitle}</DialogDescription>
+              <DialogDescription>{courseTitle} · {t(`offers.name.${offer}`)}</DialogDescription>
             </DialogHeader>
 
             <div className="rounded-xl bg-muted p-4 text-center">
